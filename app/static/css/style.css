@@ -1,0 +1,258 @@
+:root {
+    --navy: #102a43;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --background: #f7fafc;
+    --surface: #ffffff;
+    --text: #243b53;
+    --muted: #627d98;
+    --border: #d9e2ec;
+    --green: #147d64;
+    --amber: #b45309;
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+  
+  .site-header,
+  main,
+  .site-footer {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  
+  .site-header {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .brand {
+    color: var(--navy);
+    font-size: 1.2rem;
+    font-weight: 750;
+    text-decoration: none;
+  }
+  
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  
+  .nav-button,
+  .primary-button,
+  .secondary-button {
+    display: inline-block;
+    border-radius: 8px;
+    padding: 10px 16px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  
+  .nav-button,
+  .primary-button {
+    border: 0;
+    background: var(--blue);
+    color: white;
+    cursor: pointer;
+  }
+  
+  .nav-button:hover,
+  .primary-button:hover {
+    background: var(--blue-dark);
+  }
+  
+  .hero {
+    padding: 88px 0 64px;
+    max-width: 760px;
+  }
+  
+  .eyebrow {
+    margin: 0 0 12px;
+    color: var(--blue);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+  
+  h1,
+  h2 {
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  
+  h1 {
+    margin: 0;
+    font-size: clamp(2.3rem, 6vw, 4.4rem);
+  }
+  
+  .hero-copy {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 1.15rem;
+    margin: 24px 0 32px;
+  }
+  
+  .feature-grid,
+  .result-layout {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 32px 0 72px;
+  }
+  
+  .feature-grid article,
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  
+  .feature-grid h2 {
+    font-size: 1.15rem;
+  }
+  
+  .feature-grid p,
+  .page-heading p,
+  .result-card p {
+    color: var(--muted);
+  }
+  
+  .page-heading {
+    max-width: 720px;
+    padding: 56px 0 20px;
+  }
+  
+  .page-heading h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+  
+  .assessment-form {
+    max-width: 680px;
+    display: grid;
+    gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 20px 0 72px;
+    padding: 28px;
+  }
+  
+  .assessment-form label {
+    display: grid;
+    gap: 8px;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  
+  .assessment-form input,
+  .assessment-form select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    background: white;
+    color: var(--text);
+    font: inherit;
+  }
+  
+  .assessment-form .primary-button {
+    justify-self: start;
+  }
+  
+  .result-layout {
+    grid-template-columns: repeat(2, 1fr);
+    padding-bottom: 24px;
+  }
+  
+  .result-card:last-child {
+    grid-column: 1 / -1;
+  }
+  
+  .result-label {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  
+  .status-positive {
+    color: var(--green);
+  }
+  
+  .status-neutral {
+    color: var(--amber);
+  }
+  
+  dl {
+    margin: 0;
+  }
+  
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+  }
+  
+  dt {
+    color: var(--muted);
+  }
+  
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  
+  .secondary-button {
+    border: 1px solid var(--border);
+    color: var(--navy);
+    margin-bottom: 72px;
+  }
+  
+  .site-footer {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding-bottom: 28px;
+  }
+  
+  @media (max-width: 720px) {
+    .site-header {
+      min-height: 68px;
+    }
+  
+    .feature-grid,
+    .result-layout {
+      grid-template-columns: 1fr;
+    }
+  
+    .result-card:last-child {
+      grid-column: auto;
+    }
+  
+    nav {
+      gap: 12px;
+    }
+  }

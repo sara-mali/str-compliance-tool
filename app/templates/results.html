@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment result | STR Compass{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">ASSESSMENT RESULT</p>
+  <h1>Your preliminary result</h1>
+</section>
+
+<section class="result-layout">
+  <article class="result-card">
+    <p class="result-label">Status</p>
+    <h2 class="{{ status_class }}">{{ status }}</h2>
+    <p>{{ explanation }}</p>
+  </article>
+
+  <article class="result-card">
+    <p class="result-label">Property details</p>
+    <dl>
+      <div>
+        <dt>Rental type</dt>
+        <dd>{{ rental_type }}</dd>
+      </div>
+      <div>
+        <dt>Maximum guests</dt>
+        <dd>{{ guest_count }}</dd>
+      </div>
+    </dl>
+  </article>
+
+  <article class="result-card">
+    <p class="result-label">Potential next steps</p>
+    <ul>
+      <li>Confirm all facts and local zoning requirements.</li>
+      <li>Review the municipality’s official STR permit process.</li>
+      <li>Check insurance, tax, inspection, and renewal requirements.</li>
+    </ul>
+  </article>
+</section>
+
+<a class="secondary-button" href="{{ url_for('assessment.questionnaire') }}">
+  Start another assessment
+</a>
+{% endblock %}

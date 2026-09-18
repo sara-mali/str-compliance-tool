@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}STR Compass | Understand local requirements{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">SHORT-TERM RENTAL ELIGIBILITY</p>
+  <h1>Understand what your property may require before you list.</h1>
+  <p class="hero-copy">
+    STR Compass helps property owners explore local eligibility rules,
+    compliance requirements, and official municipal sources.
+  </p>
+  <a class="primary-button" href="{{ url_for('assessment.questionnaire') }}">
+    Check a property
+  </a>
+</section>
+
+<section class="feature-grid">
+  <article>
+    <h2>Answer clear questions</h2>
+    <p>Tell us about the property, how it will be rented, and its location.</p>
+  </article>
+  <article>
+    <h2>See an explainable result</h2>
+    <p>Understand which rules affect the result and what information is missing.</p>
+  </article>
+  <article>
+    <h2>Find next steps</h2>
+    <p>Get a checklist of potential permits, inspections, and official sources.</p>
+  </article>
+</section>
+{% endblock %}

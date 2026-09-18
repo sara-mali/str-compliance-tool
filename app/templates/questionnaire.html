@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Check eligibility | STR Compass{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">PROPERTY ASSESSMENT</p>
+  <h1>Tell us about the property</h1>
+  <p>This is a demonstration questionnaire. It currently uses an example rule set.</p>
+</section>
+
+<form class="assessment-form" action="{{ url_for('assessment.results') }}" method="post">
+  <label>
+    Municipality
+    <select name="municipality" required>
+      <option value="example-city">Example City (demo)</option>
+    </select>
+  </label>
+
+  <label>
+    Property type
+    <select name="property_type" required>
+      <option value="">Select one</option>
+      <option>Single-family home</option>
+      <option>Apartment or condominium</option>
+      <option>Private room</option>
+      <option>Accessory dwelling unit</option>
+    </select>
+  </label>
+
+  <label>
+    Is this your primary residence?
+    <select name="primary_residence" required>
+      <option value="">Select one</option>
+      <option value="yes">Yes</option>
+      <option value="no">No</option>
+      <option value="unknown">I do not know</option>
+    </select>
+  </label>
+
+  <label>
+    Rental type
+    <select name="rental_type" required>
+      <option value="">Select one</option>
+      <option>Entire property</option>
+      <option>Private room</option>
+    </select>
+  </label>
+
+  <label>
+    Maximum number of guests
+    <input type="number" name="guest_count" min="1" max="30" required>
+  </label>
+
+  <button class="primary-button" type="submit">View demonstration result</button>
+</form>
+{% endblock %}
