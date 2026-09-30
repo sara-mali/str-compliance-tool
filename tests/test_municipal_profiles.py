@@ -236,7 +236,7 @@ def test_source_provenance_and_dates_are_present():
             filename, anchor = rule["source_entry"].split("#")
             log = (root / filename).read_text()
             assert f'<a id="{anchor}"></a>' in log
-            assert rule["last_verified"] == "2026-09-28"
+            assert rule["last_verified"] == profile["last_verified"]
             assert rule["source_url"].startswith("https://")
 
 

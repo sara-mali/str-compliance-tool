@@ -6,29 +6,18 @@
   "aliases": [],
   "kind": "verified_municipality",
   "verified": true,
-  "last_verified": "2026-09-28",
+  "last_verified": "2026-09-29",
   "scope": "Ordinary residential stays shorter than 28 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
-  "required_fields": [
-    "property_type",
-    "primary_residence",
-    "rental_type",
-    "host_present",
-    "annual_rental_days",
-    "guest_count",
-    "permit_status",
-    "ownership_status",
-    "accommodation_type",
-    "stay_length"
-  ],
+  "required_fields": [],
   "rules": [
     {
       "id": "owner_required",
       "category": "eligibility",
-      "message": "The ordinary residential program requires a natural-person owner-operator; a tenant is not an owner-operator.",
+      "message": "Boston's ordinary residential program requires a natural-person owner-operator. Your ownership answer is self-reported and does not establish title or building eligibility; a tenant is not an owner-operator.",
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "ownership_status",
         "operator": "equals",
@@ -44,6 +33,11 @@
           "field": "stay_length",
           "operator": "lt",
           "value": 28
+        },
+        {
+          "field": "ownership_status",
+          "operator": "in",
+          "value": ["owner", "tenant"]
         }
       ]
     },
@@ -54,7 +48,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "primary_residence",
         "operator": "equals",
@@ -84,11 +78,11 @@
     {
       "id": "residency_duration",
       "category": "eligibility",
-      "message": "The operator’s primary residence must meet the stated nine-of-twelve-month past or intended-residency requirement.",
+      "message": "The operator's residence must meet the nine-of-twelve-month past or intended-residency requirement. Your answer is self-reported; supporting records are not checked.",
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "boston_residency",
         "operator": "equals",
@@ -114,7 +108,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "host_present",
         "operator": "equals",
@@ -145,7 +139,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "guest_count",
         "operator": "lte",
@@ -176,7 +170,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "guest_count",
         "operator": "lte",
@@ -201,13 +195,27 @@
       ]
     },
     {
+      "id": "other_ownership_review",
+      "category": "manual_review",
+      "message": "Your relationship to the unit is listed as Other. Clarify whether the proposed operator is the natural-person owner required by Boston's ordinary STR program.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Operator definition",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-29",
+      "condition": {"field": "ownership_status", "operator": "equals", "value": "other"},
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 28}
+      ]
+    },
+    {
       "id": "special_accommodation_scope",
       "category": "manual_review",
       "message": "Special lodging, B&B, hospital-contract, and institutional/business exceptions require review of the specific licenses or contracts.",
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6383",
       "source_title": "Code § 9-14.4B, Residential Units Not Subject to Certain Provisions of this Chapter",
       "source_entry": "docs/sources/boston.md#bos-04",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "accommodation_type",
         "operator": "equals",
@@ -221,7 +229,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "stay_length",
         "operator": "gte",
@@ -235,7 +243,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "boston_category",
         "operator": "equals",
@@ -261,7 +269,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
       "source_title": "Code § 9-14.2, Definitions",
       "source_entry": "docs/sources/boston.md#bos-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -273,7 +281,7 @@
       "source_url": "https://content.boston.gov/departments/inspectional-services/short-term-rentals",
       "source_title": "Short-Term Rentals",
       "source_entry": "docs/sources/boston.md#bos-01",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -285,7 +293,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6376",
       "source_title": "Code § 9-14.4A, Ineligible Residential Units",
       "source_entry": "docs/sources/boston.md#bos-03",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -297,7 +305,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
       "source_title": "Code § 9-14.5, Requirements for Short-Term Rentals",
       "source_entry": "docs/sources/boston.md#bos-05",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -309,7 +317,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
       "source_title": "Code § 9-14.5, Requirements for Short-Term Rentals",
       "source_entry": "docs/sources/boston.md#bos-05",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -321,7 +329,7 @@
       "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section3",
       "source_title": "Massachusetts General Laws c. 64G, § 3",
       "source_entry": "docs/sources/boston.md#bos-08",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -329,11 +337,11 @@
     {
       "id": "registration",
       "category": "checklist",
-      "message": "Register with ISD and renew annually; a registration does not automatically transfer to a new operator.",
+      "message": "The registration answer is self-reported and has not been checked against ISD records. Obtain a current ISD registration for this operator and unit before offering scoped STRs; renew annually. It does not transfer automatically or clear property-specific requirements.",
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6407",
       "source_title": "Code § 9-14.6, Short-Term Rental Registration Process; Certifications; Fee",
       "source_entry": "docs/sources/boston.md#bos-06",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "permit_status",
         "operator": "equals",
@@ -359,7 +367,7 @@
       "source_url": "https://content.boston.gov/departments/inspectional-services/short-term-rentals",
       "source_title": "Short-Term Rentals",
       "source_entry": "docs/sources/boston.md#bos-01",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -376,11 +384,11 @@
     {
       "id": "insurance",
       "category": "checklist",
-      "message": "Confirm at least $1 million qualifying liability coverage or equal/greater hosting-platform coverage.",
+      "message": "Confirm at least $1 million qualifying liability coverage for each STR, or equal/greater hosting-platform coverage. Your insurance answer is self-reported; policy terms and booking coverage have not been checked.",
       "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175/Section4F",
       "source_title": "Massachusetts General Laws c. 175, § 4F",
       "source_entry": "docs/sources/boston.md#bos-07",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "insurance_confirmed",
         "operator": "equals",
@@ -400,13 +408,13 @@
       ]
     },
     {
-      "id": "safety_inspections",
+      "id": "fire_safety_posting",
       "category": "checklist",
-      "message": "Comply with applicable safety and inspection duties, post fire-safety information, and resolve outstanding violations.",
+      "message": "Post the required in-unit sign identifying fire extinguishers and, where applicable, fire exits and pull fire alarms. Applicable inspections and violations require separate review.",
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
-      "source_title": "Code § 9-14.5, Requirements for Short-Term Rentals",
+      "source_title": "Code § 9-14.5(J)(1), Fire-safety posting",
       "source_entry": "docs/sources/boston.md#bos-05",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -421,13 +429,13 @@
       ]
     },
     {
-      "id": "contact_notices_records",
+      "id": "local_responder",
       "category": "checklist",
-      "message": "Arrange a two-hour local responder when absent; include the registration number in listings; notify residential abutters within 300 feet within 30 days; retain required records for three years.",
+      "message": "When absent during a rental, provide ISD an individual who can respond in person within two hours and an active 24-hour contact number.",
       "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
-      "source_title": "Code § 9-14.5, Requirements for Short-Term Rentals",
+      "source_title": "Code § 9-14.5(F), Local contact",
       "source_entry": "docs/sources/boston.md#bos-05",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -438,7 +446,51 @@
           "field": "stay_length",
           "operator": "lt",
           "value": 28
+        },
+        {
+          "field": "host_present",
+          "operator": "equals",
+          "value": false
         }
+      ]
+    },
+    {
+      "id": "listing_number",
+      "category": "checklist",
+      "message": "Include the active ISD registration number on each STR listing or advertisement.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
+      "source_title": "Code § 9-14.5(J)(1), Listing number",
+      "source_entry": "docs/sources/boston.md#bos-05",
+      "last_verified": "2026-09-29",
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 28}
+      ]
+    },
+    {
+      "id": "abutter_notice",
+      "category": "checklist",
+      "message": "Within 30 days after approved registration, notify residential abutters within 300 feet of the registered STR unit.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
+      "source_title": "Code § 9-14.5(J)(3), Abutter notice",
+      "source_entry": "docs/sources/boston.md#bos-05",
+      "last_verified": "2026-09-29",
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 28}
+      ]
+    },
+    {
+      "id": "records",
+      "category": "checklist",
+      "message": "Retain the required ownership, residence, and rental-day compliance records for three years from city registration; this tool does not collect them.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
+      "source_title": "Code § 9-14.5(I), Record retention",
+      "source_entry": "docs/sources/boston.md#bos-05",
+      "last_verified": "2026-09-29",
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 28}
       ]
     },
     {
@@ -448,7 +500,7 @@
       "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62C/Section67",
       "source_title": "Massachusetts General Laws c. 62C, § 67",
       "source_entry": "docs/sources/boston.md#bos-10",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -469,7 +521,7 @@
       "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section3",
       "source_title": "Massachusetts General Laws c. 64G, § 3",
       "source_entry": "docs/sources/boston.md#bos-08",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -490,7 +542,7 @@
       "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175/Section4F",
       "source_title": "Massachusetts General Laws c. 175, § 4F",
       "source_entry": "docs/sources/boston.md#bos-07",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -514,7 +566,7 @@
       "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section1",
       "source_title": "Massachusetts General Laws c. 64G, § 1",
       "source_entry": "docs/sources/boston.md#bos-09",
-      "last_verified": "2026-09-28"
+      "last_verified": "2026-09-29"
     }
   ]
 }

@@ -60,11 +60,35 @@ def test_editing_preserves_explicit_unknown(client, example_form):
     assert 'value="Example City"' in page
 
 
-@pytest.mark.parametrize("city,state", [("New York City", "NY"), ("San Francisco", "CA"), ("Boston", "MA")])
-def test_real_city_results_include_sources_and_review(client, city, state):
+@pytest.mark.parametrize("city,state,verified", [
+    ("New York City", "NY", "2026-09-28"),
+    ("San Francisco", "CA", "2026-09-29"),
+    ("Boston", "MA", "2026-09-29"),
+])
+def test_real_city_results_include_sources_and_review(client, city, state, verified):
     page = client.post("/results", data={"municipality": city, "state": state}).get_data(as_text=True)
     assert 'data-status="manual_review_needed"' in page
     assert 'href="https://' in page
-    assert "2026-09-28" in page
+    assert verified in page
     assert "Unresolved facts" in page
     assert "Fictional Example City — demonstration" not in page
+
+
+@pytest.mark.parametrize("form,failed_rule", [
+    ({"municipality": "Boston", "state": "MA", "accommodation_type": "residential",
+      "stay_length": "3", "boston_category": "limited_share", "ownership_status": "tenant",
+      "rental_type": "private_room", "host_present": "yes", "guest_count": "2"},
+     "owner_required"),
+    ({"municipality": "San Francisco", "state": "CA", "accommodation_type": "residential",
+      "stay_length": "3", "property_type": "adu", "ownership_status": "owner",
+      "primary_residence": "yes", "unhosted_nights": "0"},
+     "no_adu"),
+])
+def test_city_questionnaire_to_results_hard_failure_with_unknowns(client, form, failed_rule):
+    questionnaire = client.post("/check", data=form).get_data(as_text=True)
+    assert form["municipality"] in questionnaire
+    page = client.post("/results", data=form).get_data(as_text=True)
+    assert 'data-status="likely_ineligible"' in page
+    assert failed_rule in page
+    assert "Unresolved facts" in page
+    assert "not legal advice or legal approval" in page

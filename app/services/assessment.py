@@ -2,7 +2,8 @@
 
 from app.services.rule_engine import Assessment, evaluate
 from app.services.rule_loader import DATA_DIR, ProfileError, find_profile, load_profiles
-from app.services.validation import normalize_answers, nyc_answer_issues
+from app.services.validation import (boston_answer_issues, normalize_answers, nyc_answer_issues,
+                                     san_francisco_answer_issues)
 
 
 def available_profiles(directory=DATA_DIR):
@@ -28,4 +29,8 @@ def assess_submission(data, directory=DATA_DIR):
     issues = answers.issues
     if profile and profile["id"] == "nyc":
         issues += nyc_answer_issues(answers.facts)
+    if profile and profile["id"] == "boston":
+        issues += boston_answer_issues(answers.facts)
+    if profile and profile["id"] == "san_francisco":
+        issues += san_francisco_answer_issues(answers.facts)
     return evaluate(profile, answers.facts, issues), profile, answers

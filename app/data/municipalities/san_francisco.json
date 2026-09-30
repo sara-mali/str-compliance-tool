@@ -8,29 +8,18 @@
   ],
   "kind": "verified_municipality",
   "verified": true,
-  "last_verified": "2026-09-28",
+  "last_verified": "2026-09-29",
   "scope": "Ordinary residential stays shorter than 30 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
-  "required_fields": [
-    "property_type",
-    "primary_residence",
-    "rental_type",
-    "host_present",
-    "annual_rental_days",
-    "guest_count",
-    "permit_status",
-    "ownership_status",
-    "accommodation_type",
-    "stay_length"
-  ],
+  "required_fields": [],
   "rules": [
     {
       "id": "primary_residence",
       "category": "eligibility",
-      "message": "The offered unit must be the host’s own primary residence, not another unit in the same building.",
+      "message": "The offered unit must be the host's own primary residence, not another unit in the same building. This answer is self-reported; residence evidence has not been checked.",
       "source_url": "https://sfplanning.org/str/become-certified-host",
       "source_title": "Become a Certified Host",
       "source_entry": "docs/sources/san-francisco.md#sf-01",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "primary_residence",
         "operator": "equals",
@@ -56,7 +45,7 @@
       "source_url": "https://sfplanning.org/str/become-certified-host",
       "source_title": "Become a Certified Host",
       "source_entry": "docs/sources/san-francisco.md#sf-01",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "prior_60_nights",
         "operator": "equals",
@@ -78,11 +67,11 @@
     {
       "id": "full_year_residency",
       "category": "eligibility",
-      "message": "For full-year tenure, occupy the unit for at least 275 nights in the rental calendar year.",
+      "message": "For full-year tenure, occupy the unit for at least 275 nights in the rental calendar year. The night count is self-reported and has not been verified.",
       "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
       "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
       "source_entry": "docs/sources/san-francisco.md#sf-04",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "resident_nights",
         "operator": "gte",
@@ -113,7 +102,7 @@
       "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
       "source_title": "Maintain Your Certified Host Status",
       "source_entry": "docs/sources/san-francisco.md#sf-05",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "unhosted_nights",
         "operator": "lte",
@@ -139,7 +128,7 @@
       "source_url": "https://sfplanning.org/str/become-certified-host",
       "source_title": "Become a Certified Host",
       "source_entry": "docs/sources/san-francisco.md#sf-01",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "property_type",
         "operator": "not_equals",
@@ -155,17 +144,22 @@
           "field": "stay_length",
           "operator": "lt",
           "value": 30
+        },
+        {
+          "field": "property_type",
+          "operator": "not_equals",
+          "value": "other"
         }
       ]
     },
     {
       "id": "owner_or_tenant",
       "category": "eligibility",
-      "message": "The host must be the owner or tenant of the unit; being a tenant does not by itself disqualify the host.",
+      "message": "The host must be the natural-person owner or tenant of the unit. Ownership or tenancy is self-reported and does not establish unit eligibility or any private agreement permission.",
       "source_url": "https://sfplanning.org/str/become-certified-host",
       "source_title": "Become a Certified Host",
       "source_entry": "docs/sources/san-francisco.md#sf-01",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "ownership_status",
         "operator": "in",
@@ -184,7 +178,40 @@
           "field": "stay_length",
           "operator": "lt",
           "value": 30
+        },
+        {
+          "field": "ownership_status",
+          "operator": "in",
+          "value": ["owner", "tenant"]
         }
+      ]
+    },
+    {
+      "id": "other_property_type_review",
+      "category": "manual_review",
+      "message": "Property type Other does not establish whether the offered unit is an excluded ADU or another prohibited space. Confirm the legal unit classification.",
+      "source_url": "https://sfplanning.org/str/become-certified-host",
+      "source_title": "Become a Certified Host, residential unit types",
+      "source_entry": "docs/sources/san-francisco.md#sf-01",
+      "last_verified": "2026-09-29",
+      "condition": {"field": "property_type", "operator": "equals", "value": "other"},
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 30}
+      ]
+    },
+    {
+      "id": "other_relationship_review",
+      "category": "manual_review",
+      "message": "The relationship to this unit is listed as Other. Confirm whether the host is the natural-person owner or tenant of the offered unit.",
+      "source_url": "https://sfplanning.org/str/become-certified-host",
+      "source_title": "Become a Certified Host, host conditions",
+      "source_entry": "docs/sources/san-francisco.md#sf-01",
+      "last_verified": "2026-09-29",
+      "condition": {"field": "ownership_status", "operator": "equals", "value": "other"},
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 30}
       ]
     },
     {
@@ -194,7 +221,7 @@
       "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
       "source_title": "FAQs on Short-Term Rentals",
       "source_entry": "docs/sources/san-francisco.md#sf-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "accommodation_type",
         "operator": "equals",
@@ -208,7 +235,7 @@
       "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
       "source_title": "FAQs on Short-Term Rentals",
       "source_entry": "docs/sources/san-francisco.md#sf-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "stay_length",
         "operator": "gte",
@@ -222,7 +249,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
       "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
       "source_entry": "docs/sources/san-francisco.md#sf-04",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "full_year_resident",
         "operator": "equals",
@@ -244,11 +271,11 @@
     {
       "id": "pending_or_suspended",
       "category": "manual_review",
-      "message": "A pending application has specific prerequisites; a denied, revoked, or suspended application is not permission to operate. Review the actual status.",
+      "message": "A complete pending application may allow hosting only if the separate business registration, permanent residency, and no-enforcement prerequisites are met. Denied, revoked, or suspended status requires stopping scoped listings and reservations. Review actual status; this form has not checked it.",
       "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
       "source_title": "FAQs on Short-Term Rentals",
       "source_entry": "docs/sources/san-francisco.md#sf-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "permit_status",
         "operator": "in",
@@ -277,7 +304,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27955",
       "source_title": "Administrative Code § 41A.4, Definitions",
       "source_entry": "docs/sources/san-francisco.md#sf-03",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -289,7 +316,7 @@
       "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
       "source_title": "FAQs on Short-Term Rentals",
       "source_entry": "docs/sources/san-francisco.md#sf-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -301,22 +328,32 @@
       "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
       "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
       "source_entry": "docs/sources/san-francisco.md#sf-04",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
     },
     {
-      "id": "occupancy_review",
+      "id": "reservation_limit_review",
       "category": "manual_review",
-      "message": "Review safe guest capacity and applicable inspection requirements. Guidance about five reservations is not a five-person occupancy rule.",
+      "message": "SF Planning's maintenance page says no more than five individual STR reservations within a dwelling unit. This is not a five-person guest ceiling; the form cannot assess simultaneous reservations.",
       "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
       "source_title": "Maintain Your Certified Host Status",
       "source_entry": "docs/sources/san-francisco.md#sf-05",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
+    },
+    {
+      "id": "renter_and_capacity_review",
+      "category": "manual_review",
+      "message": "Another SF Planning page describes no more than five distinct renters simultaneously and requires legal sleeping spaces. Its wording differs from the maintenance page's five-reservation language; review actual capacity and applicable inspections.",
+      "source_url": "https://sfplanning.org/str/become-certified-host",
+      "source_title": "Become a Certified Host, occupancy guidance",
+      "source_entry": "docs/sources/san-francisco.md#sf-01",
+      "last_verified": "2026-09-29",
+      "condition": {"operator": "always"}
     },
     {
       "id": "rent_control_review",
@@ -325,7 +362,7 @@
       "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
       "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
       "source_entry": "docs/sources/san-francisco.md#sf-04",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -337,7 +374,7 @@
       "source_url": "https://sftreasurer.org/business/taxes-fees/transient-occupancy-tax-tot",
       "source_title": "Transient Occupancy Tax (TOT)",
       "source_entry": "docs/sources/san-francisco.md#sf-06",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "operator": "always"
       }
@@ -345,11 +382,11 @@
     {
       "id": "str_registration",
       "category": "checklist",
-      "message": "Confirm OSTR certification; pending applications require separate review and are not treated as approved here.",
+      "message": "The OSTR certification answer is self-reported and has not been checked. Confirm approved certification or independently review all conditions for a complete pending application; a claimed valid certificate does not clear property-specific requirements.",
       "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
       "source_title": "FAQs on Short-Term Rentals",
       "source_entry": "docs/sources/san-francisco.md#sf-02",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "permit_status",
         "operator": "equals",
@@ -375,7 +412,7 @@
       "source_url": "https://sfplanning.org/str/become-certified-host",
       "source_title": "Become a Certified Host",
       "source_entry": "docs/sources/san-francisco.md#sf-01",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -392,11 +429,11 @@
     {
       "id": "insurance",
       "category": "checklist",
-      "message": "Confirm at least $500,000 qualifying STR liability coverage, or equal/greater platform coverage for every transaction.",
+      "message": "Confirm at least $500,000 qualifying STR liability coverage, or equal/greater platform coverage for every transaction. This insurance answer is self-reported; policy terms have not been checked.",
       "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
       "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
       "source_entry": "docs/sources/san-francisco.md#sf-04",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "condition": {
         "field": "insurance_confirmed",
         "operator": "equals",
@@ -416,13 +453,13 @@
       ]
     },
     {
-      "id": "safety_records",
+      "id": "safety_sign",
       "category": "checklist",
-      "message": "Post required safety information inside the front door and keep the required compliance records for two years.",
+      "message": "Post the required sign inside the front door showing the locations of fire extinguishers, gas shutoff valves, fire exits, and pull fire alarms.",
       "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
-      "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
+      "source_title": "Administrative Code § 41A.5(g)(2)(D), Safety sign",
       "source_entry": "docs/sources/san-francisco.md#sf-04",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -437,13 +474,13 @@
       ]
     },
     {
-      "id": "reports_renewals",
+      "id": "compliance_records",
       "category": "checklist",
-      "message": "Certified hosts report stays quarterly, including zero activity; pending applicants do not file these reports. Renew business registration annually and STR certification every two years.",
-      "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
-      "source_title": "Maintain Your Certified Host Status",
-      "source_entry": "docs/sources/san-francisco.md#sf-05",
-      "last_verified": "2026-09-28",
+      "message": "Retain the required records demonstrating residency, rental nights, and insurance compliance for two years and make them available to the City on request.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
+      "source_title": "Administrative Code § 41A.5(g)(1)(B), Records",
+      "source_entry": "docs/sources/san-francisco.md#sf-04",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -455,6 +492,47 @@
           "operator": "lt",
           "value": 30
         }
+      ]
+    },
+    {
+      "id": "quarterly_reports",
+      "category": "checklist",
+      "message": "Certified hosts report hosted and unhosted stays every quarter, including zero activity. Pending applicants do not file these reports.",
+      "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
+      "source_title": "Maintain Your Certified Host Status, Quarterly reporting",
+      "source_entry": "docs/sources/san-francisco.md#sf-05",
+      "last_verified": "2026-09-29",
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 30},
+        {"field": "permit_status", "operator": "equals", "value": "valid"}
+      ]
+    },
+    {
+      "id": "business_renewal",
+      "category": "checklist",
+      "message": "Renew the separate San Francisco business registration annually while hosting.",
+      "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
+      "source_title": "Maintain Your Certified Host Status, Business renewal",
+      "source_entry": "docs/sources/san-francisco.md#sf-05",
+      "last_verified": "2026-09-29",
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 30}
+      ]
+    },
+    {
+      "id": "ostr_renewal",
+      "category": "checklist",
+      "message": "Renew approved OSTR certification after its two-year term; a pending application is not an approved certificate.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
+      "source_title": "Administrative Code § 41A.5(g)(3)(A), Registration term",
+      "source_entry": "docs/sources/san-francisco.md#sf-04",
+      "last_verified": "2026-09-29",
+      "when": [
+        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+        {"field": "stay_length", "operator": "lt", "value": 30},
+        {"field": "permit_status", "operator": "equals", "value": "valid"}
       ]
     },
     {
@@ -464,7 +542,7 @@
       "source_url": "https://sftreasurer.org/business/taxes-fees/transient-occupancy-tax-tot",
       "source_title": "Transient Occupancy Tax (TOT)",
       "source_entry": "docs/sources/san-francisco.md#sf-06",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",
@@ -485,7 +563,7 @@
       "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
       "source_title": "Maintain Your Certified Host Status",
       "source_entry": "docs/sources/san-francisco.md#sf-05",
-      "last_verified": "2026-09-28",
+      "last_verified": "2026-09-29",
       "when": [
         {
           "field": "accommodation_type",

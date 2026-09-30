@@ -1,6 +1,6 @@
 # Boston — STR source log
 
-Research date: **2026-09-28**. Status: research complete for the initial prototype scope; no municipal JSON profile created. Informational research only, not legal advice or permission to operate.
+Research date: **2026-09-29**. Status: source-backed Boston profile in use; rule links and text were rechecked against the official city and state pages below. Informational research only, not legal advice or permission to operate.
 
 Proposed scope: ordinary residential rentals for fewer than 28 consecutive calendar days in Boston, Massachusetts. State tax definitions have a different duration boundary. Specialized accommodations and uncertain legal classifications require review.
 
@@ -12,7 +12,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** City of Boston Inspectional Services Department (ISD).
 - **Official URL reviewed:** [Short-Term Rentals](https://content.boston.gov/departments/inspectional-services/short-term-rentals).
-- **Accessed:** 2026-09-28. This is the public Boston.gov content host returned by search; the canonical `www.boston.gov` page did not render readable content in the research tool.
+- **Accessed:** 2026-09-29. This is the public Boston.gov content host returned by search; the canonical `www.boston.gov` page did not render readable content in the research tool.
 - **Topic:** Program categories, eligible property types, municipal process.
 - **Paraphrase:** The program covers owner-occupied condominiums and one-, two-, and three-family properties; for two-/three-family buildings the owner-occupant must own all units. The city describes Limited Share, Home Share, and Owner-Adjacent registrations, business certification after STR registration, and renewal obligations.
 - **Automation:** Ownership and recognized categories can be modeled. Split apartment from condominium and ask building-unit count rather than using the existing combined option.
@@ -24,7 +24,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Boston Code of Ordinances on American Legal Publishing. BOS-01 links municipal-code provisions on the same publisher; the current code was read instead of relying on an unreadable ordinance PDF.
 - **Official code URL:** [§ 9-14.2 Definitions](https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354).
-- **Accessed:** 2026-09-28; publisher labels this edition 2026 S-2.
+- **Accessed:** 2026-09-29; publisher labels this edition 2026 S-2.
 - **Topic:** Ownership, residence, categories, occupancy limits.
 - **Paraphrase:** Operators are natural-person owners. Primary residence means nine months in a 12-month period, using the specified past/future residence evidence. Limited Share requires the operator's presence and a reserved bedroom; limits are three guest bedrooms or six guests, whichever is less. Home Share specifies five bedrooms or ten guests, whichever is less. Owner-Adjacent involves one secondary unit in a qualifying two-/three-family dwelling owned by the resident operator.
 - **Automation:** Known non-owner status can fail within ordinary program scope. Apply category-specific guest ceilings only after classifying the rental.
@@ -36,7 +36,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Boston municipal code, reached from its Chapter IX index.
 - **Official code URL:** [§ 9-14.4A](https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6376).
-- **Accessed:** 2026-09-28.
+- **Accessed:** 2026-09-29.
 - **Topic:** Housing restrictions, problem properties, violation history.
 - **Paraphrase:** Exclusions include income-restricted/assisted units, applicable legal prohibitions, designated problem or public-nuisance properties (including specified owner-related cases), and the stated repeated-violation conditions within six months.
 - **Automation:** A confirmed applicable exclusion can support `likely_ineligible`; unknown restriction or enforcement history requires `manual_review_needed`.
@@ -48,7 +48,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Boston municipal code.
 - **Official code URL:** [§ 9-14.4B](https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6383).
-- **Accessed:** 2026-09-28.
+- **Accessed:** 2026-09-29.
 - **Topic:** Lodging-house/B&B provisions and contractual stay exceptions.
 - **Paraphrase:** Certain lodging houses and B&Bs with qualifying licenses/certificates at the ordinance's effective date remain subject to registration with specified exceptions. Qualifying hospital contracts and qualifying institutional/business arrangements have separate exclusions; the latter requires at least a ten-day stay and the stated contract parties.
 - **Automation:** Route claimed exceptions to `manual_review_needed`.
@@ -60,7 +60,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Boston municipal code.
 - **Official code URL:** [§ 9-14.5](https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389).
-- **Accessed:** 2026-09-28.
+- **Accessed:** 2026-09-29.
 - **Topic:** Days offered, concurrent units, governing documents, safety, inspections, records.
 - **Paraphrase:** The three categories may be offered for the stated 365 days, but only one whole-unit listing at a time. Operators must comply with governing documents and applicable codes, resolve outstanding violations, and meet applicable rental inspection requirements. An absent operator needs a local responder available within two hours. The section requires three-year records, listing registration numbers, fire-safety information, and notice within 30 days to residential abutters within 300 feet.
 - **Automation:** Supported checklist items; no blanket 90-day cap. Concurrent listings and violations require additional questions or review.
@@ -72,7 +72,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Boston municipal code.
 - **Official code URL:** [§ 9-14.6](https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6407).
-- **Accessed:** 2026-09-28.
+- **Accessed:** 2026-09-29.
 - **Topic:** ISD registration, renewal, ownership transfer.
 - **Paraphrase:** Operators register with ISD for a one-year term, normally the calendar year or another commissioner-designated 12-month period. Registration is tied to operator and unit and does not automatically transfer on sale; a new operator must register.
 - **Automation:** Registration and renewal checklist. Distinguish none, pending, valid, expired, and suspended/revoked status; possession of a number is not proof of current validity.
@@ -84,7 +84,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Massachusetts General Court.
 - **Official URL:** [Liability insurance and notice requirements](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175/Section4F).
-- **Accessed:** 2026-09-28; public statutory text read without signing in.
+- **Accessed:** 2026-09-29; public statutory text read without signing in.
 - **Topic:** STR liability insurance and insurer notification.
 - **Paraphrase:** Operators must maintain at least $1 million in qualifying liability coverage per STR unless the hosting platform provides equal or greater coverage. Coverage must protect the specified operator, owners, and tenants. Operators must notify their homeowners/renters insurer of intended STR operation.
 - **Automation:** Clear insurance and notification checklist items.
@@ -96,7 +96,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Massachusetts General Court.
 - **Official URL:** [Room occupancy excise](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section3).
-- **Accessed:** 2026-09-28.
+- **Accessed:** 2026-09-29.
 - **Topic:** State room excise, small-rent and limited-day provisions.
 - **Paraphrase:** The statute imposes room occupancy excise and provides a narrowly conditioned exception for STRs transferred for no more than 14 days annually, requiring prior state registration and an annual declaration. Reaching 15 days or failing the prerequisites creates liability including the earlier days.
 - **Automation:** Tax review checklist; do not exempt someone solely because their estimated annual days are 14 or fewer.
@@ -108,7 +108,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Massachusetts General Court.
 - **Official URL:** [Room occupancy definitions](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section1).
-- **Accessed:** 2026-09-28.
+- **Accessed:** 2026-09-29.
 - **Topic:** State tax duration and accommodation definitions.
 - **Paraphrase:** Taxable “occupancy” for an STR uses a period of not more than 31 consecutive calendar days. The statute separately defines accommodation and operator categories.
 - **Automation:** Keep municipal and tax duration checks separate.
@@ -120,7 +120,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 - **Publisher:** Massachusetts General Court.
 - **Official URL:** [Registration applications](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62C/Section67).
-- **Accessed:** 2026-09-28.
+- **Accessed:** 2026-09-29.
 - **Topic:** State operator registration procedure referenced by BOS-08.
 - **Paraphrase:** The section provides the application mechanism for operators seeking registration under the room occupancy chapter, separately from municipal licensing.
 - **Automation:** Separate state tax-registration checklist entry, subject to the applicable operator requirements.
@@ -128,7 +128,7 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 ## Access limitations and excluded material
 
-The following official resources were located or attempted on **2026-09-28**, but their bodies were not readable through the research tool. Their search summaries were **not** used to establish rules:
+The following official resources were located or attempted on **2026-09-29**, but their bodies were not readable through the research tool. Their search summaries were **not** used to establish rules:
 
 | Official title and direct URL | Topic intended | Outcome / automation decision |
 | --- | --- | --- |

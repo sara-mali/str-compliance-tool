@@ -75,3 +75,26 @@ def nyc_answer_issues(facts):
     if facts["ownership_status"] != "tenant" and facts["tenant_lease_permission"] is not None:
         issues.append("NYC tenant lease-permission answer was supplied without selecting Tenant; review the relationship and agreement answers.")
     return tuple(issues)
+
+
+def boston_answer_issues(facts):
+    """Surface Boston category mismatches without silently reclassifying a rental."""
+    category, rental_type = facts["boston_category"], facts["rental_type"]
+    issues = []
+    if category == "limited_share" and rental_type == "entire_home":
+        issues.append("Boston Limited Share describes part of the operator's unit, but Entire home or unit was selected. Review the rental category and offered space.")
+    if category in {"home_share", "owner_adjacent"} and rental_type == "private_room":
+        issues.append("Boston Home Share and Owner-Adjacent describe an entire unit, but Private room / shared home was selected. Review the rental category and offered space.")
+    if category == "owner_adjacent" and facts["primary_residence"] is True:
+        issues.append("Boston Owner-Adjacent describes a separate unit from the owner's primary residence; review the offered-unit residence answer.")
+    return tuple(issues)
+
+
+def san_francisco_answer_issues(facts):
+    """Flag San Francisco stay-description mismatches without inferring legality."""
+    issues = []
+    if facts["rental_type"] == "private_room" and facts["host_present"] is False:
+        issues.append("San Francisco private-room stay lists an absent host. Review whether this is a hosted or unhosted stay and whether the listing accurately describes the offered space.")
+    if facts["primary_residence"] is False and facts["full_year_resident"] is True and facts["resident_nights"] is not None and facts["resident_nights"] >= 275:
+        issues.append("San Francisco primary-residence and resident-night answers differ; review the unit and occupancy evidence. A separate hard failure still applies when confirmed.")
+    return tuple(issues)
