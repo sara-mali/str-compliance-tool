@@ -1,0 +1,503 @@
+{
+  "schema_version": 1,
+  "id": "san_francisco",
+  "name": "San Francisco",
+  "state": "CA",
+  "aliases": [
+    "SF"
+  ],
+  "kind": "verified_municipality",
+  "verified": true,
+  "last_verified": "2026-09-28",
+  "scope": "Ordinary residential stays shorter than 30 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
+  "required_fields": [
+    "property_type",
+    "primary_residence",
+    "rental_type",
+    "host_present",
+    "annual_rental_days",
+    "guest_count",
+    "permit_status",
+    "ownership_status",
+    "accommodation_type",
+    "stay_length"
+  ],
+  "rules": [
+    {
+      "id": "primary_residence",
+      "category": "eligibility",
+      "message": "The offered unit must be the host’s own primary residence, not another unit in the same building.",
+      "source_url": "https://sfplanning.org/str/become-certified-host",
+      "source_title": "Become a Certified Host",
+      "source_entry": "docs/sources/san-francisco.md#sf-01",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "primary_residence",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "prior_residency",
+      "category": "eligibility",
+      "message": "The host must have lived in the unit for at least 60 consecutive nights before applying.",
+      "source_url": "https://sfplanning.org/str/become-certified-host",
+      "source_title": "Become a Certified Host",
+      "source_entry": "docs/sources/san-francisco.md#sf-01",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "prior_60_nights",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "full_year_residency",
+      "category": "eligibility",
+      "message": "For full-year tenure, occupy the unit for at least 275 nights in the rental calendar year.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
+      "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
+      "source_entry": "docs/sources/san-francisco.md#sf-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "resident_nights",
+        "operator": "gte",
+        "value": 275
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "full_year_resident",
+          "operator": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "unhosted_limit",
+      "category": "eligibility",
+      "message": "Unhosted short stays are limited to 90 nights per calendar year. This is not a cap on all hosted and unhosted nights combined.",
+      "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
+      "source_title": "Maintain Your Certified Host Status",
+      "source_entry": "docs/sources/san-francisco.md#sf-05",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "unhosted_nights",
+        "operator": "lte",
+        "value": 90
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "no_adu",
+      "category": "eligibility",
+      "message": "A legally established ADU is excluded from the ordinary residential STR program.",
+      "source_url": "https://sfplanning.org/str/become-certified-host",
+      "source_title": "Become a Certified Host",
+      "source_entry": "docs/sources/san-francisco.md#sf-01",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "property_type",
+        "operator": "not_equals",
+        "value": "adu"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "owner_or_tenant",
+      "category": "eligibility",
+      "message": "The host must be the owner or tenant of the unit; being a tenant does not by itself disqualify the host.",
+      "source_url": "https://sfplanning.org/str/become-certified-host",
+      "source_title": "Become a Certified Host",
+      "source_entry": "docs/sources/san-francisco.md#sf-01",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "in",
+        "value": [
+          "owner",
+          "tenant"
+        ]
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "special_accommodation_scope",
+      "category": "manual_review",
+      "message": "Special accommodations, residential hotels, and SRO tourist-use exceptions need separate review.",
+      "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
+      "source_title": "FAQs on Short-Term Rentals",
+      "source_entry": "docs/sources/san-francisco.md#sf-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "accommodation_type",
+        "operator": "equals",
+        "value": "special"
+      }
+    },
+    {
+      "id": "longer_stay_scope",
+      "category": "manual_review",
+      "message": "Stays of 30 days or more fall outside this STR assessment and may have other requirements.",
+      "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
+      "source_title": "FAQs on Short-Term Rentals",
+      "source_entry": "docs/sources/san-francisco.md#sf-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "stay_length",
+        "operator": "gte",
+        "value": 30
+      }
+    },
+    {
+      "id": "partial_year_residency",
+      "category": "manual_review",
+      "message": "Partial-year residency needs review of the 75% provision and actual tenure; the questionnaire cannot establish that calculation.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
+      "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
+      "source_entry": "docs/sources/san-francisco.md#sf-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "full_year_resident",
+        "operator": "equals",
+        "value": false
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "pending_or_suspended",
+      "category": "manual_review",
+      "message": "A pending application has specific prerequisites; a denied, revoked, or suspended application is not permission to operate. Review the actual status.",
+      "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
+      "source_title": "FAQs on Short-Term Rentals",
+      "source_entry": "docs/sources/san-francisco.md#sf-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "permit_status",
+        "operator": "in",
+        "value": [
+          "pending",
+          "suspended"
+        ]
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "ellis_act_review",
+      "category": "manual_review",
+      "message": "Review Ellis Act history: the code’s five-year qualification differs from the broader agency summaries. This tool does not decide which exclusion applies.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27955",
+      "source_title": "Administrative Code § 41A.4, Definitions",
+      "source_entry": "docs/sources/san-francisco.md#sf-03",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "property_classification_review",
+      "category": "manual_review",
+      "message": "Confirm lawful residential use, unit boundaries, special-location restrictions, affordable-housing status, and any hotel/SRO exceptions. No property records were checked. Private lease and association restrictions also need review.",
+      "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
+      "source_title": "FAQs on Short-Term Rentals",
+      "source_entry": "docs/sources/san-francisco.md#sf-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "safety_zoning_review",
+      "category": "manual_review",
+      "message": "Review property-wide enforcement, applicable zoning procedures, and safe sleeping spaces. Registration does not settle those facts.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
+      "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
+      "source_entry": "docs/sources/san-francisco.md#sf-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "occupancy_review",
+      "category": "manual_review",
+      "message": "Review safe guest capacity and applicable inspection requirements. Guidance about five reservations is not a five-person occupancy rule.",
+      "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
+      "source_title": "Maintain Your Certified Host Status",
+      "source_entry": "docs/sources/san-francisco.md#sf-05",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "rent_control_review",
+      "category": "manual_review",
+      "message": "If rent control applies, verify the monthly STR charge limitation against actual rent and charges; this form cannot establish compliance.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
+      "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
+      "source_entry": "docs/sources/san-francisco.md#sf-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "tax_applicability_review",
+      "category": "manual_review",
+      "message": "Tax exemptions, booking-channel responsibilities, and assessment applicability require review; no tax liability is calculated.",
+      "source_url": "https://sftreasurer.org/business/taxes-fees/transient-occupancy-tax-tot",
+      "source_title": "Transient Occupancy Tax (TOT)",
+      "source_entry": "docs/sources/san-francisco.md#sf-06",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "str_registration",
+      "category": "checklist",
+      "message": "Confirm OSTR certification; pending applications require separate review and are not treated as approved here.",
+      "source_url": "https://sfplanning.org/str/faqs-short-term-rentals",
+      "source_title": "FAQs on Short-Term Rentals",
+      "source_entry": "docs/sources/san-francisco.md#sf-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "valid"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "business_registration",
+      "category": "checklist",
+      "message": "Maintain a separate Business Registration Certificate.",
+      "source_url": "https://sfplanning.org/str/become-certified-host",
+      "source_title": "Become a Certified Host",
+      "source_entry": "docs/sources/san-francisco.md#sf-01",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "insurance",
+      "category": "checklist",
+      "message": "Confirm at least $500,000 qualifying STR liability coverage, or equal/greater platform coverage for every transaction.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
+      "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
+      "source_entry": "docs/sources/san-francisco.md#sf-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "insurance_confirmed",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "safety_records",
+      "category": "checklist",
+      "message": "Post required safety information inside the front door and keep the required compliance records for two years.",
+      "source_url": "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965",
+      "source_title": "Administrative Code § 41A.5, Unlawful Conversion; Remedies",
+      "source_entry": "docs/sources/san-francisco.md#sf-04",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "reports_renewals",
+      "category": "checklist",
+      "message": "Certified hosts report stays quarterly, including zero activity; pending applicants do not file these reports. Renew business registration annually and STR certification every two years.",
+      "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
+      "source_title": "Maintain Your Certified Host Status",
+      "source_entry": "docs/sources/san-francisco.md#sf-05",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "taxes",
+      "category": "checklist",
+      "message": "Review TOT and applicable TID collection/filing, including qualified-platform arrangements and exemptions. STR hosts are not required to obtain the hotel Certificate of Authority.",
+      "source_url": "https://sftreasurer.org/business/taxes-fees/transient-occupancy-tax-tot",
+      "source_title": "Transient Occupancy Tax (TOT)",
+      "source_entry": "docs/sources/san-francisco.md#sf-06",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "business_property_tax",
+      "category": "checklist",
+      "message": "Review the Assessor’s notice and applicable business personal-property reporting and tax obligations.",
+      "source_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
+      "source_title": "Maintain Your Certified Host Status",
+      "source_entry": "docs/sources/san-francisco.md#sf-05",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    }
+  ]
+}

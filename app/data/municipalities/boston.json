@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "id": "boston",
+  "name": "Boston",
+  "state": "MA",
+  "aliases": [],
+  "kind": "verified_municipality",
+  "verified": true,
+  "last_verified": "2026-09-28",
+  "scope": "Ordinary residential stays shorter than 28 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
+  "required_fields": [
+    "property_type",
+    "primary_residence",
+    "rental_type",
+    "host_present",
+    "annual_rental_days",
+    "guest_count",
+    "permit_status",
+    "ownership_status",
+    "accommodation_type",
+    "stay_length"
+  ],
+  "rules": [
+    {
+      "id": "owner_required",
+      "category": "eligibility",
+      "message": "The ordinary residential program requires a natural-person owner-operator; a tenant is not an owner-operator.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "equals",
+        "value": "owner"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "primary_residence",
+      "category": "eligibility",
+      "message": "Limited Share and Home Share require the offered unit to be the operator’s primary residence. This rule is not applied to Owner-Adjacent units.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "primary_residence",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        },
+        {
+          "field": "boston_category",
+          "operator": "in",
+          "value": [
+            "limited_share",
+            "home_share"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "residency_duration",
+      "category": "eligibility",
+      "message": "The operator’s primary residence must meet the stated nine-of-twelve-month past or intended-residency requirement.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "boston_residency",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "limited_share_presence",
+      "category": "eligibility",
+      "message": "Limited Share requires the owner-operator to be present during the rental.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "host_present",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        },
+        {
+          "field": "boston_category",
+          "operator": "equals",
+          "value": "limited_share"
+        }
+      ]
+    },
+    {
+      "id": "limited_share_guest_ceiling",
+      "category": "eligibility",
+      "message": "Limited Share cannot exceed six guests; bedroom and sleeping-space restrictions still require separate review.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "guest_count",
+        "operator": "lte",
+        "value": 6
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        },
+        {
+          "field": "boston_category",
+          "operator": "equals",
+          "value": "limited_share"
+        }
+      ]
+    },
+    {
+      "id": "home_share_guest_ceiling",
+      "category": "eligibility",
+      "message": "Home Share cannot exceed ten guests; bedroom and sleeping-space restrictions still require separate review.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "guest_count",
+        "operator": "lte",
+        "value": 10
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        },
+        {
+          "field": "boston_category",
+          "operator": "equals",
+          "value": "home_share"
+        }
+      ]
+    },
+    {
+      "id": "special_accommodation_scope",
+      "category": "manual_review",
+      "message": "Special lodging, B&B, hospital-contract, and institutional/business exceptions require review of the specific licenses or contracts.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6383",
+      "source_title": "Code § 9-14.4B, Residential Units Not Subject to Certain Provisions of this Chapter",
+      "source_entry": "docs/sources/boston.md#bos-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "accommodation_type",
+        "operator": "equals",
+        "value": "special"
+      }
+    },
+    {
+      "id": "longer_stay_scope",
+      "category": "manual_review",
+      "message": "Stays of 28 days or more are outside this municipal STR assessment; no favorable result is inferred.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "stay_length",
+        "operator": "gte",
+        "value": 28
+      }
+    },
+    {
+      "id": "owner_adjacent_review",
+      "category": "manual_review",
+      "message": "Owner-Adjacent needs review of building/unit count, common ownership, the owner’s residence, one-secondary-unit restrictions, and occupancy capacity.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "boston_category",
+        "operator": "equals",
+        "value": "owner_adjacent"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "category_and_bedrooms_review",
+      "category": "manual_review",
+      "message": "Confirm the rental category and lawful bedrooms. Limited Share specifies three guest bedrooms or six guests; Home Share specifies five bedrooms or ten guests, whichever is less. Do not infer two guests per bedroom.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "source_title": "Code § 9-14.2, Definitions",
+      "source_entry": "docs/sources/boston.md#bos-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "property_type_review",
+      "category": "manual_review",
+      "message": "Confirm owner-occupied property eligibility, condominium status, and ownership of all units where required. A generic apartment label or address does not establish these facts.",
+      "source_url": "https://content.boston.gov/departments/inspectional-services/short-term-rentals",
+      "source_title": "Short-Term Rentals",
+      "source_entry": "docs/sources/boston.md#bos-01",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "excluded_housing_review",
+      "category": "manual_review",
+      "message": "Review affordability/assistance restrictions, applicable legal prohibitions, problem-property designations, and repeated-violation history.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6376",
+      "source_title": "Code § 9-14.4A, Ineligible Residential Units",
+      "source_entry": "docs/sources/boston.md#bos-03",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "property_compliance_review",
+      "category": "manual_review",
+      "message": "Review governing documents, outstanding violations, zoning, and applicable property-specific inspections. The form does not establish compliance or an inspection schedule.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
+      "source_title": "Code § 9-14.5, Requirements for Short-Term Rentals",
+      "source_entry": "docs/sources/boston.md#bos-05",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "annual_days_review",
+      "category": "manual_review",
+      "message": "Reconcile annual rental plans with residence and concurrent whole-unit restrictions. Whole-year offering language does not waive residency and is not a blanket 90-day limit.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
+      "source_title": "Code § 9-14.5, Requirements for Short-Term Rentals",
+      "source_entry": "docs/sources/boston.md#bos-05",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "tax_review",
+      "category": "manual_review",
+      "message": "Determine applicable room excise, fees and exemptions. Fourteen or fewer estimated rental days alone do not establish the limited-day tax exception.",
+      "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section3",
+      "source_title": "Massachusetts General Laws c. 64G, § 3",
+      "source_entry": "docs/sources/boston.md#bos-08",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "registration",
+      "category": "checklist",
+      "message": "Register with ISD and renew annually; a registration does not automatically transfer to a new operator.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6407",
+      "source_title": "Code § 9-14.6, Short-Term Rental Registration Process; Certifications; Fee",
+      "source_entry": "docs/sources/boston.md#bos-06",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "valid"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "business_certificate",
+      "category": "checklist",
+      "message": "Obtain the city business certificate after STR registration as directed by ISD.",
+      "source_url": "https://content.boston.gov/departments/inspectional-services/short-term-rentals",
+      "source_title": "Short-Term Rentals",
+      "source_entry": "docs/sources/boston.md#bos-01",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "insurance",
+      "category": "checklist",
+      "message": "Confirm at least $1 million qualifying liability coverage or equal/greater hosting-platform coverage.",
+      "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175/Section4F",
+      "source_title": "Massachusetts General Laws c. 175, § 4F",
+      "source_entry": "docs/sources/boston.md#bos-07",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "insurance_confirmed",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "safety_inspections",
+      "category": "checklist",
+      "message": "Comply with applicable safety and inspection duties, post fire-safety information, and resolve outstanding violations.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
+      "source_title": "Code § 9-14.5, Requirements for Short-Term Rentals",
+      "source_entry": "docs/sources/boston.md#bos-05",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "contact_notices_records",
+      "category": "checklist",
+      "message": "Arrange a two-hour local responder when absent; include the registration number in listings; notify residential abutters within 300 feet within 30 days; retain required records for three years.",
+      "source_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389",
+      "source_title": "Code § 9-14.5, Requirements for Short-Term Rentals",
+      "source_entry": "docs/sources/boston.md#bos-05",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "state_registration",
+      "category": "checklist",
+      "message": "Confirm applicable state tax registration separately from the municipal STR number.",
+      "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62C/Section67",
+      "source_title": "Massachusetts General Laws c. 62C, § 67",
+      "source_entry": "docs/sources/boston.md#bos-10",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "state_taxes",
+      "category": "checklist",
+      "message": "Review room occupancy excise and any applicable fees or exemptions; the prototype does not compute tax or infer exemption.",
+      "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section3",
+      "source_title": "Massachusetts General Laws c. 64G, § 3",
+      "source_entry": "docs/sources/boston.md#bos-08",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "insurer_notice",
+      "category": "checklist",
+      "message": "Notify the homeowners/renters insurer of the intended STR use.",
+      "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175/Section4F",
+      "source_title": "Massachusetts General Laws c. 175, § 4F",
+      "source_entry": "docs/sources/boston.md#bos-07",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "id": "state_tax_duration",
+      "category": "manual_review",
+      "condition": {
+        "operator": "always"
+      },
+      "message": "State tax occupancy for STRs extends through 31 consecutive days. Municipal stay-length rules do not establish tax exemption.",
+      "source_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section1",
+      "source_title": "Massachusetts General Laws c. 64G, § 1",
+      "source_entry": "docs/sources/boston.md#bos-09",
+      "last_verified": "2026-09-28"
+    }
+  ]
+}

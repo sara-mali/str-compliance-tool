@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Fictional example rules | STR Compass{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">FICTIONAL TEST DATA</p><h1>Example City rules</h1>
+  <p>This dataset was invented to demonstrate the software. It is not an official source and must never be applied to real properties.</p></section>
+{% if data_error %}<p class="notice">{{ data_error }}</p>{% endif %}
+{% if profile %}<ul class="rule-list">{% for rule in profile.rules %}
+  <li class="rule-item" id="{{ rule.id }}"><h2>{{ rule.message }}</h2><p>{{ rule.category | replace('_', ' ') | capitalize }}</p></li>
+{% endfor %}</ul>{% endif %}
+<a class="secondary-button" href="{{ url_for('assessment.questionnaire') }}">Return to questionnaire</a>
+{% endblock %}

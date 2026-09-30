@@ -1,0 +1,105 @@
+# Municipality rule schema, version 1
+
+One UTF-8 JSON file per municipality lives in `app/data/municipalities/`. The filename must match the profile `id`. `rule_loader.validate_profile` implements the schema with the standard library; no schema or expression-evaluation dependency is used. Data is never executed as Python.
+
+## Profile fields
+
+All fields below are required; unexpected keys are rejected.
+
+| Field | Type / meaning |
+| --- | --- |
+| `schema_version` | Integer `1` |
+| `id` | Unique lowercase snake-case identifier, matching the filename |
+| `name` | Municipality display name |
+| `state` | Uppercase two-letter state/territory abbreviation, or `DEMO` for Example City |
+| `aliases` | Array of explicitly accepted alternate names; never fuzzy matches |
+| `kind` | `verified_municipality` or `example` |
+| `verified` | Boolean: the real profile's rules have source-backed research. This does **not** mean a property is verified or that the profile is exhaustive. Unverified real profiles are unsupported. |
+| `last_verified` | ISO `YYYY-MM-DD` source-review date, not a future date |
+| `scope` | Human-readable scope and limitations |
+| `required_fields` | Unique questionnaire field names that must have known values for a favorable result |
+| `rules` | Nonempty array of rules with unique IDs, including at least one eligibility rule |
+
+Example City is the sole exception to requiring a verified municipality: it must have `id: example_city`, `state: DEMO`, `kind: example`, and `verified: false`. It is selected explicitly and never used as a fallback. Its date describes fictional dataset preparation, not legal verification.
+
+## Rule fields
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique lowercase snake-case rule identifier |
+| `category` | `eligibility`, `manual_review`, or `checklist` |
+| `message` | Specific condition, requirement, or uncertainty shown to the user |
+| `condition` | Predicate; mandatory for eligibility and review rules, optional for checklists |
+| `when` | Optional array of predicates joined with logical AND, establishing applicability |
+| `source_url` | Direct official HTTPS page/legal section for a real rule; `/example-rules#<rule_id>` for fictional rules |
+| `source_title` | Source title displayed alongside the rule |
+| `source_entry` | Exact local research entry, e.g. `docs/sources/nyc.md#nyc-04` |
+| `last_verified` | Source-review date; must equal the profile date |
+
+Real profiles use the reviewed government hosts and the city-linked municipal code publisher. The loader checks that the cited log entry exists, contains the exact URL, and has the same access date. This checks provenance consistency, not whether a paraphrase correctly interprets law. Human review remains necessary.
+
+### Example sourced eligibility rule
+
+```json
+{
+  "id": "no_entire_unit",
+  "category": "eligibility",
+  "when": [
+    {"field": "accommodation_type", "operator": "equals", "value": "residential"},
+    {"field": "stay_length", "operator": "lt", "value": 30}
+  ],
+  "condition": {"field": "rental_type", "operator": "equals", "value": "private_room"},
+  "message": "Ordinary residential STRs cannot offer an entire unit, even when the host owns or lives in it.",
+  "source_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/dos-and-donts.page",
+  "source_title": "Do's and Don'ts",
+  "source_entry": "docs/sources/nyc.md#nyc-04",
+  "last_verified": "2026-09-28"
+}
+```
+
+### Predicate vocabulary
+
+Predicates have exactly `field`, `operator`, and `value`. Operators are `equals`, `not_equals`, `in`, `not_in`, `lt`, `lte`, and `gte`. Membership operators take a nonempty list. Numeric comparisons require integer fields and integer values; a boolean is not an integer. Enum comparisons must use values listed in `app/services/questionnaire.py`.
+
+`{"operator": "always"}` is reserved for explicit manual review. A property-specific review condition must not be disguised as a failed hard rule. Conditions are intentionally small; there is no arbitrary expression language, `eval`, LLM call, address inference, or network access.
+
+## Unknown and applicability semantics
+
+- Every unanswered, whitespace-only, or explicit `unknown` answer becomes `None`. Invalid enums/numbers also become `None` with a visible validation issue. Explicit `no` becomes `False`; a valid numeric zero remains zero.
+- A numeric “I do not know” checkbox overrides any stale numeric answer. Unknown answers are never truth-tested as `False`.
+- Unknown fields that are neither required nor relevant to an applicable rule do not block an assessment. They remain unknown in the answer summary.
+- A predicate returns true, false, or unknown. In `when`, a false condition makes the rule not applicable; otherwise any unknown makes applicability unknown. Otherwise evaluate the rule's condition.
+- Scope must be established before a conditional hard rule can fail. For example, NYC entire-unit use is a hard failure for a known ordinary residential stay under 30 days even if registration, residence, and guest count are unknown. If stay length itself is unknown, that rule's **applicability** is unknown. It cannot safely deny a potentially exempt or out-of-scope stay.
+- All rules are visited; there is no early return on an unknown fact or hard failure. Skipped rules are shown as not applicable.
+- Contradictions are reported as review needs. They do not erase independently supplied hard-rule failures. Facts are not inferred or silently corrected.
+
+## Category outcomes and overall precedence
+
+| Category | Condition true | Condition false | Unknown |
+| --- | --- | --- | --- |
+| Eligibility | `pass` | `fail` (hard disqualifier) | `unknown` |
+| Manual review | `review` | `pass` (review not triggered) | `unknown` |
+| Checklist | `pass` based on self-report | `pending` | `unknown` |
+
+A checklist without a predicate is `pending`: an action or confirmation the tool has not verified. The engine derives status from the category; it does not accept arbitrary `failure_status` values that could accidentally turn legal uncertainty into approval.
+
+1. Missing municipality or state: `manual_review_needed`. Supplied city/state with no verified matching profile: `unsupported_municipality`, with no borrowed rules or sources.
+2. Unreadable/invalid rule catalog: `manual_review_needed`, never a favorable result or unhandled application error.
+3. Any applicable hard failure: `likely_ineligible`, while preserving all other findings and unresolved facts.
+4. Otherwise, required unknowns, unknown applicability, triggered review conditions, contradictions, or no applicable eligibility checks: `manual_review_needed`.
+5. Otherwise, pending checklist steps: `eligible_pending_requirements`.
+6. Otherwise: `likely_eligible`.
+
+The order of JSON rules does not change the status. No status is legal approval. `RuleResult` records the rule ID, category, outcome, explanation, source metadata, and unresolved facts. `Assessment` contains every rule result, the status, specific reasons, and combined unresolved facts.
+
+## Real-city coverage
+
+The NYC, San Francisco, and Boston profiles deliberately contain unconditional property-review conditions based on the research logs. Consequently their current overall results are **manual review or likely ineligible**, never likely eligible or eligible pending requirements. A current permit and favorable self-reported facts do not resolve these conditions.
+
+SF has a separate unhosted-night count and full-/partial-year residence distinction. Boston's offered-unit residence condition is category-dependent; Owner-Adjacent does not automatically fail it. NYC uses a separate guest count excluding children under four. No unsupported annual limit, bedroom formula, fee schedule, or universal inspection period is invented.
+
+## Validation and maintenance
+
+Duplicate JSON keys, duplicate rule IDs, ambiguous city/state aliases, bad field names/types, unknown operators, missing citations, mismatched dates, and unsupported versions fail closed. A malformed file conservatively disables catalog assessments until corrected, including otherwise valid cities.
+
+Keep `docs/sources/` with the application: it is part of local provenance validation. Revisit official sources before changing facts or dates; changing `last_verified` alone does not constitute verification. There is no automatic refresh or legal-change monitoring. Tests cover behavior, boundary cases, source linkage, and safe failure, but cannot prove completeness of the legal research.

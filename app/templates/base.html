@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="{{ url_for('main.index') }}">STR Compass</a>
     <nav>
@@ -17,12 +18,12 @@
     </nav>
   </header>
 
-  <main>
+  <main id="main-content">
     {% block content %}{% endblock %}
   </main>
 
   <footer class="site-footer">
-    <p>Informational prototype — not legal advice.</p>
+    <p>Informational prototype — not legal advice or legal approval. Answers are not saved by this application.</p>
   </footer>
 </body>
 </html>

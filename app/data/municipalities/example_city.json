@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "example_city",
+  "name": "Example City",
+  "state": "DEMO",
+  "aliases": ["example-city", "Example City (demo)"],
+  "kind": "example",
+  "verified": false,
+  "last_verified": "2026-09-28",
+  "scope": "Fictional teaching dataset only. These invented conditions are not the laws of any real municipality.",
+  "required_fields": ["property_type", "primary_residence", "rental_type", "annual_rental_days", "guest_count", "ownership_status", "accommodation_type", "stay_length"],
+  "rules": [
+    {
+      "id": "primary_residence",
+      "category": "eligibility",
+      "condition": {"field": "primary_residence", "operator": "equals", "value": true},
+      "message": "Demo rule: the offered unit must be your primary residence.",
+      "source_url": "/example-rules#primary_residence",
+      "source_title": "Fictional Example City rules — primary residence",
+      "source_entry": "docs/example-city.md#primary_residence",
+      "last_verified": "2026-09-28"
+    },
+    {
+      "id": "guest_limit",
+      "category": "eligibility",
+      "condition": {"field": "guest_count", "operator": "lte", "value": 4},
+      "message": "Demo rule: no more than four guests at one time.",
+      "source_url": "/example-rules#guest_limit",
+      "source_title": "Fictional Example City rules — guests",
+      "source_entry": "docs/example-city.md#guest_limit",
+      "last_verified": "2026-09-28"
+    },
+    {
+      "id": "annual_limit",
+      "category": "eligibility",
+      "condition": {"field": "annual_rental_days", "operator": "lte", "value": 90},
+      "message": "Demo rule: no more than 90 rental nights per calendar year.",
+      "source_url": "/example-rules#annual_limit",
+      "source_title": "Fictional Example City rules — rental nights",
+      "source_entry": "docs/example-city.md#annual_limit",
+      "last_verified": "2026-09-28"
+    },
+    {
+      "id": "room_host_presence",
+      "category": "eligibility",
+      "when": [{"field": "rental_type", "operator": "equals", "value": "private_room"}],
+      "condition": {"field": "host_present", "operator": "equals", "value": true},
+      "message": "Demo rule: private-room stays require the host to stay in the same unit.",
+      "source_url": "/example-rules#room_host_presence",
+      "source_title": "Fictional Example City rules — host presence",
+      "source_entry": "docs/example-city.md#room_host_presence",
+      "last_verified": "2026-09-28"
+    },
+    {
+      "id": "special_restriction",
+      "category": "manual_review",
+      "condition": {"field": "special_restrictions", "operator": "equals", "value": true},
+      "message": "Demo rule: a special property restriction needs manual review.",
+      "source_url": "/example-rules#special_restriction",
+      "source_title": "Fictional Example City rules — special restrictions",
+      "source_entry": "docs/example-city.md#special_restriction",
+      "last_verified": "2026-09-28"
+    },
+    {
+      "id": "registration",
+      "category": "checklist",
+      "condition": {"field": "permit_status", "operator": "equals", "value": "valid"},
+      "message": "Demo requirement: hold a current registration for the host and unit.",
+      "source_url": "/example-rules#registration",
+      "source_title": "Fictional Example City rules — registration",
+      "source_entry": "docs/example-city.md#registration",
+      "last_verified": "2026-09-28"
+    },
+    {
+      "id": "insurance",
+      "category": "checklist",
+      "condition": {"field": "insurance_confirmed", "operator": "equals", "value": true},
+      "message": "Demo requirement: confirm appropriate STR insurance.",
+      "source_url": "/example-rules#insurance",
+      "source_title": "Fictional Example City rules — insurance",
+      "source_entry": "docs/example-city.md#insurance",
+      "last_verified": "2026-09-28"
+    }
+  ]
+}

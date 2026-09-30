@@ -6,6 +6,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 
 ## Sources reviewed
 
+<a id="bos-01"></a>
+
 ### BOS-01 — Short-Term Rentals
 
 - **Publisher:** City of Boston Inspectional Services Department (ISD).
@@ -15,6 +17,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Paraphrase:** The program covers owner-occupied condominiums and one-, two-, and three-family properties; for two-/three-family buildings the owner-occupant must own all units. The city describes Limited Share, Home Share, and Owner-Adjacent registrations, business certification after STR registration, and renewal obligations.
 - **Automation:** Ownership and recognized categories can be modeled. Split apartment from condominium and ask building-unit count rather than using the existing combined option.
 - **Missing facts / uncertainty:** The page retains an expired 2018–2019 transition discussion; do not encode it as a current exception. The city's eligibility lookup is described as non-definitive. An address or generic “apartment” answer cannot establish zoning or eligibility.
+
+<a id="bos-02"></a>
 
 ### BOS-02 — Code § 9-14.2, Definitions
 
@@ -26,6 +30,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Automation:** Known non-owner status can fail within ordinary program scope. Apply category-specific guest ceilings only after classifying the rental.
 - **Missing facts / uncertainty:** Preserve the bedroom/guest wording; do not invent a two-guests-per-bedroom formula. Owner-Adjacent is an exception to requiring the offered unit itself to be the primary residence. Bedroom capacity and category remain unresolved with the minimum form.
 
+<a id="bos-03"></a>
+
 ### BOS-03 — Code § 9-14.4A, Ineligible Residential Units
 
 - **Publisher:** Boston municipal code, reached from its Chapter IX index.
@@ -35,6 +41,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Paraphrase:** Exclusions include income-restricted/assisted units, applicable legal prohibitions, designated problem or public-nuisance properties (including specified owner-related cases), and the stated repeated-violation conditions within six months.
 - **Automation:** A confirmed applicable exclusion can support `likely_ineligible`; unknown restriction or enforcement history requires `manual_review_needed`.
 - **Missing facts / uncertainty:** The user's ownership and permit answers do not establish these conditions. No property or owner records were queried. Do not infer a clean history from the absence of an address.
+
+<a id="bos-04"></a>
 
 ### BOS-04 — Code § 9-14.4B, Residential Units Not Subject to Certain Provisions of this Chapter
 
@@ -46,6 +54,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Automation:** Route claimed exceptions to `manual_review_needed`.
 - **Missing facts / uncertainty:** Neither a “B&B” label nor a ten-day stay alone establishes an exception. Historical licenses, occupancy documents, and actual contracts require review. These cases must be screened before applying ordinary residential exclusions.
 
+<a id="bos-05"></a>
+
 ### BOS-05 — Code § 9-14.5, Requirements for Short-Term Rentals
 
 - **Publisher:** Boston municipal code.
@@ -55,6 +65,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Paraphrase:** The three categories may be offered for the stated 365 days, but only one whole-unit listing at a time. Operators must comply with governing documents and applicable codes, resolve outstanding violations, and meet applicable rental inspection requirements. An absent operator needs a local responder available within two hours. The section requires three-year records, listing registration numbers, fire-safety information, and notice within 30 days to residential abutters within 300 feet.
 - **Automation:** Supported checklist items; no blanket 90-day cap. Concurrent listings and violations require additional questions or review.
 - **Missing facts / uncertainty:** The permission to offer a unit throughout the year does not waive residency requirements. Do not subtract nine months from a year to manufacture a rental cap. Inspection applicability under § 9-1.3 was not determined for an individual property; do not invent a universal inspection frequency.
+
+<a id="bos-06"></a>
 
 ### BOS-06 — Code § 9-14.6, Short-Term Rental Registration Process; Certifications; Fee
 
@@ -66,6 +78,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Automation:** Registration and renewal checklist. Distinguish none, pending, valid, expired, and suspended/revoked status; possession of a number is not proof of current validity.
 - **Missing facts / uncertainty:** The app will not verify registrations against live records. A missing registration is a pending requirement only when other eligibility questions are resolved; it cannot make an otherwise uncertain property appear eligible.
 
+<a id="bos-07"></a>
+
 ### BOS-07 — Massachusetts General Laws c. 175, § 4F
 
 - **Publisher:** Massachusetts General Court.
@@ -75,6 +89,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Paraphrase:** Operators must maintain at least $1 million in qualifying liability coverage per STR unless the hosting platform provides equal or greater coverage. Coverage must protect the specified operator, owners, and tenants. Operators must notify their homeowners/renters insurer of intended STR operation.
 - **Automation:** Clear insurance and notification checklist items.
 - **Missing facts / uncertainty:** A platform name or ordinary homeowners policy does not prove sufficient coverage for every booking. Policy terms need verification. The broader state definition does not authorize a rental disallowed by Boston.
+
+<a id="bos-08"></a>
 
 ### BOS-08 — Massachusetts General Laws c. 64G, § 3
 
@@ -86,6 +102,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Automation:** Tax review checklist; do not exempt someone solely because their estimated annual days are 14 or fewer.
 - **Missing facts / uncertainty:** Total tax includes provisions outside this section; no combined Boston tax rate was verified. Income, booking arrangements, declaration status, and other fees/exemptions are not captured. Tax liability is separate from municipal eligibility.
 
+<a id="bos-09"></a>
+
 ### BOS-09 — Massachusetts General Laws c. 64G, § 1
 
 - **Publisher:** Massachusetts General Court.
@@ -95,6 +113,8 @@ Proposed scope: ordinary residential rentals for fewer than 28 consecutive calen
 - **Paraphrase:** Taxable “occupancy” for an STR uses a period of not more than 31 consecutive calendar days. The statute separately defines accommodation and operator categories.
 - **Automation:** Keep municipal and tax duration checks separate.
 - **Missing facts / uncertainty:** Boston's under-28-day municipal definition must not be reused as a state tax exemption. Stays outside the municipal prototype scope should receive review or an explicit out-of-scope explanation, never a favorable STR assessment.
+
+<a id="bos-10"></a>
 
 ### BOS-10 — Massachusetts General Laws c. 62C, § 67
 

@@ -1,57 +1,63 @@
 {% extends "base.html" %}
-
 {% block title %}Check eligibility | STR Compass{% endblock %}
-
+{% macro input_field(field) %}
+<div class="form-field">
+  <label for="{{ field.name }}">{{ field.label }}</label>
+  {% if field.kind == 'integer' %}
+  <input id="{{ field.name }}" type="number" name="{{ field.name }}" min="{{ field.minimum }}" max="{{ field.maximum }}" step="1"
+         value="{{ values.get(field.name, '') }}" placeholder="Unknown / leave blank" aria-describedby="{{ field.name }}-hint">
+  <label class="unknown-choice"><input type="checkbox" name="{{ field.name }}_unknown" value="yes"
+    {% if values.get(field.name ~ '_unknown') == 'yes' %}checked{% endif %}>I do not know</label>
+  {% else %}
+  <select id="{{ field.name }}" name="{{ field.name }}" aria-describedby="{{ field.name }}-hint">
+    <option value="">Select an answer</option>
+    <option value="unknown" {% if values.get(field.name) == 'unknown' %}selected{% endif %}>I do not know</option>
+    {% for value, label in field.options %}<option value="{{ value }}" {% if values.get(field.name) == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <small id="{{ field.name }}-hint">{{ field.hint or 'An unanswered value remains unknown.' }}</small>
+</div>
+{% endmacro %}
 {% block content %}
 <section class="page-heading">
-  <p class="eyebrow">PROPERTY ASSESSMENT</p>
-  <h1>Tell us about the property</h1>
-  <p>This is a demonstration questionnaire. It currently uses an example rule set.</p>
+  <p class="eyebrow">PROPERTY ASSESSMENT</p><h1>Tell us about the property</h1>
+  <p>Get a preliminary assessment of the rules we can check, with sources and unresolved questions.</p>
 </section>
-
+<aside class="notice"><strong>Know what this check can tell you.</strong>
+  <p>Real-city profiles require property-specific review. “Likely eligible” does not mean legal approval.
+    Leave uncertain answers blank or choose “I do not know.” No address or identifying documents are needed.</p></aside>
+{% if data_error %}<p class="notice" role="alert">{{ data_error }}</p>{% endif %}
 <form class="assessment-form" action="{{ url_for('assessment.results') }}" method="post">
-  <label>
-    Municipality
-    <select name="municipality" required>
-      <option value="example-city">Example City (demo)</option>
-    </select>
-  </label>
-
-  <label>
-    Property type
-    <select name="property_type" required>
-      <option value="">Select one</option>
-      <option>Single-family home</option>
-      <option>Apartment or condominium</option>
-      <option>Private room</option>
-      <option>Accessory dwelling unit</option>
-    </select>
-  </label>
-
-  <label>
-    Is this your primary residence?
-    <select name="primary_residence" required>
-      <option value="">Select one</option>
-      <option value="yes">Yes</option>
-      <option value="no">No</option>
-      <option value="unknown">I do not know</option>
-    </select>
-  </label>
-
-  <label>
-    Rental type
-    <select name="rental_type" required>
-      <option value="">Select one</option>
-      <option>Entire property</option>
-      <option>Private room</option>
-    </select>
-  </label>
-
-  <label>
-    Maximum number of guests
-    <input type="number" name="guest_count" min="1" max="30" required>
-  </label>
-
-  <button class="primary-button" type="submit">View demonstration result</button>
+  <fieldset><legend>1. Municipality</legend>
+    <div class="form-grid">
+      <div class="form-field"><label for="municipality">City, town, or municipality</label>
+        <input id="municipality" name="municipality" list="municipalities" maxlength="120" value="{{ values.get('municipality', '') }}"
+               placeholder="Enter any U.S. municipality" aria-describedby="municipality-hint">
+        <small id="municipality-hint">Choose a listed profile or enter another municipality. We never substitute a nearby city's rules.</small>
+        <datalist id="municipalities">{% for profile in profiles %}
+          <option value="{{ profile.name }}" data-group="{{ profile.id }}" data-state="{{ profile.state }}" data-aliases="{{ profile.aliases | join('|') }}">{{ profile.state }}{% if profile.kind == 'example' %} — fictional demo{% endif %}</option>
+        {% endfor %}</datalist>
+      </div>
+      <div class="form-field"><label for="state">State or territory</label>
+        <input id="state" name="state" list="states" maxlength="30" value="{{ values.get('state', '') }}" placeholder="e.g. NY, CA, MA" aria-describedby="state-hint">
+        <datalist id="states"><option value="NY">New York</option><option value="CA">California</option><option value="MA">Massachusetts</option><option value="DEMO">Fictional Example City only</option></datalist>
+        <small id="state-hint">Enter any state abbreviation. Use DEMO only with Example City.</small>
+      </div>
+    </div>
+    <p class="form-help">Profiles: {% for profile in profiles %}{{ profile.name }} ({{ profile.state }}){% if not loop.last %}, {% endif %}{% endfor %}.
+      Other municipalities return “Not yet supported.”</p>
+  </fieldset>
+  <fieldset><legend>2. Property and rental plans</legend>
+    <div class="form-grid">{% for field in fields if field.group == 'common' %}{{ input_field(field) }}{% endfor %}</div>
+  </fieldset>
+  {% for group, label in [('example_city', 'Fictional Example City'), ('nyc', 'New York City'), ('san_francisco', 'San Francisco'), ('boston', 'Boston')] %}
+  <fieldset class="city-questions" data-group="{{ group }}"><legend>{{ label }}: additional facts</legend>
+    <p class="form-help">Complete this section only for {{ label }}. Unknown facts remain unresolved.</p>
+    <div class="form-grid">{% for field in fields if field.group == group %}{{ input_field(field) }}{% endfor %}</div>
+  </fieldset>
+  {% endfor %}
+  <p class="form-help">Answers are used for this assessment and are not saved by the application.</p>
+  <button class="primary-button" type="submit">View preliminary assessment</button>
 </form>
+<script src="{{ url_for('static', filename='js/questionnaire.js') }}" defer></script>
 {% endblock %}

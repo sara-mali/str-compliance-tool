@@ -6,6 +6,8 @@ Proposed scope: ordinary residential rentals shorter than 30 days in the City an
 
 ## Sources reviewed
 
+<a id="sf-01"></a>
+
 ### SF-01 — Become a Certified Host
 
 - **Publisher:** San Francisco Planning, Office of Short-Term Rentals (OSTR).
@@ -15,6 +17,8 @@ Proposed scope: ordinary residential rentals shorter than 30 days in the City an
 - **Paraphrase:** An owner or tenant must be a natural-person permanent resident of the particular unit offered. Guidance requires 60 consecutive nights of prior residence and generally 275 nights annually, with a 75% occupancy provision for shorter tenure. It excludes ADUs, affordable/public housing, and various nonresidential spaces. Business registration and STR registration are separate.
 - **Automation:** Same-unit residency and confirmed ADU exclusion are clear candidate checks. Ask specific residency-duration questions; do not interpret an undefined primary-residence answer as satisfying all thresholds.
 - **Missing facts / uncertainty:** Partial-year residency, lawful unit boundaries, property approvals, and enforcement history need review. The page lists SRO and Ellis Act exclusions more broadly than some other official text; see SF-02 and SF-03. A tenant is not automatically ineligible.
+
+<a id="sf-02"></a>
 
 ### SF-02 — FAQs on Short-Term Rentals
 
@@ -26,6 +30,8 @@ Proposed scope: ordinary residential rentals shorter than 30 days in the City an
 - **Automation:** Overnight host presence can distinguish hosted from unhosted nights. Treat a pending application as unresolved rather than automatic approval.
 - **Missing facts / uncertainty:** SRO/hotel exceptions, Ellis Act history, private agreements, live/work boundaries, and special jurisdictions need review. The FAQ mentions seasonal SRO arrangements while SF-01 broadly excludes SROs. Resolve classification before applying ordinary residential rules.
 
+<a id="sf-03"></a>
+
 ### SF-03 — Administrative Code § 41A.4, Definitions
 
 - **Publisher:** San Francisco municipal code on American Legal Publishing, reached through SF-01's official [Chapter 41A link](https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27937), also accessed 2026-09-28.
@@ -35,6 +41,8 @@ Proposed scope: ordinary residential rentals shorter than 30 days in the City an
 - **Paraphrase:** Permanent residents may own or lease the unit; the definition requires 60 consecutive days of occupancy with intent to establish primary residence. The STR definition excludes specified affordable housing and residential-hotel units subject to stated exceptions. Its Ellis Act provision refers to an eviction within five years before application, if after November 1, 2014.
 - **Automation:** Natural-person/same-unit and tenure checks can be modeled when relevant facts are supplied. Exclusion applicability needs precise classification.
 - **Conflict / uncertainty:** SF-01–02 describe post-November-2014 Ellis Act evictions without this five-year qualification. Do not silently choose a permanent ban or expiration rule. Any relevant or uncertain eviction history should trigger `manual_review_needed`. The online code publisher warns that recent changes may not yet appear.
+
+<a id="sf-04"></a>
 
 ### SF-04 — Administrative Code § 41A.5, Unlawful Conversion; Remedies
 
@@ -46,6 +54,8 @@ Proposed scope: ordinary residential rentals shorter than 30 days in the City an
 - **Automation:** Insurance, safety notices, recordkeeping, and registration are clear checklist items. Confirming coverage, rent limitations, enforcement, and zoning requires additional facts.
 - **Missing facts / uncertainty:** Do not infer coverage from a platform name. Statutory fee amounts may be adjusted administratively. The registration wording must be read alongside OSTR's pending-application guidance; no automatic permission should result from “applied.”
 
+<a id="sf-05"></a>
+
 ### SF-05 — Maintain Your Certified Host Status
 
 - **Publisher:** San Francisco Planning / OSTR.
@@ -55,6 +65,8 @@ Proposed scope: ordinary residential rentals shorter than 30 days in the City an
 - **Paraphrase:** Unhosted stays are limited to 90 nights per calendar year; hosted stays have no corresponding annual cap. Certified hosts report quarterly, including zero activity; pending applicants do not file these reports. Business registration renews annually and STR certification every two years. The page separately mentions five individual reservations and business personal-property reporting as requested by the Assessor.
 - **Automation:** A known unhosted-night count above 90 can fail a rule. Reporting and renewals belong in the checklist.
 - **Missing facts / uncertainty:** Total rental days cannot substitute for unhosted nights. Five reservations is not a five-guest limit, and the page alone does not establish a universal safe occupancy formula. Legal sleeping-space capacity needs review. Do not infer a routine inspection schedule from certification.
+
+<a id="sf-06"></a>
 
 ### SF-06 — Transient Occupancy Tax (TOT)
 

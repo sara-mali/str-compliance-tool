@@ -6,6 +6,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 
 ## Sources reviewed
 
+<a id="nyc-01"></a>
+
 ### NYC-01 — Registration Law
 
 - **Publisher:** NYC Office of Special Enforcement (OSE).
@@ -15,6 +17,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 - **Paraphrase:** Hosts must register with OSE; booking platforms must verify registrations. Approved Class B short-stay accommodations and rentals of at least 30 consecutive days are outside this registration requirement. Class B is an occupancy classification, not the Finance Department's tax classification.
 - **Automation:** Registration checklist and a stay-length scope check are clear. Do not interpret an exception as general eligibility.
 - **Missing facts / uncertainty:** The questionnaire does not establish legal Class A/B occupancy. Hotel, Class B, mixed-use, and uncertain cases need `manual_review_needed`.
+
+<a id="nyc-02"></a>
 
 ### NYC-02 — Local Law 18 of 2022
 
@@ -26,6 +30,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 - **Automation:** Known exclusions can support `likely_ineligible` within the residential program. Tenant status alone is not a disqualifier. Registration remains a compliance requirement.
 - **Missing facts / uncertainty:** A private bedroom is not automatically a legally defined rooming unit. Current housing classification and restrictions need explicit facts; unknowns require review. The city-linked code chapter rendered only a heading, so the city-hosted law and implementing rules were read directly.
 
+<a id="nyc-03"></a>
+
 ### NYC-03 — Final Rules Governing Registration and Requirements for Short-Term Rentals
 
 - **Publisher:** OSE; final rule text linked by NYC-02's agency index.
@@ -35,6 +41,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 - **Paraphrase:** Sections 21-01–03 define permanent occupancy as at least 30 consecutive days, excluding boarders/roomers/lodgers, and limit an applicant to one registered unit. Section 21-05 sets a four-year registration term, shortened when occupancy rights expire sooner. Section 21-08 identifies dangerous violations and orders that prevent approval.
 - **Automation:** Use an explicit permanent-occupancy question; a generic primary-residence checkbox is insufficient. Renewal belongs in the checklist; violation assessment needs review.
 - **Missing facts / uncertainty:** Occupancy rights, legal sleeping-space approval, and agency violation findings are not established by the requested form. No general annual rental-day cap or universal STR liability-insurance minimum was established from the reviewed registration materials. Do not encode an invented cap, insurance amount, or blanket inspection schedule.
+
+<a id="nyc-04"></a>
 
 ### NYC-04 — Do's and Don'ts
 
@@ -46,6 +54,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 - **Automation:** Entire-unit rental or an absent host is a clear failure for the scoped residential program. Guest-count failure can be evaluated only after accounting for the age exception.
 - **Missing facts / uncertainty:** A total guest count above two cannot automatically fail without knowing how many guests count under OSE's rule. Ask for an aggregate count excluding children under four, not identities or birth dates. Unknown counts require review. A private-room listing does not by itself prove compliant shared access.
 
+<a id="nyc-05"></a>
+
 ### NYC-05 — § 21-10 Registered host requirements
 
 - **Publisher:** NYC rules on American Legal Publishing, directly linked from OSE's [What Laws Do I Need to Follow?](https://www.nyc.gov/site/specialenforcement/hosting-STRs/what-laws-do-i-need-to-follow.page), also accessed 2026-09-28.
@@ -55,6 +65,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 - **Paraphrase:** Hosts must display an exit diagram and registration certificate, include the registration number in listings, retain specified transaction records for seven years, maintain a common household with guests, and avoid entire-unit rentals. Applicable zoning, housing, and construction provisions still apply.
 - **Automation:** Clear checklist items; whole-unit prohibition corroborates NYC-04. Shared household access and physical compliance require explicit confirmation or review.
 - **Missing facts / uncertainty:** The app should describe recordkeeping obligations without collecting guest records. The code publisher warns that its online text may omit recent changes; it is used as city-linked legal text, not private commentary.
+
+<a id="nyc-06"></a>
 
 ### NYC-06 — Before You Apply
 
@@ -66,6 +78,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 - **Automation:** Confirmed excluded housing can fail an eligibility rule. Unknown housing restrictions or violation status must trigger review.
 - **Missing facts / uncertainty:** Ownership is not proof that governing documents allow STR use. Do not infer the absence of restrictions from a registration answer or street address.
 
+<a id="nyc-07"></a>
+
 ### NYC-07 — Prohibited Buildings List
 
 - **Publisher:** OSE.
@@ -76,6 +90,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 - **Automation:** Known listing is a registration barrier; unknown listing requires review. Do not treat absence as a complete eligibility pass.
 - **Missing facts / uncertainty:** No address lookup or list membership was performed. An existing registration plus a later building listing requires review, not an inferred automatic revocation.
 
+<a id="nyc-08"></a>
+
 ### NYC-08 — Hotel room occupancy tax
 
 - **Publisher:** NYC Department of Finance.
@@ -85,6 +101,8 @@ Proposed scope: paid stays shorter than 30 consecutive days in ordinary resident
 - **Paraphrase:** The city distinguishes hotel occupancy tax from state-administered sales taxes and describes a single-room-in-one's-home exception. It also describes occasional-rental exceptions and tax registration obligations for taxable operators.
 - **Automation:** A checklist directing the host to determine local tax obligations is supported. Do not calculate liability or automatically grant an exemption.
 - **Conflict / uncertainty:** FAQ 1–2 and FAQ 5 describe the frequency/day exemption differently (tax triggers versus alternative exemption conditions). FAQ 6 also discusses a historical sales-tax exemption; it must not override the newer state guidance below. Room count, transaction count, rental charges, and applicable exemptions are absent from the form.
+
+<a id="nyc-09"></a>
 
 ### NYC-09 — Hotel and Short-Term Rental Unit Occupancy, Tax Bulletin ST-331
 

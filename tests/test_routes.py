@@ -1,0 +1,70 @@
+"""Server-rendered assessment flows, including JavaScript-free form submission."""
+
+import pytest
+
+from app import create_app
+
+
+@pytest.mark.parametrize("path", ["/", "/check", "/example-rules", "/static/css/style.css", "/static/js/questionnaire.js"])
+def test_existing_pages_and_assets_work(client, path):
+    assert client.get(path).status_code == 200
+
+
+@pytest.mark.parametrize("changes, expected", [
+    ({}, "likely_eligible"), ({"guest_count": "5"}, "likely_ineligible"),
+    ({"permit_status": "none"}, "eligible_pending_requirements"),
+    ({"guest_count": "unknown"}, "manual_review_needed"),
+    ({"municipality": "Princeton", "state": "NJ"}, "unsupported_municipality"),
+])
+def test_all_statuses_render_without_javascript(client, example_form, changes, expected):
+    response = client.post("/results", data=example_form | changes)
+    page = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert f'data-status="{expected}"' in page
+    assert "not legal advice or legal approval" in page
+    assert "does not mean you are legally permitted" in page
+    assert response.headers["Cache-Control"] == "no-store"
+    assert "Set-Cookie" not in response.headers
+    if expected != "unsupported_municipality":
+        assert "Fictional Example City" in page
+        assert "/example-rules#guest_limit" in page
+        assert "2026-09-28" in page
+        assert "Compliance checklist" in page
+
+
+def test_blank_submission_needs_review(client):
+    page = client.post("/results", data={}).get_data(as_text=True)
+    assert 'data-status="manual_review_needed"' in page
+    assert "Municipality and state are needed" in page
+
+
+def test_user_input_is_escaped_and_unknown_fields_are_not_echoed(client):
+    page = client.post("/results", data={"municipality": "<script>alert(1)</script>", "state": "NJ", "ssn": "private-value"}).get_data(as_text=True)
+    assert "<script>alert(1)</script>" not in page
+    assert "&lt;script&gt;" in page
+    assert "private-value" not in page
+
+
+def test_invalid_catalog_returns_review_not_server_error(tmp_path, example_form):
+    (tmp_path / "invalid.json").write_text("{}")
+    client = create_app({"TESTING": True, "PROFILE_DIRECTORY": tmp_path}).test_client()
+    page = client.post("/results", data=example_form).get_data(as_text=True)
+    assert 'data-status="manual_review_needed"' in page
+    assert "Rule data is unavailable or invalid" in page
+    assert client.get("/check").status_code == 200
+
+
+def test_editing_preserves_explicit_unknown(client, example_form):
+    page = client.post("/check", data=example_form | {"primary_residence": "unknown"}).get_data(as_text=True)
+    assert 'value="unknown" selected' in page
+    assert 'value="Example City"' in page
+
+
+@pytest.mark.parametrize("city,state", [("New York City", "NY"), ("San Francisco", "CA"), ("Boston", "MA")])
+def test_real_city_results_include_sources_and_review(client, city, state):
+    page = client.post("/results", data={"municipality": city, "state": state}).get_data(as_text=True)
+    assert 'data-status="manual_review_needed"' in page
+    assert 'href="https://' in page
+    assert "2026-09-28" in page
+    assert "Unresolved facts" in page
+    assert "Fictional Example City — demonstration" not in page

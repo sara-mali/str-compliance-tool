@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "id": "nyc",
+  "name": "New York City",
+  "state": "NY",
+  "aliases": [
+    "NYC",
+    "New York"
+  ],
+  "kind": "verified_municipality",
+  "verified": true,
+  "last_verified": "2026-09-28",
+  "scope": "Ordinary residential stays shorter than 30 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
+  "required_fields": [
+    "property_type",
+    "primary_residence",
+    "rental_type",
+    "host_present",
+    "annual_rental_days",
+    "guest_count",
+    "permit_status",
+    "ownership_status",
+    "accommodation_type",
+    "stay_length"
+  ],
+  "rules": [
+    {
+      "id": "permanent_occupancy",
+      "category": "eligibility",
+      "message": "The host must be a permanent occupant of the offered unit (at least 30 consecutive days, excluding boarders, roomers, or lodgers).",
+      "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/FINAL-RULES-GOVERNING-REGISTRATION-AND-REQUIREMENTS-FOR-SHORT-TERM-RENTALS.pdf",
+      "source_title": "Final Rules Governing Registration and Requirements for Short-Term Rentals",
+      "source_entry": "docs/sources/nyc.md#nyc-03",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "permanent_occupant",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "no_entire_unit",
+      "category": "eligibility",
+      "message": "Ordinary residential STRs cannot offer an entire unit, even when the host owns or lives in it.",
+      "source_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/dos-and-donts.page",
+      "source_title": "Do's and Don'ts",
+      "source_entry": "docs/sources/nyc.md#nyc-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "rental_type",
+        "operator": "equals",
+        "value": "private_room"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "host_presence",
+      "category": "eligibility",
+      "message": "The host must stay in the same unit during the guests’ stay.",
+      "source_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/dos-and-donts.page",
+      "source_title": "Do's and Don'ts",
+      "source_entry": "docs/sources/nyc.md#nyc-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "host_present",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "counted_guest_limit",
+      "category": "eligibility",
+      "message": "No more than two guests may be hosted, excluding children under four.",
+      "source_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/dos-and-donts.page",
+      "source_title": "Do's and Don'ts",
+      "source_entry": "docs/sources/nyc.md#nyc-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "counted_guests",
+        "operator": "lte",
+        "value": 2
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "owner_or_tenant",
+      "category": "eligibility",
+      "message": "The permanent-occupant applicant must be an owner or qualifying tenant; tenancy alone is not a disqualifier.",
+      "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf",
+      "source_title": "Local Law 18 of 2022",
+      "source_entry": "docs/sources/nyc.md#nyc-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "in",
+        "value": [
+          "owner",
+          "tenant"
+        ]
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "special_accommodation_scope",
+      "category": "manual_review",
+      "message": "Class B and other special accommodations require separate occupancy-classification review.",
+      "source_url": "https://www.nyc.gov/site/specialenforcement/registration-law/registration.page",
+      "source_title": "Registration Law",
+      "source_entry": "docs/sources/nyc.md#nyc-01",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "accommodation_type",
+        "operator": "equals",
+        "value": "special"
+      }
+    },
+    {
+      "id": "longer_stay_scope",
+      "category": "manual_review",
+      "message": "Stays of 30 days or more are outside this residential STR registration assessment; no favorable STR result is inferred.",
+      "source_url": "https://www.nyc.gov/site/specialenforcement/registration-law/registration.page",
+      "source_title": "Registration Law",
+      "source_entry": "docs/sources/nyc.md#nyc-01",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "stay_length",
+        "operator": "gte",
+        "value": 30
+      }
+    },
+    {
+      "id": "legal_occupancy_review",
+      "category": "manual_review",
+      "message": "Review legal occupancy classification and sleeping-space approval, including any Class B or legally defined rooming-unit issues. A private bedroom is not necessarily a rooming unit.",
+      "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf",
+      "source_title": "Local Law 18 of 2022",
+      "source_entry": "docs/sources/nyc.md#nyc-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "housing_and_violations_review",
+      "category": "manual_review",
+      "message": "Review NYCHA/rent-regulation restrictions, leases or building rules, and dangerous violations or orders. These property facts have not been verified.",
+      "source_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/before-you-apply.page",
+      "source_title": "Before You Apply",
+      "source_entry": "docs/sources/nyc.md#nyc-06",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "prohibited_building_review",
+      "category": "manual_review",
+      "message": "Check the Prohibited Buildings List and any later revocation proceedings. Absence from the list does not establish zoning or occupancy compliance.",
+      "source_url": "https://www.nyc.gov/site/specialenforcement/registration-law/pbl.page",
+      "source_title": "Prohibited Buildings List",
+      "source_entry": "docs/sources/nyc.md#nyc-07",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "common_household_review",
+      "category": "manual_review",
+      "message": "Confirm common-household access and physical code compliance. A private-room selection alone does not establish shared access.",
+      "source_url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-136415",
+      "source_title": "§ 21-10 Registered host requirements",
+      "source_entry": "docs/sources/nyc.md#nyc-05",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "city_tax_review",
+      "category": "manual_review",
+      "message": "Determine city hotel-tax applicability separately. The official occasional-rental FAQ has inconsistent frequency/day language; this tool does not grant an exemption.",
+      "source_url": "https://www.nyc.gov/site/finance/business/business-hotel-room-occupancy-tax.page",
+      "source_title": "Hotel room occupancy tax",
+      "source_entry": "docs/sources/nyc.md#nyc-08",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "registration",
+      "category": "checklist",
+      "message": "Obtain and maintain a current OSE registration for this host and unit before offering scoped STRs.",
+      "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf",
+      "source_title": "Local Law 18 of 2022",
+      "source_entry": "docs/sources/nyc.md#nyc-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "valid"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "renewal",
+      "category": "checklist",
+      "message": "Confirm registration expiry and renew as required: the stated term is four years, or shorter if occupancy rights expire sooner.",
+      "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/FINAL-RULES-GOVERNING-REGISTRATION-AND-REQUIREMENTS-FOR-SHORT-TERM-RENTALS.pdf",
+      "source_title": "Final Rules Governing Registration and Requirements for Short-Term Rentals",
+      "source_entry": "docs/sources/nyc.md#nyc-03",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "safety_and_listing",
+      "category": "checklist",
+      "message": "Post the registration certificate and exit diagram, include the registration number in listings, and maintain lawful shared access.",
+      "source_url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-136415",
+      "source_title": "§ 21-10 Registered host requirements",
+      "source_entry": "docs/sources/nyc.md#nyc-05",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "category": "checklist",
+      "message": "Retain the required transaction records for seven years. Keep those records outside this prototype.",
+      "source_url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-136415",
+      "source_title": "§ 21-10 Registered host requirements",
+      "source_entry": "docs/sources/nyc.md#nyc-05",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "state_taxes",
+      "category": "checklist",
+      "message": "Review state-administered sales tax, the NYC unit fee, booking-service collection, and applicable exemptions separately from city hotel tax.",
+      "source_url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/hotel_and_motel_occupancy.htm",
+      "source_title": "Hotel and Short-Term Rental Unit Occupancy, Tax Bulletin ST-331",
+      "source_entry": "docs/sources/nyc.md#nyc-09",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    }
+  ]
+}

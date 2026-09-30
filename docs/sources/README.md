@@ -2,6 +2,8 @@
 
 Prepared **2026-09-28** for the Short-Term Rental Eligibility and Compliance Tool.
 
+Historical research checkpoint: subsequent implementation and current behavior are documented in the [project README](../../README.md) and [rule schema](../rule-schema.md). The report below preserves the research-phase findings.
+
 Phase 1 produced three source logs. This report is the requested Phase 2 stopping point; no final municipal JSON, engine, routes, templates, or styling were changed. The existing application is still an explicitly labeled demonstration, not an assessment for any of these cities.
 
 ## Source logs

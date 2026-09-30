@@ -1,0 +1,130 @@
+"""Deterministic, three-valued rule evaluation. No network, LLM or persistence."""
+
+from dataclasses import dataclass
+
+from app.services.questionnaire import FIELD_MAP, display_answer, is_known_fact
+
+
+STATUS_TEXT = {
+    "likely_eligible": ("Likely eligible", "The supplied facts pass the modeled checks. This is not legal approval."),
+    "likely_ineligible": ("Likely ineligible", "At least one applicable hard eligibility condition failed. Other unknowns do not erase that finding."),
+    "eligible_pending_requirements": ("Eligible pending requirements", "The modeled eligibility checks passed, but identified compliance steps remain. This is not permission to operate."),
+    "manual_review_needed": ("Unable to determine; manual review is needed", "Required facts are unresolved or the profile requires further review."),
+    "unsupported_municipality": ("Not yet supported", "No verified rule profile matches this municipality and state. No eligibility assessment was made."),
+}
+
+
+@dataclass(frozen=True)
+class RuleResult:
+    """An individual evaluated condition, its explanation, evidence and unknowns."""
+
+    id: str
+    category: str
+    outcome: str
+    message: str
+    explanation: str
+    source_url: str
+    source_title: str
+    source_entry: str
+    last_verified: str
+    unresolved: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Assessment:
+    """Overall status together with every rule result, including skipped rules."""
+
+    status: str
+    results: tuple[RuleResult, ...] = ()
+    unresolved: tuple[str, ...] = ()
+    reasons: tuple[str, ...] = ()
+
+    @property
+    def label(self):
+        """Return the user-facing status label."""
+        return STATUS_TEXT[self.status][0]
+
+    @property
+    def summary(self):
+        """Return the status meaning without suggesting legal authorization."""
+        return STATUS_TEXT[self.status][1]
+
+
+def _condition(condition, facts):
+    op = condition["operator"]
+    if op == "always":
+        return True, ()
+    field, expected = condition["field"], condition["value"]
+    value = facts.get(field)
+    if not is_known_fact(field, value):
+        return None, (FIELD_MAP[field].label,)
+    comparisons = {
+        "equals": lambda: value == expected,
+        "not_equals": lambda: value != expected,
+        "in": lambda: value in expected,
+        "not_in": lambda: value not in expected,
+        "lt": lambda: value < expected,
+        "lte": lambda: value <= expected,
+        "gte": lambda: value >= expected,
+    }
+    return comparisons[op](), ()
+
+
+def _applicable(conditions, facts):
+    values = [_condition(condition, facts) for condition in conditions]
+    if any(value is False for value, _ in values):
+        return False, ()
+    missing = tuple(dict.fromkeys(f for _, fields in values for f in fields))
+    return (None, missing) if missing else (True, ())
+
+
+def _evaluate_rule(rule, facts):
+    applies, missing = _applicable(rule.get("when", []), facts)
+    if applies is False:
+        outcome, explanation = "not_applicable", "The supplied facts do not match this rule's applicability conditions."
+    elif applies is None:
+        outcome, explanation = "unknown", "Applicability is unknown because required facts are missing."
+    elif "condition" not in rule:
+        outcome, explanation = "pending", "Action or confirmation required; this tool has not verified completion."
+    else:
+        matches, missing = _condition(rule["condition"], facts)
+        if matches is None:
+            outcome, explanation = "unknown", "The needed answer is unknown or was not supplied."
+        elif rule["category"] == "manual_review":
+            outcome = "review" if matches else "pass"
+            explanation = "This condition requires manual review." if matches else "This review condition was not triggered."
+        elif matches:
+            outcome, explanation = "pass", "The supplied answer meets this modeled condition; it has not been independently verified."
+        else:
+            outcome = "fail" if rule["category"] == "eligibility" else "pending"
+            explanation = "The supplied answer does not meet this condition."
+        field = rule["condition"].get("field")
+        if field and is_known_fact(field, facts.get(field)):
+            explanation += f" Answer: {display_answer(field, facts[field])}."
+    return RuleResult(**{key: rule[key] for key in (
+        "id", "category", "message", "source_url", "source_title", "source_entry", "last_verified")},
+        outcome=outcome, explanation=explanation, unresolved=missing)
+
+
+def evaluate(profile, facts, issues=()):
+    """Evaluate all rules; hard failures outrank review, then pending compliance."""
+    if profile is None or (not profile["verified"] and profile["kind"] != "example"):
+        return Assessment("unsupported_municipality")
+    results = tuple(_evaluate_rule(rule, facts) for rule in profile["rules"])
+    missing = [FIELD_MAP[field].label for field in profile["required_fields"] if not is_known_fact(field, facts.get(field))]
+    if not any(r.category == "eligibility" and r.outcome != "not_applicable" for r in results):
+        missing.append("No modeled eligibility rule applies to the supplied facts; separate review is needed.")
+    missing.extend(field for result in results for field in result.unresolved)
+    reviews = [result.message for result in results if result.outcome == "review"]
+    unresolved = tuple(dict.fromkeys([*missing, *issues, *reviews]))
+    failures = [result.message for result in results if result.outcome == "fail"]
+    pending = [result.message for result in results if result.outcome == "pending"]
+    if failures:
+        status, reasons = "likely_ineligible", failures
+    elif unresolved:
+        status, reasons = "manual_review_needed", list(unresolved)
+    elif pending:
+        status, reasons = "eligible_pending_requirements", pending
+    else:
+        status, reasons = "likely_eligible", ["All applicable modeled conditions passed for the supplied facts."]
+    return Assessment(status, results, unresolved, tuple(reasons))
