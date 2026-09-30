@@ -11,18 +11,7 @@
   "verified": true,
   "last_verified": "2026-09-28",
   "scope": "Ordinary residential stays shorter than 30 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
-  "required_fields": [
-    "property_type",
-    "primary_residence",
-    "rental_type",
-    "host_present",
-    "annual_rental_days",
-    "guest_count",
-    "permit_status",
-    "ownership_status",
-    "accommodation_type",
-    "stay_length"
-  ],
+  "required_fields": [],
   "rules": [
     {
       "id": "permanent_occupancy",
@@ -105,7 +94,7 @@
     {
       "id": "counted_guest_limit",
       "category": "eligibility",
-      "message": "No more than two guests may be hosted, excluding children under four.",
+      "message": "One or two counted guests may be hosted. Count children aged four or older; exclude only children under four. Separate lawful occupancy limits still need review.",
       "source_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/dos-and-donts.page",
       "source_title": "Do's and Don'ts",
       "source_entry": "docs/sources/nyc.md#nyc-04",
@@ -125,13 +114,18 @@
           "field": "stay_length",
           "operator": "lt",
           "value": 30
+        },
+        {
+          "field": "counted_guests",
+          "operator": "gte",
+          "value": 1
         }
       ]
     },
     {
       "id": "owner_or_tenant",
       "category": "eligibility",
-      "message": "The permanent-occupant applicant must be an owner or qualifying tenant; tenancy alone is not a disqualifier.",
+      "message": "The permanent-occupant applicant must be an owner or qualifying tenant. A tenant answer alone does not confirm agreement permission or a valid registration.",
       "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf",
       "source_title": "Local Law 18 of 2022",
       "source_entry": "docs/sources/nyc.md#nyc-02",
@@ -143,6 +137,94 @@
           "owner",
           "tenant"
         ]
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "ownership_status",
+          "operator": "in",
+          "value": ["owner", "tenant"]
+        }
+      ]
+    },
+    {
+      "id": "tenant_lease_permission",
+      "category": "eligibility",
+      "message": "A tenant must be able to certify that no lease or other agreement prohibits applying for registration or subsequently hosting.",
+      "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf",
+      "source_title": "Local Law 18 of 2022, § 26-3102(c)(1)",
+      "source_entry": "docs/sources/nyc.md#nyc-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "tenant_lease_permission",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "ownership_status",
+          "operator": "equals",
+          "value": "tenant"
+        }
+      ]
+    },
+    {
+      "id": "other_applicant_review",
+      "category": "manual_review",
+      "message": "Your relationship to the unit is listed as Other. OSE registration requires a natural-person permanent occupant who is an owner or qualifying tenant; this answer needs clarification.",
+      "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf",
+      "source_title": "Local Law 18 of 2022, § 26-3102(c)(1)",
+      "source_entry": "docs/sources/nyc.md#nyc-02",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "equals",
+        "value": "other"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "zero_counted_guests_review",
+      "category": "manual_review",
+      "message": "The NYC count is zero, but OSE describes hosting one or two guests. Confirm the planned guest mix and applicable occupancy rules before drawing a conclusion.",
+      "source_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/dos-and-donts.page",
+      "source_title": "Do's and Don'ts",
+      "source_entry": "docs/sources/nyc.md#nyc-04",
+      "last_verified": "2026-09-28",
+      "condition": {
+        "field": "counted_guests",
+        "operator": "equals",
+        "value": 0
       },
       "when": [
         {
@@ -200,10 +282,10 @@
     {
       "id": "housing_and_violations_review",
       "category": "manual_review",
-      "message": "Review NYCHA/rent-regulation restrictions, leases or building rules, and dangerous violations or orders. These property facts have not been verified.",
-      "source_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/before-you-apply.page",
-      "source_title": "Before You Apply",
-      "source_entry": "docs/sources/nyc.md#nyc-06",
+      "message": "Review NYCHA/rent-regulation restrictions, leases or building rules, and dangerous violations or orders under OSE's registration rules. These property facts have not been verified.",
+      "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/FINAL-RULES-GOVERNING-REGISTRATION-AND-REQUIREMENTS-FOR-SHORT-TERM-RENTALS.pdf",
+      "source_title": "Final Rules, § 21-08 (registration denial)",
+      "source_entry": "docs/sources/nyc.md#nyc-03",
       "last_verified": "2026-09-28",
       "condition": {
         "operator": "always"
@@ -248,7 +330,7 @@
     {
       "id": "registration",
       "category": "checklist",
-      "message": "Obtain and maintain a current OSE registration for this host and unit before offering scoped STRs.",
+      "message": "Your registration status is self-reported and has not been checked against OSE records. A current registration for this host and unit is required before offering, managing, or administering a scoped STR; an unregistered, pending, expired, or revoked registration does not meet this requirement. Registration does not clear other property-specific rules.",
       "source_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf",
       "source_title": "Local Law 18 of 2022",
       "source_entry": "docs/sources/nyc.md#nyc-02",
@@ -293,11 +375,32 @@
       ]
     },
     {
-      "id": "safety_and_listing",
+      "id": "posted_safety_documents",
       "category": "checklist",
-      "message": "Post the registration certificate and exit diagram, include the registration number in listings, and maintain lawful shared access.",
+      "message": "During each rental, conspicuously post the OSE registration certificate and a diagram of exit routes from the unit and, where applicable, the building.",
       "source_url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-136415",
-      "source_title": "§ 21-10 Registered host requirements",
+      "source_title": "43 RCNY § 21-10(2)–(3), posted documents",
+      "source_entry": "docs/sources/nyc.md#nyc-05",
+      "last_verified": "2026-09-28",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "listing_registration_number",
+      "category": "checklist",
+      "message": "Include the registration number in every STR listing or offer and confirm listing details match the information filed with OSE.",
+      "source_url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-136415",
+      "source_title": "43 RCNY § 21-10(4), listing requirements",
       "source_entry": "docs/sources/nyc.md#nyc-05",
       "last_verified": "2026-09-28",
       "when": [

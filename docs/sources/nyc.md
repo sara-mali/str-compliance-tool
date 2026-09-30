@@ -1,6 +1,6 @@
 # New York City — STR source log
 
-Research date: **2026-09-28**. Status: research complete for the initial prototype scope; no municipal JSON profile created. These are informational research notes, not legal advice or a determination that a property may operate.
+Research date: **2026-09-28**. Status: research complete for the initial prototype scope; a conservative NYC JSON profile now uses these entries. These are informational research notes, not legal advice or a determination that a property may operate.
 
 Proposed scope: paid stays shorter than 30 consecutive days in ordinary residential dwelling units. Class B accommodations and uncertain occupancy classifications require a separate review. A source access date records when its text was reviewed, not a guarantee that all subsequent legislation is incorporated.
 

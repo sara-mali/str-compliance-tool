@@ -2,7 +2,7 @@
 
 from app.services.rule_engine import Assessment, evaluate
 from app.services.rule_loader import DATA_DIR, ProfileError, find_profile, load_profiles
-from app.services.validation import normalize_answers
+from app.services.validation import normalize_answers, nyc_answer_issues
 
 
 def available_profiles(directory=DATA_DIR):
@@ -25,4 +25,7 @@ def assess_submission(data, directory=DATA_DIR):
     if error:
         return Assessment("manual_review_needed", unresolved=(error,), reasons=(error,)), None, answers
     profile = find_profile(profiles, answers.municipality, answers.state)
-    return evaluate(profile, answers.facts, answers.issues), profile, answers
+    issues = answers.issues
+    if profile and profile["id"] == "nyc":
+        issues += nyc_answer_issues(answers.facts)
+    return evaluate(profile, answers.facts, issues), profile, answers

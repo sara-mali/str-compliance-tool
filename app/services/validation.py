@@ -64,3 +64,14 @@ def _check_consistency(facts, issues):
         issues.append("Entire-home exclusive use conflicts with staying in the same unit as guests.")
     if facts["host_present"] is True and facts["unhosted_nights"] is not None and facts["unhosted_nights"] > 0:
         issues.append("Being present during every stay conflicts with reporting unhosted nights.")
+
+
+def nyc_answer_issues(facts):
+    """Flag NYC-specific answer mismatches without inferring a legal finding."""
+    issues = []
+    primary, permanent = facts["primary_residence"], facts["permanent_occupant"]
+    if primary is not None and permanent is not None and primary != permanent:
+        issues.append("NYC answers differ: primary residence and permanent occupant are distinct concepts. Review both answers; permanent occupant means at least 30 consecutive days in this unit.")
+    if facts["ownership_status"] != "tenant" and facts["tenant_lease_permission"] is not None:
+        issues.append("NYC tenant lease-permission answer was supplied without selecting Tenant; review the relationship and agreement answers.")
+    return tuple(issues)

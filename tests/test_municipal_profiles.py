@@ -7,6 +7,7 @@ import pytest
 from app.services.assessment import assess_submission
 from app.services.rule_engine import evaluate
 from app.services.rule_loader import find_profile, load_profiles
+from app.services.questionnaire import FIELD_MAP
 
 
 def city_form(city, state, **changes):
@@ -67,6 +68,106 @@ def test_nyc_hard_failure_wins_over_missing_facts(nyc):
 ])
 def test_nyc_boundaries(nyc, changes, expected):
     assert assess(nyc, **changes).status == expected
+
+
+def test_nyc_zero_counted_guests_requires_review(nyc):
+    result = assess(nyc, counted_guests="0", guest_count="1")
+    assert result.status == "manual_review_needed"
+    assert next(r for r in result.results if r.id == "counted_guest_limit").outcome == "not_applicable"
+    assert next(r for r in result.results if r.id == "zero_counted_guests_review").outcome == "review"
+    assert any("count is zero" in item for item in result.unresolved)
+
+
+def test_nyc_child_age_four_counting_guidance(nyc):
+    hint = FIELD_MAP["counted_guests"].hint
+    assert "aged four or older" in hint
+    assert "under four" in hint
+    result = assess(nyc, counted_guests="3", guest_count="4")
+    assert result.status == "likely_ineligible"
+    guest_rule = next(r for r in result.results if r.id == "counted_guest_limit")
+    assert guest_rule.outcome == "fail"
+    assert "aged four or older" in guest_rule.message
+    assert assess(nyc, counted_guests="2", guest_count="4").status == "manual_review_needed"
+
+
+def test_nyc_tenant_lease_permission_is_not_inferred(nyc):
+    unknown = assess(nyc, ownership_status="tenant", tenant_lease_permission="unknown")
+    rule = next(r for r in unknown.results if r.id == "tenant_lease_permission")
+    assert unknown.status == "manual_review_needed"
+    assert rule.outcome == "unknown"
+    assert FIELD_MAP["tenant_lease_permission"].label in unknown.unresolved
+    denied = assess(nyc, ownership_status="tenant", tenant_lease_permission="no")
+    assert denied.status == "likely_ineligible"
+    assert next(r for r in denied.results if r.id == "tenant_lease_permission").outcome == "fail"
+    owner = assess(nyc, ownership_status="owner")
+    assert next(r for r in owner.results if r.id == "tenant_lease_permission").outcome == "not_applicable"
+
+
+def test_nyc_primary_residence_mismatch_is_visible_without_overriding_hard_failure(nyc):
+    positive_permanent = assess(nyc, primary_residence="no", permanent_occupant="yes")
+    assert positive_permanent.status == "manual_review_needed"
+    assert any("primary residence and permanent occupant are distinct" in item for item in positive_permanent.unresolved)
+    assert next(r for r in positive_permanent.results if r.id == "permanent_occupancy").outcome == "pass"
+
+    negative_permanent = assess(nyc, primary_residence="yes", permanent_occupant="no")
+    assert negative_permanent.status == "likely_ineligible"
+    assert any("primary residence and permanent occupant are distinct" in item for item in negative_permanent.unresolved)
+    assert next(r for r in negative_permanent.results if r.id == "permanent_occupancy").outcome == "fail"
+
+
+def test_nyc_unused_generic_unknowns_do_not_create_unresolved_items(nyc):
+    result = assess(nyc, property_type="unknown", primary_residence="unknown",
+                    annual_rental_days="unknown", guest_count="unknown")
+    assert result.status == "manual_review_needed"
+    for field in ("property_type", "primary_residence", "annual_rental_days", "guest_count"):
+        assert FIELD_MAP[field].label not in result.unresolved
+
+
+def test_nyc_self_reported_registration_does_not_clear_review(nyc):
+    result = assess(nyc, permit_status="valid")
+    registration = next(r for r in result.results if r.id == "registration")
+    assert registration.outcome == "pass"
+    assert "self-reported" in registration.message
+    assert "not been checked" in registration.message
+    assert "property-specific" in registration.message
+    assert result.status == "manual_review_needed"
+    assert any(r.outcome == "review" for r in result.results)
+    assert assess(nyc, permit_status="expired").status == "manual_review_needed"
+    assert next(r for r in assess(nyc, permit_status="expired").results if r.id == "registration").outcome == "pending"
+
+
+def test_nyc_posting_and_listing_are_distinct_checklist_items(nyc):
+    rules = {r.id: r for r in assess(nyc).results}
+    assert "safety_and_listing" not in rules
+    for rule_id, section in (("posted_safety_documents", "21-10(2)"),
+                             ("listing_registration_number", "21-10(4)")):
+        rule = rules[rule_id]
+        assert rule.category == "checklist"
+        assert rule.outcome == "pending"
+        assert section in rule.source_title
+        assert rule.source_entry == "docs/sources/nyc.md#nyc-05"
+    assert rules["common_household_review"].outcome == "review"
+    assert rules["legal_occupancy_review"].outcome == "review"
+    assert rules["housing_and_violations_review"].source_entry == "docs/sources/nyc.md#nyc-03"
+    assert "FINAL-RULES" in rules["housing_and_violations_review"].source_url
+
+
+def test_nyc_hard_failure_remains_first_with_unrelated_unknowns(nyc):
+    result = assess(nyc, rental_type="entire_home", host_present="unknown",
+                    annual_rental_days="unknown", property_type="unknown", permit_status="unknown")
+    assert result.status == "likely_ineligible"
+    assert next(r for r in result.results if r.id == "no_entire_unit").outcome == "fail"
+    assert FIELD_MAP["host_present"].label in result.unresolved
+    assert FIELD_MAP["permit_status"].label in result.unresolved
+    assert FIELD_MAP["annual_rental_days"].label not in result.unresolved
+    assert FIELD_MAP["property_type"].label not in result.unresolved
+
+
+def test_nyc_other_ownership_relationship_needs_clarification(nyc):
+    result = assess(nyc, ownership_status="other")
+    assert result.status == "manual_review_needed"
+    assert next(r for r in result.results if r.id == "owner_or_tenant").outcome == "not_applicable"
+    assert next(r for r in result.results if r.id == "other_applicant_review").outcome == "review"
 
 
 @pytest.mark.parametrize("changes, expected", [
