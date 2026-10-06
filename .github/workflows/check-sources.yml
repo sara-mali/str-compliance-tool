@@ -1,0 +1,31 @@
+name: Check official STR sources
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+      timezone: "America/New_York"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install existing project dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check official sources
+        run: python scripts/check_sources.py
+      - name: Upload human-review report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: str-source-monitor-report
+          path: docs/source-monitoring/reports/*.md
+          if-no-files-found: warn

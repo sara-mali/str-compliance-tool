@@ -1,0 +1,174 @@
+{
+  "captured_at": "2026-10-06T01:29:13+00:00",
+  "sources": {
+    "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354": {
+      "etag": null,
+      "final_url": "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6354",
+      "http_status": 403,
+      "last_modified": null,
+      "sha256": null
+    },
+    "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6376": {
+      "etag": null,
+      "final_url": null,
+      "http_status": null,
+      "last_modified": null,
+      "sha256": null
+    },
+    "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6383": {
+      "etag": null,
+      "final_url": null,
+      "http_status": null,
+      "last_modified": null,
+      "sha256": null
+    },
+    "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6389": {
+      "etag": null,
+      "final_url": null,
+      "http_status": null,
+      "last_modified": null,
+      "sha256": null
+    },
+    "https://codelibrary.amlegal.com/codes/boston/latest/boston_ma/0-0-0-6407": {
+      "etag": null,
+      "final_url": null,
+      "http_status": null,
+      "last_modified": null,
+      "sha256": null
+    },
+    "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-136415": {
+      "etag": null,
+      "final_url": null,
+      "http_status": null,
+      "last_modified": null,
+      "sha256": null
+    },
+    "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27955": {
+      "etag": null,
+      "final_url": null,
+      "http_status": null,
+      "last_modified": null,
+      "sha256": null
+    },
+    "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-27965": {
+      "etag": null,
+      "final_url": null,
+      "http_status": null,
+      "last_modified": null,
+      "sha256": null
+    },
+    "https://content.boston.gov/departments/inspectional-services/short-term-rentals": {
+      "etag": "W/\"1791250159-gzip\"",
+      "final_url": "https://content.boston.gov/departments/inspectional-services/short-term-rentals",
+      "http_status": 200,
+      "last_modified": "Tue, 06 Oct 2026 01:29:19 GMT",
+      "sha256": "ceb731ec23831d805bef22de282e7a4bef5ca74c6871484eef69efdb3c9b26b9"
+    },
+    "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62C/Section67": {
+      "etag": null,
+      "final_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62C/Section67",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "0ba8b87768f467f48c528185d0a550d95ef291f24f5c039c18eea17d5c926e9c"
+    },
+    "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section1": {
+      "etag": null,
+      "final_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section1",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "30a90549f8254846df416f8c979fdcbbaa3128d7f676faaf19997fcae634d260"
+    },
+    "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section3": {
+      "etag": null,
+      "final_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64G/Section3",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "2070a8a834d4d23ec5a83a8809759ad7083ba7962fbd02c364184f67a52020ee"
+    },
+    "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175/Section4F": {
+      "etag": null,
+      "final_url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175/Section4F",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "1a36c05aaa308e6f58d1ef72152301d3b9b6abf08c9ca20f2e9ca1635e65ca2b"
+    },
+    "https://sfplanning.org/str/become-certified-host": {
+      "etag": "W/\"1791246293\"",
+      "final_url": "https://sfplanning.org/str/become-certified-host",
+      "http_status": 200,
+      "last_modified": "Tue, 06 Oct 2026 00:24:53 GMT",
+      "sha256": "64b2935d0d0f770ce4be8098318632423796c4b6b920909f243f18ae982619ae"
+    },
+    "https://sfplanning.org/str/faqs-short-term-rentals": {
+      "etag": "W/\"1791246103\"",
+      "final_url": "https://sfplanning.org/str/faqs-short-term-rentals",
+      "http_status": 200,
+      "last_modified": "Tue, 06 Oct 2026 00:21:43 GMT",
+      "sha256": "29d7b1bfab76dbadf851267c6fa1661ff97b1507b5f263dade973c40052a496a"
+    },
+    "https://sfplanning.org/str/maintain-your-certified-host-status": {
+      "etag": "W/\"1791246685\"",
+      "final_url": "https://sfplanning.org/str/maintain-your-certified-host-status",
+      "http_status": 200,
+      "last_modified": "Tue, 06 Oct 2026 00:31:25 GMT",
+      "sha256": "6505dec84db021da8828094f66fd529cec8083d4947036d37b57929b010b9d41"
+    },
+    "https://sftreasurer.org/business/taxes-fees/transient-occupancy-tax-tot": {
+      "etag": "\"1791236757\"",
+      "final_url": "https://sftreasurer.org/business/taxes-fees/transient-occupancy-tax-tot",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "7a693b852a02869a366db3e8e949fb8f96cb36ab1f089f35d33b062835c4bb53"
+    },
+    "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/FINAL-RULES-GOVERNING-REGISTRATION-AND-REQUIREMENTS-FOR-SHORT-TERM-RENTALS.pdf": {
+      "etag": "\"6a99d072-4d1e1\"",
+      "final_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/FINAL-RULES-GOVERNING-REGISTRATION-AND-REQUIREMENTS-FOR-SHORT-TERM-RENTALS.pdf",
+      "http_status": 200,
+      "last_modified": "Thu, 03 Sep 2026 19:54:26 GMT",
+      "sha256": null
+    },
+    "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf": {
+      "etag": "\"6a99e780-214fb\"",
+      "final_url": "https://www.nyc.gov/assets/specialenforcement/downloads/pdfs/LL18-of-2022.pdf",
+      "http_status": 200,
+      "last_modified": "Thu, 03 Sep 2026 21:32:48 GMT",
+      "sha256": null
+    },
+    "https://www.nyc.gov/site/finance/business/business-hotel-room-occupancy-tax.page": {
+      "etag": null,
+      "final_url": "https://www.nyc.gov/site/finance/business/business-hotel-room-occupancy-tax.page",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "070a8951ac9c724a9b1f374362e53819fe89a2de0b6198cebaf74e245ee673c3"
+    },
+    "https://www.nyc.gov/site/specialenforcement/hosting-STRs/dos-and-donts.page": {
+      "etag": null,
+      "final_url": "https://www.nyc.gov/site/specialenforcement/hosting-STRs/dos-and-donts.page",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "9f0a9e9e1fe754edaf79bcb12e6fc0be1468bf2f8db8d1eed5aa293a7abc3653"
+    },
+    "https://www.nyc.gov/site/specialenforcement/registration-law/pbl.page": {
+      "etag": null,
+      "final_url": "https://www.nyc.gov/site/specialenforcement/registration-law/pbl.page",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "08f9b3709475807127c99f831e8edb6bab6156b73b054510a06f17e9d8bbe8b3"
+    },
+    "https://www.nyc.gov/site/specialenforcement/registration-law/registration.page": {
+      "etag": null,
+      "final_url": "https://www.nyc.gov/site/specialenforcement/registration-law/registration.page",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "5833d9718610991b2fda72975263b90df60b872e8a1d13b86d00076387a3c7d7"
+    },
+    "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/hotel_and_motel_occupancy.htm": {
+      "etag": null,
+      "final_url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/hotel_and_motel_occupancy.htm",
+      "http_status": 200,
+      "last_modified": null,
+      "sha256": "c51d4552357940103d04ef16914fde23060409c980b148eff5448a80a69da727"
+    }
+  },
+  "version": 1
+}

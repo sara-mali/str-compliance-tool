@@ -206,6 +206,9 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# Local source-monitor reports are generated artifacts, not the reviewed baseline.
+docs/source-monitoring/reports/
+
 # PyPI configuration file
 .pypirc
 
