@@ -10,6 +10,14 @@ def test_existing_pages_and_assets_work(client, path):
     assert client.get(path).status_code == 200
 
 
+def test_health_returns_plain_success_without_cookie(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.get_data(as_text=True) == "ok\n"
+    assert response.mimetype == "text/plain"
+    assert "Set-Cookie" not in response.headers
+
+
 @pytest.mark.parametrize("changes, expected", [
     ({}, "likely_eligible"), ({"guest_count": "5"}, "likely_ineligible"),
     ({"permit_status": "none"}, "eligible_pending_requirements"),

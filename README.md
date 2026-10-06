@@ -4,7 +4,7 @@ A Flask prototype for preliminary short-term-rental eligibility and compliance i
 
 ## Setup, run, and test
 
-Python 3.10 or newer. The only direct dependencies are Flask and pytest.
+Python 3.10 or newer. Direct dependencies are Flask, Gunicorn, and pytest.
 
 ```bash
 cd /Users/saramalinak/str-compliance
@@ -26,7 +26,22 @@ Open http://127.0.0.1:5000. Stop with Ctrl-C. In another terminal, from the repo
 .venv/bin/python scripts/create_city_research_template.py --id us-2507000 --output-dir /tmp/str-research-sample
 ```
 
-The Flask app needs no API keys, external services, database, or secret configuration. The optional source monitor requests cited public official pages; the online registry builder requests public Census TIGERweb data. Neither needs a key. `.env` and `.venv` are ignored. If secrets are introduced later, use environment variables, never committed values. The built-in Flask server is for local development.
+Local development needs no API keys, external services, or database. Production requires a `SECRET_KEY` environment variable. The optional source monitor requests cited public official pages; the online registry builder requests public Census TIGERweb data. Neither needs a key. `.env` and `.venv` are ignored. The built-in Flask server is for local development.
+
+## Deploying to Render
+
+Create a **Web Service** from this GitHub repository in the [Render dashboard](https://render.com/docs/deploy-flask). Select **Python 3**, the repository root, and the **Free** instance type. Enter these settings directly in the dashboard; this repository does not need a `render.yaml`:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `gunicorn --bind 0.0.0.0:${PORT:-10000} wsgi:app` |
+| Health check path | `/health` |
+| Required environment variable | `SECRET_KEY` — a long random value set privately in Render |
+
+`PORT` is supplied by Render and defaults to 10000; the start command binds to it on all interfaces. The production WSGI entry point refuses to start without `SECRET_KEY`, and debug mode is disabled. Generate the key privately and enter it under the service's [environment variables](https://render.com/docs/configure-environment-variables); do not put it in Git, a build/start command, or a public URL. No database, API key, or other environment variable is required. The web app reads its bundled rule profiles and source logs but does not run the source-monitoring script or write reports or baselines at runtime.
+
+After the deployment finishes, open `https://<your-service>.onrender.com/health` and expect `ok`, then check `/`, `/check`, and one **Example City / DEMO** assessment. Check that an unsupported municipality stays unsupported and that the results retain their source links and legal-information disclaimer. Use fictional answers for a public demo. A [Free service spins down after 15 minutes without inbound traffic](https://render.com/docs/free), so the first request after idle may take about a minute; open it before class. Render's free-service filesystem is ephemeral, which is fine for this read-only app. Connecting the repository can enable deployment of future pushes, so review that dashboard setting before creating the service.
 
 ## Supported flow
 

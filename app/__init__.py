@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask
 
 
@@ -6,7 +8,12 @@ def create_app(test_config=None):
     app = Flask(__name__)
     from app.services.rule_loader import DATA_DIR
 
-    app.config.from_mapping(PROFILE_DIRECTORY=DATA_DIR, MAX_CONTENT_LENGTH=32 * 1024)
+    app.config.from_mapping(
+        PROFILE_DIRECTORY=DATA_DIR,
+        MAX_CONTENT_LENGTH=32 * 1024,
+        SECRET_KEY=os.environ.get("SECRET_KEY"),
+        DEBUG=False,
+    )
     if test_config:
         app.config.update(test_config)
 

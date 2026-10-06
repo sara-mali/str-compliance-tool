@@ -5,6 +5,12 @@ from app.services.assessment import available_profiles
 main_bp = Blueprint("main", __name__)
 
 
+@main_bp.get("/health")
+def health():
+    """Report that the Flask application is responding."""
+    return "ok\n", 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+
 @main_bp.route("/")
 def index():
     """Render the existing landing page."""
