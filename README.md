@@ -18,9 +18,15 @@ Open http://127.0.0.1:5000. Stop with Ctrl-C. In another terminal, from the repo
 ```bash
 .venv/bin/python -m pytest -q
 .venv/bin/python scripts/check_sources.py
+.venv/bin/python scripts/build_municipality_registry.py --offline
+.venv/bin/python scripts/build_municipality_registry.py
+.venv/bin/python scripts/create_research_batch.py --dry-run
+.venv/bin/python scripts/create_research_batch.py
+.venv/bin/python scripts/create_research_batch.py --mode alphabetical --limit 10 --dry-run
+.venv/bin/python scripts/create_city_research_template.py --id us-2507000 --output-dir /tmp/str-research-sample
 ```
 
-The Flask app needs no API keys, external services, database, or secret configuration. The optional source-monitor command requests the cited public official pages. `.env` and `.venv` are ignored. If secrets are introduced later, use environment variables, never committed values. The built-in Flask server is for local development.
+The Flask app needs no API keys, external services, database, or secret configuration. The optional source monitor requests cited public official pages; the online registry builder requests public Census TIGERweb data. Neither needs a key. `.env` and `.venv` are ignored. If secrets are introduced later, use environment variables, never committed values. The built-in Flask server is for local development.
 
 ## Supported flow
 
@@ -50,8 +56,9 @@ app/static/              existing CSS design with assessment additions; minimal 
 tests/                   engine, loader, validation, route and municipality regressions
 docs/sources/            official research logs and uncertainty notes
 docs/source-monitoring/  tracked metadata baseline and monitoring instructions
-scripts/                 read-only official-source monitor
+scripts/                 source monitor and municipality research-workflow tools
+data/                    municipality registry, intentional priorities, and research queue
 notes/                   existing project notes
 ```
 
-See the [rule schema and status precedence](docs/rule-schema.md), [architecture](docs/architecture.md), and [research report](docs/sources/README.md). The implementation uses an application factory, blueprints, and structured `RuleResult` / `Assessment` dataclasses. No LLM is used for eligibility decisions.
+See the [rule schema and status precedence](docs/rule-schema.md), [architecture](docs/architecture.md), [research report](docs/sources/README.md), and [municipality expansion workflow](docs/municipality-expansion.md). The implementation uses an application factory, blueprints, and structured `RuleResult` / `Assessment` dataclasses. No LLM is used for eligibility decisions.

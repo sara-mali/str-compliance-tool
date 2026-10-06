@@ -1,0 +1,13 @@
+{
+  "source": "U.S. Census TIGERweb ACS 2025 incorporated places and states; January 1, 2025 vintage",
+  "states": [
+    {"attributes": {"STATE": "06", "STUSAB": "CA"}},
+    {"attributes": {"STATE": "25", "STUSAB": "MA"}},
+    {"attributes": {"STATE": "36", "STUSAB": "NY"}}
+  ],
+  "places": [
+    {"attributes": {"STATE": "06", "PLACE": "67000", "BASENAME": "San Francisco", "NAME": "San Francisco city", "LSADC": "25"}},
+    {"attributes": {"STATE": "25", "PLACE": "07000", "BASENAME": "Boston", "NAME": "Boston city", "LSADC": "25"}},
+    {"attributes": {"STATE": "36", "PLACE": "51000", "BASENAME": "New York", "NAME": "New York city", "LSADC": "25"}}
+  ]
+}

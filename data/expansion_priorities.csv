@@ -1,0 +1,6 @@
+priority,municipality_id,name,state,rationale
+1,us-3460900,Princeton,NJ,Local pilot for the research workflow.
+2,us-4260000,Philadelphia,PA,Large-city comparison for regional expansion.
+3,us-1150000,Washington,DC,Distinct district governance case for research.
+4,us-1714000,Chicago,IL,Midwest large-city comparison.
+5,us-4805000,Austin,TX,Texas large-city comparison.

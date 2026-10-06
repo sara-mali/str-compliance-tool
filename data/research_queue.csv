@@ -1,0 +1,6 @@
+municipality_id,name,state,state_fips,place_fips,municipality_type,population,official_website,coverage_tier,research_status,profile_slug,last_reviewed,notes
+us-3460900,Princeton,NJ,34,60900,incorporated_place,,,unsupported,not_started,,,Census incorporated-place geography only; STR rules not researched.
+us-4260000,Philadelphia,PA,42,60000,city,,,unsupported,not_started,,,Census incorporated-place geography only; STR rules not researched.
+us-1150000,Washington,DC,11,50000,city,,,unsupported,not_started,,,Census incorporated-place geography only; STR rules not researched.
+us-1714000,Chicago,IL,17,14000,city,,,unsupported,not_started,,,Census incorporated-place geography only; STR rules not researched.
+us-4805000,Austin,TX,48,05000,city,,,unsupported,not_started,,,Census incorporated-place geography only; STR rules not researched.
