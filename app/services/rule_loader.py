@@ -12,8 +12,9 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "municipalities"
 SOURCE_DIR = Path(__file__).resolve().parents[2] / "docs" / "sources"
 CATEGORIES = {"eligibility", "manual_review", "checklist"}
 OPERATORS = {"equals", "not_equals", "in", "not_in", "lt", "lte", "gte", "always"}
-OFFICIAL_HOSTS = {"www.nyc.gov", "www.tax.ny.gov", "sfplanning.org", "sftreasurer.org",
-                  "content.boston.gov", "www.boston.gov", "malegislature.gov", "codelibrary.amlegal.com"}
+from app.services.city_registry import OFFICIAL_HOSTS
+from app.services.states import STATE_NAMES
+
 
 
 class ProfileError(ValueError):
@@ -70,7 +71,7 @@ def _validate_profile(profile):
     _require(isinstance(profile, dict), "Profile must be an object.")
     keys = {"schema_version", "id", "name", "state", "aliases", "kind", "verified", "last_verified",
             "scope", "required_fields", "rules"}
-    _require(set(profile) == keys, "Missing or unexpected profile keys.")
+    _require(keys <= set(profile) <= keys | {"summary"}, "Missing or unexpected profile keys.")
     _require(type(profile["schema_version"]) is int and profile["schema_version"] == 1, "Unsupported schema version.")
     _require(_nonempty(profile["id"]) and re.fullmatch(r"[a-z][a-z0-9_]*", profile["id"]), "Invalid profile ID.")
     for key in ("name", "state", "scope"):
@@ -93,6 +94,17 @@ def _validate_profile(profile):
         _require(rule["id"] not in ids, "Duplicate rule ID.")
         ids.add(rule["id"])
     _require(any(r["category"] == "eligibility" for r in profile["rules"]), "An assessment profile needs eligibility rules.")
+    summaries = profile.get("summary", [])
+    _require(isinstance(summaries, list), "Summary must be a list.")
+    eligibility_ids = {r["id"] for r in profile["rules"] if r["category"] == "eligibility"}
+    for item in summaries:
+        _require(isinstance(item, dict) and set(item) == {"text", "rule_ids"}, "Invalid summary keys.")
+        _require(_nonempty(item["text"]), "Summary text is required.")
+        refs = item["rule_ids"]
+        _require(isinstance(refs, list) and bool(refs)
+                 and all(isinstance(ref, str) and ref in eligibility_ids for ref in refs),
+                 "Summary must cite existing eligibility rule IDs.")
+        _require(len(refs) == len(set(refs)), "Duplicate summary citations.")
     return profile
 
 
@@ -109,7 +121,7 @@ def _validate_rule(rule, profile):
     if profile["kind"] == "example":
         _require(rule["source_url"] == f"/example-rules#{rule['id']}", "Example citations must match fictional rule anchors.")
     else:
-        _require(url.scheme == "https" and url.hostname in OFFICIAL_HOSTS and not url.username and not url.password,
+        _require(url.scheme == "https" and url.hostname in OFFICIAL_HOSTS and not url.username and not url.password and url.port in {None, 443},
                  "Real rules require an approved official HTTPS source.")
         _require(re.fullmatch(r"docs/sources/[a-z-]+\.md#[a-z]+-\d{2}", rule["source_entry"]), "Missing specific research entry.")
         _validate_source_entry(rule)
@@ -169,9 +181,9 @@ def normalize_name(value):
 
 
 def normalize_state(value):
-    """Accept supported state names as well as abbreviations; never infer a state."""
+    """Accept all US state names as well as abbreviations; never infer a state."""
     text = normalize_name(value)
-    return {"new york": "NY", "california": "CA", "massachusetts": "MA"}.get(text, text.upper())
+    return STATE_NAMES.get(text, text.upper())
 
 
 def find_profile(profiles, municipality, state):

@@ -1,52 +1,83 @@
 {% extends "base.html" %}
-{% block title %}Assessment result | STR Compass{% endblock %}
-{% macro rule_card(rule) %}
+{% block title %}Your assessment | STR Compass{% endblock %}
+{% macro source(rule) %}
+<span class="source"><a href="{{ rule.source_url }}">View source<span class="sr-only">: {{ rule.source_title }}</span></a> · {% if profile.kind == 'example' %}Fictional dataset date{% else %}Last verified{% endif %}: <time datetime="{{ rule.last_verified }}">{{ rule.last_verified }}</time></span>
+{% endmacro %}
+{% macro finding(rule) %}
 <li class="rule-item" id="{{ rule.id }}">
-  <span class="rule-outcome outcome-{{ rule.outcome }}">{{ {'pass': 'Meets modeled condition', 'fail': 'Eligibility condition failed', 'unknown': 'Unknown', 'review': 'Manual review required', 'pending': 'Action or confirmation needed', 'not_applicable': 'Not applicable'}[rule.outcome] }}</span>
-  <h3>{{ rule.message }}</h3><p>{{ rule.explanation }}</p>
-  {% if rule.unresolved %}<p><strong>Unresolved:</strong> {{ rule.unresolved | join('; ') }}.</p>{% endif %}
-  <p class="source"><a href="{{ rule.source_url }}">{{ rule.source_title }}</a><br>
-    {% if profile.kind == 'example' %}Fictional dataset date{% else %}Source last verified{% endif %}: {{ rule.last_verified }}</p>
+  <span class="rule-outcome outcome-{{ rule.outcome }}">{{ outcomes[rule.outcome] }}</span>
+  <h3>{{ rule.message }}</h3>
+  {{ source(rule) }}
 </li>
 {% endmacro %}
 {% block content %}
-<section class="page-heading"><p class="eyebrow">ASSESSMENT RESULT</p><h1>Your preliminary result</h1>
-  <p>{{ answers.municipality or 'Municipality unknown' }} · {{ answers.state or 'State unknown' }}</p></section>
+<div class="results">
+<article class="card result-hero" data-status="{{ assessment.status }}">
+  <p class="eyebrow">YOUR PRELIMINARY ASSESSMENT</p>
+  <p class="result-location">{{ profile.name if profile else answers.municipality or 'Municipality unknown' }} · {{ profile.state if profile else answers.state or 'State unknown' }}</p>
+  <div class="verdict-heading"><span class="status-icon" aria-hidden="true">{{ presentation.icon }}</span><h1>{{ presentation.heading }}</h1></div>
+  <p class="result-explanation">{{ presentation.explanation }}</p>
+  <p><strong>What this means:</strong> {{ assessment.summary }}</p>
+  <aside class="result-disclaimer">This is informational only, not legal advice or legal approval to operate a short-term rental. Rules and property-specific conditions can change. Confirm requirements with the {% if profile and profile.kind == 'example' %}relevant agencies; the linked sources here are fictional{% else %}linked official sources and appropriate local agencies{% endif %}.</aside>
+</article>
 {% if profile and profile.kind == 'example' %}
 <aside class="notice demo-notice"><strong>Fictional Example City — demonstration only.</strong><p>These invented rules do not apply to any real property or municipality.</p></aside>
 {% endif %}
-<article class="result-card assessment-summary" data-status="{{ assessment.status }}">
-  <p class="result-label">Overall status</p>
-  <h2 class="{% if assessment.status == 'likely_ineligible' %}status-negative{% elif assessment.status == 'likely_eligible' %}status-positive{% else %}status-neutral{% endif %}">{{ assessment.label }}</h2>
-  <p>{{ assessment.summary }}</p>
-  {% if assessment.reasons %}<ul>{% for reason in assessment.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
-  {% if profile %}<p><strong>Scope:</strong> {{ profile.scope }}</p><p>{% if profile.kind == 'example' %}Fictional dataset date{% else %}Profile sources last verified{% endif %}: {{ profile.last_verified }}</p>{% endif %}
-</article>
-<aside class="notice disclaimer"><strong>Legal information only — not legal advice or legal approval.</strong>
-  <p>“Likely eligible” means only that the supplied facts meet the modeled checks. It does not mean you are legally permitted to operate a short-term rental.
-    Confirm requirements with the relevant agencies and seek qualified advice for your circumstances. Rules and property conditions can change.</p></aside>
-{% if assessment.unresolved %}
-<section class="result-card unresolved"><h2>Unresolved facts and review needs</h2>
-  <p>These remain unresolved even if another rule produced a likely-ineligible result.</p>
-  <ul>{% for item in assessment.unresolved %}<li>{{ item }}</li>{% endfor %}</ul>
-</section>
+{% if not profile %}
+<section class="card"><h2>Supported cities</h2><ul class="city-list">{% for city in supported_profiles %}<li>{{ city.name }} ({{ city.state }})</li>{% endfor %}</ul>
+<p>Check the municipality's official website or contact its planning or licensing office for local requirements.</p></section>
 {% endif %}
-{% if assessment.results %}
-{% for category, title in [('eligibility', 'Eligibility checks'), ('manual_review', 'Manual-review conditions'), ('checklist', 'Compliance checklist')] %}
-<section class="rule-section"><h2>{{ title }}</h2>
-  {% if category == 'checklist' %}<p>Items marked as met rely on your answers; the application has not verified completion. Completing this list is not permission to operate.</p>{% endif %}
-  <ul class="rule-list">{% for rule in assessment.results if rule.category == category %}{{ rule_card(rule) }}{% endfor %}</ul>
+<section class="card hosting-summary" aria-labelledby="hosting-heading"><h2 id="hosting-heading">What you can do here</h2>
+{% if profile and profile.get('summary') %}
+<p>These are the hosting arrangements covered by this city's rules, subject to the checks and property reviews below. They do not establish permission for your property.</p>
+<ul>{% for item in profile.summary %}<li><p>{{ item.text }}</p><div class="summary-sources">{% for rule_id in item.rule_ids %}{% set rule = rules_by_id[rule_id] %}
+<a href="{{ rule.source_url }}">{{ rule_id | replace('_', ' ') }}</a> <span class="source">· Last verified: {{ rule.last_verified }}</span>{% if not loop.last %}<br>{% endif %}
+{% endfor %}</div></li>{% endfor %}</ul>
+{% elif profile and profile.kind == 'example' %}<p>This fictional dataset demonstrates the assessment flow. It describes no real hosting permission.</p>
+{% else %}<p>No source-backed hosting summary is available for this location.</p>{% endif %}
 </section>
-{% endfor %}
-{% else %}
-<section class="result-card"><h2>No municipality rules evaluated</h2><p>No source-backed assessment is available for this submission. There are no verified rule citations or verification date to display.
-  Check the municipality's own government website or contact its planning or licensing office.</p></section>
-{% endif %}
-<details class="result-card answer-summary"><summary>Review your answers</summary>
-  <dl>{% for field in fields %}<div><dt>{{ field.label }}</dt><dd>{{ display_answer(field.name, answers.facts[field.name]) }}</dd></div>{% endfor %}</dl>
+<section class="card checklist" aria-labelledby="checklist-heading"><h2 id="checklist-heading">Do this</h2>
+<p>Requirements and compliance checklist. Review eligibility blockers first. Completing this list is not permission to operate. Checkmarks are temporary, stay in this page, and do not change your assessment.</p>
+{% if presentation.checklist_groups %}
+{% for group in presentation.checklist_groups %}<h3>{{ group.title }}</h3><ol class="action-list">
+{% for rule in group.rules %}<li id="action-{{ rule.id }}"><div class="action-heading"><input type="checkbox" id="done-{{ rule.id }}" autocomplete="off"><label for="done-{{ rule.id }}">{{ action_title(rule) }}</label></div>
+<p class="action-state">{{ outcomes[rule.outcome] }}. <a href="#evidence-{{ rule.id }}">Full requirement and scope</a></p>{{ source(rule) }}</li>{% endfor %}
+</ol>{% endfor %}
+{% else %}<p>No applicable checklist is available for this submission.</p>{% endif %}
+</section>
+<section class="card" aria-labelledby="why-heading"><h2 id="why-heading">Why we said this</h2>
+{% if presentation.decisive_rules %}<ul class="rule-list">{% for rule in presentation.decisive_rules %}{{ finding(rule) }}{% endfor %}</ul>
+{% elif assessment.status == 'unsupported_municipality' %}<p>No verified municipality profile matches this location.</p>
+{% elif not assessment.blocking_unknowns %}<p>No modeled eligibility failures or triggered review conditions were found.</p>{% endif %}
+{% if assessment.blocking_unknowns %}<div class="unresolved"><h3>Unresolved facts</h3><p>Confirm these answers or inconsistencies. A known eligibility failure still takes precedence.</p><ul>{% for item in assessment.blocking_unknowns %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+{% if not assessment.results %}{% for reason in assessment.reasons %}<p>{{ reason }}</p>{% endfor %}{% endif %}
+</section>
+<details class="card standing-reviews"><summary>We can't check these for you <span class="count">{{ assessment.standing_reviews | length }}</span></summary>
+<p>These standing reviews do not change the automated verdict. They remain important conditions to confirm with the relevant agencies before you list.</p>
+{% if assessment.standing_reviews %}<ul class="rule-list">{% for rule in assessment.standing_reviews %}{{ finding(rule) }}{% endfor %}</ul>
+{% else %}<p>No standing review items were evaluated. This does not establish that none apply to your property.</p>{% endif %}
 </details>
-<div class="result-actions">
-  <form action="{{ url_for('assessment.questionnaire') }}" method="post">{% for name, value in values.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}<button class="primary-button" type="submit">Edit answers</button></form>
-  <a class="secondary-button" href="{{ url_for('assessment.questionnaire') }}">Start another assessment</a>
+<section class="result-details" aria-label="Detailed assessment">
+<details class="card"><summary>Full rule-by-rule assessment</summary>
+<p>Passing means only that your answer meets a modeled condition; it has not been independently verified.</p>
+{% if assessment.results %}<div class="table-scroll" role="region" aria-label="All rule results" tabindex="0"><table><caption>Every rule, including rules that do not apply</caption><thead><tr><th scope="col">Rule and requirement</th><th scope="col">Result</th><th scope="col">Evidence</th></tr></thead><tbody>
+{% for rule in assessment.results %}<tr id="evidence-{{ rule.id }}"><th scope="row"><span class="rule-id">{{ rule.id | replace('_', ' ') | capitalize }}</span>
+{% if rule in presentation.decisive_rules or rule in assessment.standing_reviews %}<a href="#{{ rule.id }}">Read finding above</a>{% else %}<p>{{ rule.message }}</p>{% endif %}</th>
+<td>{{ outcomes[rule.outcome] }}<p>{{ rule.explanation }}</p>{% if rule.unresolved %}<p>Unresolved: {{ rule.unresolved | join('; ') }}</p>{% endif %}</td><td>{{ source(rule) }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>No municipality rules evaluated.</p>{% endif %}
+</details>
+<details class="card"><summary>{% if profile and profile.kind == 'example' %}Fictional sources and dataset date{% else %}Official sources and verification dates{% endif %}</summary>
+{% if profile %}<p><strong>Scope:</strong> {{ profile.scope }}</p><p>{% if profile.kind == 'example' %}Fictional dataset date{% else %}Profile sources last verified{% endif %}: {{ profile.last_verified }}</p>{% endif %}
+<ul class="source-list">{% for rule in presentation.sources %}<li><a href="{{ rule.source_url }}">{{ rule.source_title }}</a> · Last verified: {{ rule.last_verified }}</li>{% else %}<li>No verified rule citations or verification date are available.</li>{% endfor %}</ul>
+<p>“Likely eligible” means only that the supplied facts meet the modeled checks. It does not mean you are legally permitted to operate a short-term rental. Confirm requirements with the relevant agencies and seek qualified advice for your circumstances. Rules and property conditions can change.</p>
+</details>
+<details class="card answer-summary"><summary>Your answers</summary>
+<dl><div><dt>Municipality</dt><dd>{{ answers.municipality or 'Unknown' }} · {{ answers.state or 'Unknown' }}</dd></div>{% for field in fields %}<div><dt>{{ field.label }}</dt><dd>{{ display_answer(field.name, answers.facts[field.name]) }}</dd></div>{% endfor %}</dl>
+<form class="edit-answers" action="{{ url_for('assessment.questionnaire') }}" method="post">{% for name, value in values.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}<button class="primary-button" type="submit">Edit answers</button></form>
+</details>
+</section>
+<p class="result-actions"><a class="secondary-button" href="{{ url_for('main.index') }}">Start another assessment</a></p>
 </div>
+<script src="{{ url_for('static', filename='js/results.js') }}" defer></script>
 {% endblock %}
+{% block footer_copy %}Answers are not saved by this application.{% endblock %}

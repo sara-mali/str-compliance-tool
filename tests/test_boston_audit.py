@@ -48,7 +48,7 @@ def test_clear_boston_violation_outweighs_unrelated_unknowns(rule_id, changes):
 def test_boston_guest_ceiling_boundaries(category, rental_type, host_present, limit, over, rule_id):
     at_limit = assess(boston_category=category, rental_type=rental_type,
                       host_present=host_present, guest_count=limit)
-    assert at_limit.status == "manual_review_needed"
+    assert at_limit.status == "eligible_pending_requirements"
     assert rule(at_limit, rule_id).outcome == "pass"
     above = assess(boston_category=category, rental_type=rental_type,
                    host_present=host_present, guest_count=over)
@@ -101,7 +101,7 @@ def test_boston_mismatched_category_and_space_are_reported():
 
 def test_boston_self_reports_do_not_clear_property_review():
     result = assess(permit_status="valid", insurance_confirmed="yes")
-    assert result.status == "manual_review_needed"
+    assert result.status == "eligible_pending_requirements"
     for rule_id in ("registration", "insurance"):
         item = rule(result, rule_id)
         assert item.outcome == "pass"
@@ -127,7 +127,7 @@ def test_boston_distinct_source_traced_checklist_duties():
 
 def test_boston_generic_unknowns_do_not_create_unrelated_review_items():
     result = assess(property_type="unknown", annual_rental_days="unknown")
-    assert result.status == "manual_review_needed"
+    assert result.status == "eligible_pending_requirements"
     assert FIELD_MAP["property_type"].label not in result.unresolved
     assert FIELD_MAP["annual_rental_days"].label not in result.unresolved
 
@@ -143,9 +143,9 @@ def test_boston_ambiguous_other_relationship_requires_review():
     "category_and_bedrooms_review", "property_type_review", "excluded_housing_review",
     "property_compliance_review", "annual_days_review", "tax_review", "state_tax_duration",
 ])
-def test_boston_unverified_prerequisites_each_block_favorable_results(rule_id):
+def test_boston_standing_prerequisites_remain_visible(rule_id):
     result = assess()
-    assert result.status == "manual_review_needed"
+    assert result.status == "eligible_pending_requirements"
     assert rule(result, rule_id).outcome == "review"
     assert rule(result, rule_id).source_url.startswith("https://")
 
@@ -153,6 +153,6 @@ def test_boston_unverified_prerequisites_each_block_favorable_results(rule_id):
 @pytest.mark.parametrize("days", ["0", "365", "366", "unknown"])
 def test_boston_annual_plan_does_not_create_an_invented_day_cap(days):
     result = assess(annual_rental_days=days)
-    assert result.status == "manual_review_needed"
+    assert result.status == "eligible_pending_requirements"
     assert not any(item.outcome == "fail" for item in result.results)
     assert rule(result, "annual_days_review").outcome == "review"

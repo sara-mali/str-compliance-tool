@@ -1,8 +1,12 @@
 """Server-rendered assessment flows, including JavaScript-free form submission."""
 
+import html
+import re
+
 import pytest
 
 from app import create_app
+from app.services.assessment import assess_submission
 
 
 @pytest.mark.parametrize("path", ["/", "/check", "/example-rules", "/static/css/style.css", "/static/js/questionnaire.js"])
@@ -35,9 +39,95 @@ def test_all_statuses_render_without_javascript(client, example_form, changes, e
     assert "Set-Cookie" not in response.headers
     if expected != "unsupported_municipality":
         assert "Fictional Example City" in page
+        assert "the linked sources here are fictional" in page
         assert "/example-rules#guest_limit" in page
         assert "2026-09-28" in page
-        assert "Compliance checklist" in page
+        assert "Requirements and compliance checklist" in page
+
+
+@pytest.mark.parametrize("changes,status", [
+    ({}, "likely_eligible"), ({"guest_count": "5"}, "likely_ineligible"),
+    ({"permit_status": "none"}, "eligible_pending_requirements"),
+    ({"guest_count": "unknown"}, "manual_review_needed"),
+    ({"municipality": "Princeton", "state": "NJ"}, "unsupported_municipality"),
+])
+def test_result_structure_and_disclosures(client, example_form, changes, status):
+    page = client.post("/results", data=example_form | changes).get_data(as_text=True)
+    assert f'data-status="{status}"' in page
+    sections = ["What this means:", "This is informational only", "What you can do here",
+                '>Do this</h2>', "Why we said this", "We can't check these for you",
+                "Full rule-by-rule assessment", "Your answers"]
+    positions = [page.index(section) for section in sections]
+    assert positions == sorted(positions)
+    assert page.count("not legal advice or legal approval") == 1
+    assert page.count("<details ") == 4
+    assert not re.search(r"<details\b[^>]*\bopen\b", page)
+    assert 'aria-hidden="true"' in page
+    assert "Edit answers" in page
+
+
+def test_hard_failure_precedes_unresolved_facts(client, example_form):
+    page = client.post("/results", data=example_form | {
+        "guest_count": "5", "primary_residence": "unknown", "permit_status": "unknown",
+    }).get_data(as_text=True)
+    why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
+    assert 'data-status="likely_ineligible"' in page
+    assert why.index("Demo rule: no more than four guests") < why.index("Unresolved facts")
+    assert "Is the offered unit your primary residence?" in why
+
+
+def test_each_failure_is_visible_once_in_main_sections(client, example_form):
+    form = example_form | {"primary_residence": "no", "guest_count": "5",
+                           "annual_rental_days": "100", "host_present": "no"}
+    result, _, _ = assess_submission(form)
+    page = html.unescape(client.post("/results", data=form).get_data(as_text=True))
+    for rule in result.results:
+        if rule.outcome == "fail":
+            assert page.count(rule.message) == 1
+            assert f'id="{rule.id}"' in page
+            assert f'href="{rule.source_url}"' in page
+
+
+def test_boston_missing_answers_are_specific(client):
+    page = client.post("/results", data={"municipality": "Boston", "state": "MA"}).get_data(as_text=True)
+    why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
+    assert "Boston rental category" in why
+    assert "nine-month requirement" in why
+    assert "Municipal STR registration status" in why
+
+
+def test_why_excludes_passing_and_standing_rules(client, example_form):
+    page = client.post("/results", data=example_form | {"guest_count": "5"}).get_data(as_text=True)
+    why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
+    full = page.split("<summary>Full rule-by-rule assessment</summary>", 1)[1].split("</details>", 1)[0]
+    assert "Demo rule: no more than four guests" in why
+    assert "Demo rule: the offered unit must be your primary residence" not in why
+    assert "Demo rule: the offered unit must be your primary residence" in full
+
+
+def test_real_blocker_has_source_and_date_in_main_flow(client):
+    form = {"municipality": "New York City", "state": "NY", "accommodation_type": "residential",
+            "stay_length": "3", "rental_type": "entire_home"}
+    assessment, _, _ = assess_submission(form)
+    blocker = next(rule for rule in assessment.results if rule.id == "no_entire_unit")
+    page = html.unescape(client.post("/results", data=form).get_data(as_text=True))
+    why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
+    assert blocker.message in why
+    assert f'href="{blocker.source_url}"' in why and blocker.last_verified in why
+    assert "permanent occupant" in why
+
+
+@pytest.mark.parametrize("city,state", [("New York City", "NY"), ("Boston", "MA"), ("San Francisco", "CA")])
+def test_every_rule_retains_evidence_and_full_wording(client, city, state):
+    form = {"municipality": city, "state": state}
+    assessment, profile, _ = assess_submission(form)
+    page = html.unescape(client.post("/results", data=form).get_data(as_text=True))
+    assert profile["scope"] in page
+    for rule in assessment.results:
+        assert rule.message in page and rule.explanation in page
+        assert rule.source_title in page and f'href="{rule.source_url}"' in page
+        assert rule.last_verified in page
+        assert f'id="evidence-{rule.id}"' in page
 
 
 def test_blank_submission_needs_review(client):

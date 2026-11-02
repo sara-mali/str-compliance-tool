@@ -2,8 +2,8 @@
 
 from app.services.rule_engine import Assessment, evaluate
 from app.services.rule_loader import DATA_DIR, ProfileError, find_profile, load_profiles
-from app.services.validation import (boston_answer_issues, normalize_answers, nyc_answer_issues,
-                                     san_francisco_answer_issues)
+from app.services.validation import normalize_answers
+from app.services.city_registry import answer_issues
 
 
 def available_profiles(directory=DATA_DIR):
@@ -19,18 +19,14 @@ def assess_submission(data, directory=DATA_DIR):
     answers = normalize_answers(data)
     if not answers.municipality or not answers.state:
         missing = tuple(name for name, value in (("Municipality", answers.municipality), ("State", answers.state)) if not value)
-        result = Assessment("manual_review_needed", unresolved=missing + answers.issues,
+        result = Assessment("manual_review_needed", unresolved=missing + answers.issues, blocking_unknowns=missing + answers.issues,
                             reasons=("Municipality and state are needed to identify the rule profile.",))
         return result, None, answers
     profiles, error = available_profiles(directory)
     if error:
-        return Assessment("manual_review_needed", unresolved=(error,), reasons=(error,)), None, answers
+        return Assessment("manual_review_needed", unresolved=(error,), blocking_unknowns=(error,), reasons=(error,)), None, answers
     profile = find_profile(profiles, answers.municipality, answers.state)
     issues = answers.issues
-    if profile and profile["id"] == "nyc":
-        issues += nyc_answer_issues(answers.facts)
-    if profile and profile["id"] == "boston":
-        issues += boston_answer_issues(answers.facts)
-    if profile and profile["id"] == "san_francisco":
-        issues += san_francisco_answer_issues(answers.facts)
+    if profile:
+        issues += answer_issues(profile["id"], answers.facts)
     return evaluate(profile, answers.facts, issues), profile, answers

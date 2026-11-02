@@ -81,3 +81,20 @@ def test_nonofficial_source_rejected():
     profile["rules"][0]["source_url"] = "https://example.com/rules"
     with pytest.raises(ProfileError):
         validate_profile(profile)
+
+
+@pytest.mark.parametrize("summary", [None, {}, [{"text": "Missing sources"}],
+    [{"text": "Test", "rule_ids": []}], [{"text": "Test", "rule_ids": ["invented"]}],
+    [{"text": "Test", "rule_ids": ["registration"]}],
+    [{"text": "Test", "rule_ids": ["primary_residence", "primary_residence"]}]])
+def test_summary_requires_existing_eligibility_citations(example_profile, summary):
+    with pytest.raises(ProfileError):
+        validate_profile(example_profile | {"summary": summary})
+
+
+def test_optional_summary_retains_provenance_validation(example_profile):
+    profile = example_profile | {"summary": [{"text": "Fictional primary residence condition.", "rule_ids": ["primary_residence"]}]}
+    assert validate_profile(profile) == profile
+    profile["rules"][0]["source_url"] = "https://untrusted.example"
+    with pytest.raises(ProfileError):
+        validate_profile(profile)

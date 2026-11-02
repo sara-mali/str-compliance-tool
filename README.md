@@ -77,3 +77,11 @@ notes/                   existing project notes
 ```
 
 See the [rule schema and status precedence](docs/rule-schema.md), [architecture](docs/architecture.md), [research report](docs/sources/README.md), and [municipality expansion workflow](docs/municipality-expansion.md). The implementation uses an application factory, blueprints, and structured `RuleResult` / `Assessment` dataclasses. No LLM is used for eligibility decisions.
+
+## Add a city
+
+1. Research and review official sources in `docs/sources/<city>.md`. Each cited entry must have a heading such as `### ABC-01 — Title`, the exact URL and `**Accessed:** YYYY-MM-DD`. Keep research gaps explicit; a source log alone does not activate coverage.
+2. Add `app/data/municipalities/<profile_id>.json` using the existing schema. Set exact city/state aliases, scope, verified date, required facts and sourced rules. Use `when` to limit applicability. Unknown facts stay unknown. Do not copy another city's legal thresholds.
+3. If needed, add **one** `CityConfig` entry in `app/services/city_registry.py`: extra `Field` definitions (with `group` equal to the profile ID), independently reviewed exact official hostnames, and pure answer-consistency functions in `answer_checks`. No route, assessment-service, validation, or questionnaire branches are needed. Shared fields and existing reviewed hosts require no registry entry. Host entries are trusted reviewed code, never user-submitted or automatically learned from URLs. Every real rule still needs a matching local source-log entry and date.
+4. Restart the app after configuration changes. Add regression tests for scope, boundaries, unknowns, contradictions, verdict precedence and provenance. Run `.venv/bin/python -m pytest -q`. The loader rejects invalid citations, duplicate aliases/IDs, malformed predicates and nonofficial sources. All 50 state names/abbreviations (plus DC and territories) normalize centrally.
+5. Review any registry/research status update separately. A positive result means only that supplied answers meet modeled checks; standing property reviews remain and no status grants permission to operate.

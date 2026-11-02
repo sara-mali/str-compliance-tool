@@ -1,20 +1,74 @@
-// Progressive enhancement only: submission and rule evaluation work without JS.
-const city = document.getElementById("municipality");
-const state = document.getElementById("state");
-const normalize = (text) => text.trim().toLowerCase().replaceAll("-", " ").replace(/\s+/g, " ");
-const stateNames = {"new york": "ny", california: "ca", massachusetts: "ma"};
+// Progressive enhancement: every section and city refresh works without JS.
+(() => {
+  const form = document.getElementById("questionnaire");
+  if (!form) return;
+  const city = document.getElementById("municipality");
+  const state = document.getElementById("state");
+  const normalize = text => text.trim().toLowerCase().replaceAll("-", " ").replace(/\s+/g, " ");
+  const stateNames = Object.fromEntries([...document.querySelectorAll("#states option[data-name]")].map(option => [option.dataset.name, option.value.toLowerCase()]));
+  const questions = [...form.querySelectorAll(".question")];
+  const steps = [...form.querySelectorAll(".form-step")];
+  const indicators = [...form.querySelectorAll(".step-progress li")];
+  const back = document.getElementById("step-back");
+  const next = document.getElementById("step-next");
+  const submit = document.getElementById("assess-submit");
+  const progress = document.getElementById("form-progress");
+  let step = 0;
 
-function updateQuestions() {
-  const region = stateNames[normalize(state.value)] || normalize(state.value);
-  const match = [...document.querySelectorAll("#municipalities option")].find((option) => {
-    const names = [option.value, ...option.dataset.aliases.split("|")].map(normalize);
-    return names.includes(normalize(city.value)) && normalize(option.dataset.state) === region;
+  function updateProgress() {
+    const active = questions.filter(question => !question.hidden);
+    const answered = active.filter(question => {
+      const unknown = question.querySelector("[data-unknown-for]");
+      const input = question.querySelector("select, input[type=number]");
+      return unknown?.checked || Boolean(input?.value);
+    }).length;
+    progress.textContent = `Section ${step + 1} of ${steps.length} · ${answered} of ${active.length} questions answered (including unknowns).`;
+  }
+
+  function updateQuestions() {
+    const region = stateNames[normalize(state.value)] || normalize(state.value);
+    const match = [...document.querySelectorAll("#municipalities option")].find(option => {
+      const names = [option.value, ...(option.dataset.aliases || "").split("|")].map(normalize);
+      return names.includes(normalize(city.value)) && normalize(option.dataset.state) === region;
+    });
+    const names = match ? new Set(JSON.parse(match.dataset.fields)) : null;
+    questions.forEach(question => {
+      question.hidden = names ? !names.has(question.dataset.field) : question.dataset.group !== "common";
+      question.querySelectorAll("input, select").forEach(input => { input.disabled = question.hidden; });
+      const unknown = question.querySelector("[data-unknown-for]");
+      if (unknown) {
+        const number = document.getElementById(unknown.dataset.unknownFor);
+        number.disabled = question.hidden || unknown.checked;
+      }
+    });
+    updateProgress();
+  }
+
+  function showStep(focus = false) {
+    steps.forEach((section, index) => { section.hidden = index !== step; });
+    indicators.forEach((indicator, index) => {
+      if (index === step) indicator.setAttribute("aria-current", "step");
+      else indicator.removeAttribute("aria-current");
+    });
+    back.hidden = step === 0;
+    next.hidden = step === steps.length - 1;
+    submit.hidden = !next.hidden;
+    updateProgress();
+    if (focus) steps[step].querySelector("legend").focus();
+  }
+
+  back.addEventListener("click", () => { step = Math.max(0, step - 1); showStep(true); });
+  next.addEventListener("click", () => { step = Math.min(steps.length - 1, step + 1); showStep(true); });
+  // Enter advances the step rather than accidentally submitting an unfinished form.
+  form.addEventListener("submit", event => {
+    if (step < steps.length - 1 && !event.submitter?.classList.contains("city-refresh")) {
+      event.preventDefault(); step += 1; showStep(true);
+    }
   });
-  document.querySelectorAll(".city-questions").forEach((group) => {
-    group.hidden = !match || group.dataset.group !== match.dataset.group;
-    group.querySelectorAll("input, select").forEach((input) => { input.disabled = group.hidden; });
-  });
-}
-city.addEventListener("input", updateQuestions);
-state.addEventListener("input", updateQuestions);
-updateQuestions();
+  form.addEventListener("input", updateQuestions);
+  form.addEventListener("change", updateQuestions);
+  window.addEventListener("pageshow", updateQuestions);
+  form.querySelector(".city-refresh").hidden = true;
+  updateQuestions();
+  showStep();
+})();

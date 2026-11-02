@@ -3,12 +3,30 @@
   "id": "boston",
   "name": "Boston",
   "state": "MA",
-  "aliases": [],
+  "aliases": ["Dorchester", "Roxbury", "West Roxbury", "Jamaica Plain", "Roslindale", "Hyde Park", "Allston", "Brighton", "Charlestown", "East Boston", "South Boston", "Mattapan"],
   "kind": "verified_municipality",
   "verified": true,
   "last_verified": "2026-09-29",
   "scope": "Ordinary residential stays shorter than 28 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
   "required_fields": [],
+  "summary": [
+    {
+      "text": "For ordinary residential stays under 28 nights, the operator must be an owner and meet the nine-of-twelve-month residence requirement.",
+      "rule_ids": [
+        "owner_required",
+        "residency_duration"
+      ]
+    },
+    {
+      "text": "Limited Share and Home Share use your primary residence. Limited Share requires you to be present and has a six-guest ceiling; Home Share has a ten-guest ceiling. Bedroom and sleeping-space restrictions still need review.",
+      "rule_ids": [
+        "primary_residence",
+        "limited_share_presence",
+        "limited_share_guest_ceiling",
+        "home_share_guest_ceiling"
+      ]
+    }
+  ],
   "rules": [
     {
       "id": "owner_required",

@@ -25,3 +25,12 @@ def example_profile():
 @pytest.fixture
 def client():
     return create_app({"TESTING": True}).test_client()
+
+
+@pytest.fixture(autouse=True)
+def no_test_network(monkeypatch):
+    """Fail fast if a test accidentally attempts a real network connection."""
+    import socket
+    def forbidden(*args, **kwargs):
+        pytest.fail("Tests must mock network access")
+    monkeypatch.setattr(socket, "create_connection", forbidden)

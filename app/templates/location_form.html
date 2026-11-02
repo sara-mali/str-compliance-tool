@@ -1,0 +1,7 @@
+<form class="assessment-form location-form" action="{{ url_for('assessment.locate') }}" method="post" autocomplete="off">
+  <div class="form-field"><label for="address">Property address</label>
+    <input id="address" name="address" type="text" maxlength="300" placeholder="Street address, city, state and ZIP" aria-describedby="address-hint">
+    <small id="address-hint">Optional. Sent to the U.S. Census Geocoder only to find your city. STR Compass does not save or log your address. You can use city and state instead.</small>
+  </div>
+  <button class="primary-button" type="submit">Find my city</button>
+</form>

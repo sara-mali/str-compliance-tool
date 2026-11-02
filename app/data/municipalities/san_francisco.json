@@ -11,6 +11,24 @@
   "last_verified": "2026-09-29",
   "scope": "Ordinary residential stays shorter than 30 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
   "required_fields": [],
+  "summary": [
+    {
+      "text": "For ordinary residential stays under 30 nights, host in your primary residence as an owner or tenant; legally established ADUs are excluded.",
+      "rule_ids": [
+        "primary_residence",
+        "owner_or_tenant",
+        "no_adu"
+      ]
+    },
+    {
+      "text": "Meet the 60-night prior-residence requirement. Full-year residents must occupy the unit at least 275 nights; partial-year residency needs separate review. Unhosted stays are limited to 90 nights per calendar year.",
+      "rule_ids": [
+        "prior_residency",
+        "full_year_residency",
+        "unhosted_limit"
+      ]
+    }
+  ],
   "rules": [
     {
       "id": "primary_residence",

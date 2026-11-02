@@ -6,9 +6,9 @@ from app.services.questionnaire import FIELD_MAP, display_answer, is_known_fact
 
 
 STATUS_TEXT = {
-    "likely_eligible": ("Likely eligible", "The supplied facts pass the modeled checks. This is not legal approval."),
+    "likely_eligible": ("Likely eligible", "Based on your answers, the modeled checks pass; this is not approval. Standing property review items still need confirmation."),
     "likely_ineligible": ("Likely ineligible", "At least one applicable hard eligibility condition failed. Other unknowns do not erase that finding."),
-    "eligible_pending_requirements": ("Eligible pending requirements", "The modeled eligibility checks passed, but identified compliance steps remain. This is not permission to operate."),
+    "eligible_pending_requirements": ("Eligible pending requirements", "Based on your answers, the modeled eligibility checks pass, but compliance steps and standing property review items remain; this is not approval or permission to operate."),
     "manual_review_needed": ("Unable to determine; manual review is needed", "Required facts are unresolved or the profile requires further review."),
     "unsupported_municipality": ("Not yet supported", "No verified rule profile matches this municipality and state. No eligibility assessment was made."),
 }
@@ -38,6 +38,10 @@ class Assessment:
     results: tuple[RuleResult, ...] = ()
     unresolved: tuple[str, ...] = ()
     reasons: tuple[str, ...] = ()
+
+    blocking_unknowns: tuple[str, ...] = ()
+    standing_reviews: tuple[RuleResult, ...] = ()
+    triggered_reviews: tuple[RuleResult, ...] = ()
 
     @property
     def label(self):
@@ -115,8 +119,12 @@ def evaluate(profile, facts, issues=()):
     if not any(r.category == "eligibility" and r.outcome != "not_applicable" for r in results):
         missing.append("No modeled eligibility rule applies to the supplied facts; separate review is needed.")
     missing.extend(field for result in results for field in result.unresolved)
-    reviews = [result.message for result in results if result.outcome == "review"]
-    unresolved = tuple(dict.fromkeys([*missing, *issues, *reviews]))
+    standing_ids = {rule["id"] for rule in profile["rules"]
+                    if rule.get("condition", {}).get("operator") == "always"}
+    standing = tuple(r for r in results if r.outcome == "review" and r.id in standing_ids)
+    triggered = tuple(r for r in results if r.outcome == "review" and r.id not in standing_ids)
+    blocking = tuple(dict.fromkeys([*missing, *issues]))
+    unresolved = tuple(dict.fromkeys([*blocking, *(r.message for r in triggered)]))
     failures = [result.message for result in results if result.outcome == "fail"]
     pending = [result.message for result in results if result.outcome == "pending"]
     if failures:
@@ -127,4 +135,4 @@ def evaluate(profile, facts, issues=()):
         status, reasons = "eligible_pending_requirements", pending
     else:
         status, reasons = "likely_eligible", ["All applicable modeled conditions passed for the supplied facts."]
-    return Assessment(status, results, unresolved, tuple(reasons))
+    return Assessment(status, results, unresolved, tuple(reasons), blocking, standing, triggered)

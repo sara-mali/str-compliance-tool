@@ -5,13 +5,31 @@
   "state": "NY",
   "aliases": [
     "NYC",
-    "New York"
+    "New York",
+    "Brooklyn", "Queens", "Bronx", "The Bronx", "Manhattan", "Staten Island"
   ],
   "kind": "verified_municipality",
   "verified": true,
   "last_verified": "2026-09-28",
   "scope": "Ordinary residential stays shorter than 30 consecutive days. This limited profile cannot resolve property-specific requirements; passing its checks is not legal approval.",
   "required_fields": [],
+  "summary": [
+    {
+      "text": "For ordinary residential stays under 30 nights, offer a private room or shared home and stay in the same unit with your guests.",
+      "rule_ids": [
+        "no_entire_unit",
+        "host_presence"
+      ]
+    },
+    {
+      "text": "You must be a permanent occupant and an owner or qualifying tenant. Host one or two counted guests, excluding only children under four; lawful occupancy still needs review.",
+      "rule_ids": [
+        "permanent_occupancy",
+        "owner_or_tenant",
+        "counted_guest_limit"
+      ]
+    }
+  ],
   "rules": [
     {
       "id": "permanent_occupancy",
