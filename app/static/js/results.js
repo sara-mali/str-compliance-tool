@@ -1,7 +1,9 @@
 // Evidence links remain ordinary anchors without JS. Enhance links into disclosures.
 (() => {
   function revealTarget() {
-    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
     if (!target) return;
     let parent = target.parentElement;
     while (parent) {

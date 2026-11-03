@@ -1,0 +1,162 @@
+"""Optional browser regression checks with intercepted Flask responses only.
+
+Requires Playwright + installed Chromium. No live server or Census requests.
+Run: .venv/bin/python scripts/check_ui.py [--screenshots /tmp/str-compass-ui]
+"""
+
+import argparse
+from pathlib import Path
+import sys
+from urllib.parse import parse_qsl, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from app import create_app
+from tests.test_boston_audit import boston_form
+from tests.test_san_francisco_audit import sf_form
+from tests.test_municipal_profiles import city_form
+
+ORIGIN = "http://str-compass.test"
+
+
+def run(screenshots=None):
+    from playwright.sync_api import sync_playwright
+    app = create_app({"TESTING": True})
+    client = app.test_client()
+    checks = []
+    errors = []
+
+    def serve(route):
+        req = route.request
+        url = urlsplit(req.url)
+        if url.netloc != "str-compass.test":
+            raise AssertionError("Unexpected external browser request")
+        # Never invoke a real geocoder during browser validation.
+        assert url.path != "/locate", "Address lookups belong in mocked API tests"
+        response = client.open(url.path, method=req.method, data=dict(parse_qsl(req.post_data or "", keep_blank_values=True)))
+        route.fulfill(status=response.status_code, headers=dict(response.headers), body=response.data)
+
+    def open_page(browser, javascript=True, width=1280, scheme="light"):
+        context = browser.new_context(java_script_enabled=javascript, viewport={"width": width, "height": 900}, color_scheme=scheme)
+        context.route("**/*", serve)
+        page = context.new_page()
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(ORIGIN + "/check")
+        return context, page
+
+    def fill(page, form):
+        for name, value in form.items():
+            control = page.locator(f'[name="{name}"]')
+            if not control.count() or not control.is_visible():
+                continue
+            if control.evaluate("el => el.tagName") == "SELECT":
+                control.select_option(value)
+            else:
+                control.fill(value)
+
+    def choose_city(page, form, javascript=True):
+        page.locator("#municipality").fill(form["municipality"])
+        page.locator("#state").fill(form["state"])
+        if not javascript:
+            page.get_by_role("button", name="Update city questions").click()
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context, page = open_page(browser)
+        page.keyboard.press("Tab")
+        assert page.locator(".skip-link").evaluate("el => el === document.activeElement")
+        assert page.locator(".skip-link").evaluate("el => parseFloat(getComputedStyle(el).outlineWidth) >= 3")
+        assert page.locator(".form-step:visible").count() == 1
+        assert page.locator("#address").is_visible()
+        assert page.locator("#form-progress").inner_text().startswith("Step 1 of 4")
+        choose_city(page, {"municipality": "Brooklyn", "state": "New York"})
+        page.get_by_role("button", name="Continue", exact=True).click()
+        assert page.locator("#permanent_occupant").is_visible()
+        assert page.locator("#boston_category").is_disabled()
+        page.get_by_role("button", name="Back", exact=True).click()
+        choose_city(page, boston_form())
+        page.get_by_role("button", name="Skip to all questions").click()
+        assert page.locator(".form-step:visible").count() == 4
+        assert page.locator("#boston_category").is_visible()
+        assert page.locator("#permanent_occupant").is_disabled()
+        assert page.locator("#unhosted_nights").is_disabled()
+        page.locator("#guest_count").fill("4")
+        page.locator('[name="guest_count_unknown"]').check()
+        assert page.locator("#guest_count").is_disabled()
+        fields = page.locator("#questionnaire").evaluate("form => Object.fromEntries(new FormData(form))")
+        assert fields["guest_count_unknown"] == "yes" and "guest_count" not in fields
+        assert "address" not in fields and "permanent_occupant" not in fields
+        page.get_by_role("button", name="Use step-by-step questions").click()
+        for _ in range(3):
+            page.get_by_role("button", name="Continue", exact=True).click()
+        assert page.locator("#form-progress").inner_text().startswith("Step 4 of 4")
+        assert page.locator("#assess-submit").is_visible()
+        checks.append("JS navigation, all-questions escape, aliases, Back/city changes and unknown serialization")
+        context.close()
+
+        forms = [boston_form(), sf_form(), city_form("NYC", "NY", permanent_occupant="yes", counted_guests="2")]
+        for javascript in (True, False):
+            for form in forms:
+                context, page = open_page(browser, javascript=javascript)
+                choose_city(page, form, javascript)
+                if javascript:
+                    page.get_by_role("button", name="Skip to all questions").click()
+                else:
+                    assert page.locator(".form-step:visible").count() == 4
+                fill(page, form)
+                assert page.locator("input:visible, select:visible").evaluate_all("els => els.every(el => el.labels.length > 0)")
+                page.locator("#assess-submit").click()
+                assert page.locator("[data-status]").get_attribute("data-status") == "eligible_pending_requirements"
+                assert page.locator("details[open]").count() == 0
+                before = page.locator("[data-status]").inner_text()
+                page.locator('.action-heading input').first.check()
+                assert page.locator("[data-status]").inner_text() == before
+                assert context.cookies() == []
+                if javascript:
+                    assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+                page.get_by_role("link", name="Full requirement and scope").first.click()
+                assert page.locator(".result-details details[open]").count() == 1
+                page.get_by_text("Your answers", exact=True).click()
+                page.get_by_role("button", name="Edit answers").click()
+                if javascript:
+                    page.get_by_role("button", name="Skip to all questions").click()
+                assert page.locator("#permit_status").input_value() == "valid"
+                assert page.locator("#stay_length").input_value() == "3"
+                assert page.locator("#address").input_value() == ""
+                checks.append(f'{form["municipality"]}: {"JS" if javascript else "no-JS"} native submit, temporary checklist and edit round trip')
+                context.close()
+
+        if screenshots:
+            screenshots.mkdir(parents=True, exist_ok=True)
+            for width in (375, 768, 1280):
+                for scheme in ("light", "dark"):
+                    context, page = open_page(browser, width=width, scheme=scheme)
+                    for kind in ("home", "questionnaire", "results"):
+                        if kind == "home":
+                            page.goto(ORIGIN)
+                        elif kind == "questionnaire":
+                            page.goto(ORIGIN + "/check")
+                            choose_city(page, boston_form())
+                        else:
+                            page.get_by_role("button", name="Skip to all questions").click()
+                            fill(page, boston_form())
+                            page.locator("#assess-submit").click()
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, scheme, kind)
+                        if kind == "results":
+                            page.get_by_text("Full rule-by-rule assessment", exact=True).click()
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth).map(el => [el.tagName, el.className, el.getBoundingClientRect().width])")
+                            page.get_by_text("Full rule-by-rule assessment", exact=True).click()
+                        page.screenshot(path=str(screenshots / f"{kind}-{width}-{scheme}.png"), full_page=True)
+                    checks.append(f"{width}px {scheme}: home, questionnaire and results without page overflow")
+                    context.close()
+        browser.close()
+    assert not errors, errors
+    print("\n".join("PASS " + check for check in checks))
+    print(f"{len(checks)} browser scenarios passed; no JavaScript errors or external requests.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--screenshots", type=Path)
+    run(parser.parse_args().screenshots)

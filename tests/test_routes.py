@@ -29,7 +29,7 @@ def test_health_returns_plain_success_without_cookie(client):
     ({"municipality": "Princeton", "state": "NJ"}, "unsupported_municipality"),
 ])
 def test_all_statuses_render_without_javascript(client, example_form, changes, expected):
-    response = client.post("/results", data=example_form | changes)
+    response = client.post("/demo/results", data=example_form | changes)
     page = response.get_data(as_text=True)
     assert response.status_code == 200
     assert f'data-status="{expected}"' in page
@@ -52,9 +52,9 @@ def test_all_statuses_render_without_javascript(client, example_form, changes, e
     ({"municipality": "Princeton", "state": "NJ"}, "unsupported_municipality"),
 ])
 def test_result_structure_and_disclosures(client, example_form, changes, status):
-    page = client.post("/results", data=example_form | changes).get_data(as_text=True)
+    page = client.post("/demo/results", data=example_form | changes).get_data(as_text=True)
     assert f'data-status="{status}"' in page
-    sections = ["What this means:", "This is informational only", "What you can do here",
+    sections = ["This is informational only", "What this means:", "What you can do here",
                 '>Do this</h2>', "Why we said this", "We can't check these for you",
                 "Full rule-by-rule assessment", "Your answers"]
     positions = [page.index(section) for section in sections]
@@ -67,7 +67,7 @@ def test_result_structure_and_disclosures(client, example_form, changes, status)
 
 
 def test_hard_failure_precedes_unresolved_facts(client, example_form):
-    page = client.post("/results", data=example_form | {
+    page = client.post("/demo/results", data=example_form | {
         "guest_count": "5", "primary_residence": "unknown", "permit_status": "unknown",
     }).get_data(as_text=True)
     why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
@@ -80,7 +80,7 @@ def test_each_failure_is_visible_once_in_main_sections(client, example_form):
     form = example_form | {"primary_residence": "no", "guest_count": "5",
                            "annual_rental_days": "100", "host_present": "no"}
     result, _, _ = assess_submission(form)
-    page = html.unescape(client.post("/results", data=form).get_data(as_text=True))
+    page = html.unescape(client.post("/demo/results", data=form).get_data(as_text=True))
     for rule in result.results:
         if rule.outcome == "fail":
             assert page.count(rule.message) == 1
@@ -89,7 +89,8 @@ def test_each_failure_is_visible_once_in_main_sections(client, example_form):
 
 
 def test_boston_missing_answers_are_specific(client):
-    page = client.post("/results", data={"municipality": "Boston", "state": "MA"}).get_data(as_text=True)
+    page = client.post("/results", data={"municipality": "Boston", "state": "MA",
+        "accommodation_type": "residential", "stay_length": "3"}).get_data(as_text=True)
     why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
     assert "Boston rental category" in why
     assert "nine-month requirement" in why
@@ -97,7 +98,7 @@ def test_boston_missing_answers_are_specific(client):
 
 
 def test_why_excludes_passing_and_standing_rules(client, example_form):
-    page = client.post("/results", data=example_form | {"guest_count": "5"}).get_data(as_text=True)
+    page = client.post("/demo/results", data=example_form | {"guest_count": "5"}).get_data(as_text=True)
     why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
     full = page.split("<summary>Full rule-by-rule assessment</summary>", 1)[1].split("</details>", 1)[0]
     assert "Demo rule: no more than four guests" in why
@@ -146,14 +147,14 @@ def test_user_input_is_escaped_and_unknown_fields_are_not_echoed(client):
 def test_invalid_catalog_returns_review_not_server_error(tmp_path, example_form):
     (tmp_path / "invalid.json").write_text("{}")
     client = create_app({"TESTING": True, "PROFILE_DIRECTORY": tmp_path}).test_client()
-    page = client.post("/results", data=example_form).get_data(as_text=True)
+    page = client.post("/demo/results", data=example_form).get_data(as_text=True)
     assert 'data-status="manual_review_needed"' in page
     assert "Rule data is unavailable or invalid" in page
     assert client.get("/check").status_code == 200
 
 
 def test_editing_preserves_explicit_unknown(client, example_form):
-    page = client.post("/check", data=example_form | {"primary_residence": "unknown"}).get_data(as_text=True)
+    page = client.post("/demo/check", data=example_form | {"primary_residence": "unknown"}).get_data(as_text=True)
     assert 'value="unknown" selected' in page
     assert 'value="Example City"' in page
 
@@ -190,3 +191,24 @@ def test_city_questionnaire_to_results_hard_failure_with_unknowns(client, form, 
     assert failed_rule in page
     assert "Unresolved facts" in page
     assert "not legal advice or legal approval" in page
+
+
+def test_real_flow_cannot_select_fictional_profile(client, example_form):
+    for path in ("/", "/check"):
+        page = client.get(path).get_data(as_text=True)
+        assert "Example City" not in page and 'name="special_restrictions"' not in page
+        assert "/demo/" not in page and "/example-rules" not in page
+    page = client.post("/results", data=example_form).get_data(as_text=True)
+    assert 'data-status="unsupported_municipality"' in page
+    assert '/example-rules#' not in page
+
+
+def test_demo_is_explicit_and_does_not_assess_real_cities(client, example_form):
+    page = client.get("/demo/check").get_data(as_text=True)
+    assert "demonstration only" in page and 'value="Example City"' in page
+    assert 'action="/demo/results"' in page and 'name="address"' not in page
+    result = client.post("/demo/results", data=example_form).get_data(as_text=True)
+    assert 'data-status="likely_eligible"' in result and 'action="/demo/check"' in result
+    real = client.post("/demo/results", data={"municipality": "Boston", "state": "MA"}).get_data(as_text=True)
+    assert 'data-status="unsupported_municipality"' in real
+    assert 'codelibrary.amlegal.com' not in real

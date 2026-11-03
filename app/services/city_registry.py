@@ -15,6 +15,7 @@ class CityConfig:
     answer_checks: tuple = ()
     context_fields: tuple = ()
 
+
 def nyc_answer_issues(facts):
     """Flag NYC-specific answer mismatches without inferring a legal finding."""
     issues = []
@@ -52,23 +53,21 @@ def san_francisco_answer_issues(facts):
 CITY_CONFIG = {
     "example_city": CityConfig(
         fields=(
-    Field("special_restrictions", "Does the fictional property have a special restriction?", "boolean", YES_NO,
-          group="example_city", hint="Demo only: choose No for the sample without review conditions."),
-
+            Field("special_restrictions", "Does the fictional property have a special restriction?", "boolean", YES_NO,
+                  group="example_city", hint="Demo only: choose No for the sample without review conditions."),
         ),
         official_hosts=(),
     ),
     "nyc": CityConfig(
         context_fields=('primary_residence', 'guest_count'),
         fields=(
-    Field("permanent_occupant", "Are you a permanent occupant of this NYC unit?", "boolean", YES_NO,
-          group="nyc", hint="At least 30 consecutive days of occupancy, not as a boarder, roomer, or lodger."),
-    Field("counted_guests", "NYC guests excluding children under four", "integer", maximum=100,
-          group="nyc", hint="Count children aged four or older; exclude only children under four. Use an aggregate count, not ages, names, or birth dates."),
-    Field("tenant_lease_permission", "If you are an NYC tenant, do your lease and other agreements allow you to apply and host?",
-          "boolean", YES_NO, group="nyc",
-          hint="Answer only if you are the tenant of the offered unit. Unknown remains unresolved; do not share your lease."),
-
+            Field("permanent_occupant", "Are you a permanent occupant of this NYC unit?", "boolean", YES_NO,
+                  group="nyc", hint="At least 30 consecutive days of occupancy, not as a boarder, roomer, or lodger."),
+            Field("counted_guests", "NYC guests excluding children under four", "integer", maximum=100,
+                  group="nyc", hint="Count children aged four or older; exclude only children under four. Use an aggregate count, not ages, names, or birth dates."),
+            Field("tenant_lease_permission", "If you are an NYC tenant, do your lease and other agreements allow you to apply and host?",
+                  "boolean", YES_NO, group="nyc",
+                  hint="Answer only if you are the tenant of the offered unit. Unknown remains unresolved; do not share your lease."),
         ),
         official_hosts=('www.nyc.gov', 'www.tax.ny.gov', 'codelibrary.amlegal.com'),
         answer_checks=(nyc_answer_issues,),
@@ -76,15 +75,14 @@ CITY_CONFIG = {
     "san_francisco": CityConfig(
         context_fields=('rental_type', 'host_present', 'annual_rental_days'),
         fields=(
-    Field("unhosted_nights", "San Francisco unhosted rental nights per calendar year", "integer",
-          group="san_francisco", hint="Count nights when you will not sleep in the same unit as guests."),
-    Field("full_year_resident", "Have you owned or rented this SF unit for the full preceding calendar year?",
-          "boolean", YES_NO, group="san_francisco"),
-    Field("resident_nights", "Nights you occupy the SF unit in the rental calendar year", "integer",
-          group="san_francisco"),
-    Field("prior_60_nights", "Have you lived in the SF unit for 60 consecutive nights before applying?",
-          "boolean", YES_NO, group="san_francisco"),
-
+            Field("unhosted_nights", "San Francisco unhosted rental nights per calendar year", "integer",
+                  group="san_francisco", hint="Count nights when you will not sleep in the same unit as guests."),
+            Field("full_year_resident", "Have you owned or rented this SF unit for the full preceding calendar year?",
+                  "boolean", YES_NO, group="san_francisco"),
+            Field("resident_nights", "Nights you occupy the SF unit in the rental calendar year", "integer",
+                  group="san_francisco"),
+            Field("prior_60_nights", "Have you lived in the SF unit for 60 consecutive nights before applying?",
+                  "boolean", YES_NO, group="san_francisco"),
         ),
         official_hosts=('sfplanning.org', 'sftreasurer.org', 'codelibrary.amlegal.com'),
         answer_checks=(san_francisco_answer_issues,),
@@ -92,13 +90,13 @@ CITY_CONFIG = {
     "boston": CityConfig(
         context_fields=('rental_type',),
         fields=(
-    Field("boston_category", "Boston rental category", options=(
-        ("limited_share", "Limited Share — part of your primary residence; you are present"),
-        ("home_share", "Home Share — your primary residence"),
-        ("owner_adjacent", "Owner-Adjacent — separate unit in the qualifying building where you live")),
-          group="boston", hint="Choose Unknown if you cannot establish the category."),
-    Field("boston_residency", "Does your Boston residence meet the nine-month requirement?", "boolean", YES_NO,
-          group="boston", hint="Nine of the past 12 months or an intention to reside nine of the next 12. For Owner-Adjacent, this refers to your own residence."),
+            Field("boston_category", "Boston rental category", options=(
+                ("limited_share", "Limited Share — part of your primary residence; you are present"),
+                ("home_share", "Home Share — your primary residence"),
+                ("owner_adjacent", "Owner-Adjacent — separate unit in the qualifying building where you live")),
+                  group="boston", hint="Choose Unknown if you cannot establish the category."),
+            Field("boston_residency", "Does your Boston residence meet the nine-month requirement?", "boolean", YES_NO,
+                  group="boston", hint="Nine of the past 12 months or an intention to reside nine of the next 12. For Owner-Adjacent, this refers to your own residence."),
         ),
         official_hosts=('content.boston.gov', 'www.boston.gov', 'malegislature.gov', 'codelibrary.amlegal.com'),
         answer_checks=(boston_answer_issues,),
@@ -106,6 +104,7 @@ CITY_CONFIG = {
 }
 
 OFFICIAL_HOSTS = frozenset(host for config in CITY_CONFIG.values() for host in config.official_hosts)
+
 
 def answer_issues(profile_id, facts):
     """Run only checks registered for the selected profile."""

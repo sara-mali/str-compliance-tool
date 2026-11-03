@@ -12,7 +12,7 @@
     <a class="brand" href="{{ url_for('main.index') }}">STR Compass</a>
     <nav>
       <a href="{{ url_for('main.index') }}">Home</a>
-      <a class="nav-button" href="{{ url_for('assessment.questionnaire') }}">
+      <a class="nav-button" href="{{ url_for('assessment.questionnaire', demo=false) }}">
         Check eligibility
       </a>
     </nav>

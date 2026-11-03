@@ -14,6 +14,8 @@
   const submit = document.getElementById("assess-submit");
   const progress = document.getElementById("form-progress");
   let step = 0;
+  let showAll = false;
+  const allQuestions = document.getElementById("show-all-questions");
 
   function updateProgress() {
     const active = questions.filter(question => !question.hidden);
@@ -22,7 +24,7 @@
       const input = question.querySelector("select, input[type=number]");
       return unknown?.checked || Boolean(input?.value);
     }).length;
-    progress.textContent = `Section ${step + 1} of ${steps.length} · ${answered} of ${active.length} questions answered (including unknowns).`;
+    progress.textContent = `${showAll ? "All 4 sections" : `Step ${step + 1} of ${steps.length}`} · ${answered} of ${active.length} questions answered (including unknowns).`;
   }
 
   function updateQuestions() {
@@ -45,23 +47,29 @@
   }
 
   function showStep(focus = false) {
-    steps.forEach((section, index) => { section.hidden = index !== step; });
+    steps.forEach((section, index) => { section.hidden = !showAll && index !== step; });
     indicators.forEach((indicator, index) => {
-      if (index === step) indicator.setAttribute("aria-current", "step");
+      if (!showAll && index === step) indicator.setAttribute("aria-current", "step");
       else indicator.removeAttribute("aria-current");
     });
-    back.hidden = step === 0;
-    next.hidden = step === steps.length - 1;
+    back.hidden = showAll || step === 0;
+    next.hidden = showAll || step === steps.length - 1;
     submit.hidden = !next.hidden;
     updateProgress();
     if (focus) steps[step].querySelector("legend").focus();
   }
 
+  allQuestions.hidden = false;
+  allQuestions.addEventListener("click", () => {
+    showAll = !showAll;
+    allQuestions.textContent = showAll ? "Use step-by-step questions" : "Skip to all questions";
+    showStep();
+  });
   back.addEventListener("click", () => { step = Math.max(0, step - 1); showStep(true); });
   next.addEventListener("click", () => { step = Math.min(steps.length - 1, step + 1); showStep(true); });
   // Enter advances the step rather than accidentally submitting an unfinished form.
   form.addEventListener("submit", event => {
-    if (step < steps.length - 1 && !event.submitter?.classList.contains("city-refresh")) {
+    if (!showAll && step < steps.length - 1 && !event.submitter?.classList.contains("city-refresh")) {
       event.preventDefault(); step += 1; showStep(true);
     }
   });

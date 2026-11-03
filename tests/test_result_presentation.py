@@ -28,7 +28,7 @@ def test_checklists_group_each_applicable_item_once_and_standing_stays_separate(
 def test_hosting_summary_cites_unchanged_eligibility_rules(client, form):
     _, profile, _ = assess_submission(form)
     page = client.post("/results", data=form).get_data(as_text=True)
-    assert "standing review items remain" in page
+    assert "standing review items show what still needs attention" in page
     for item in profile["summary"]:
         for rule_id in item["rule_ids"]:
             rule = next(r for r in profile["rules"] if r["id"] == rule_id)
@@ -43,3 +43,54 @@ def test_unknown_and_inapplicable_checklist_have_distinct_treatment():
     assert next(r for r in grouped if r.id == "registration").outcome == "unknown"
     result, _, _ = assess_submission(boston_form())
     assert all(r.id != "local_responder" for g in build_result_presentation(result).checklist_groups for r in g.rules)
+
+
+@pytest.mark.parametrize("status", ["likely_eligible", "likely_ineligible", "eligible_pending_requirements",
+                                    "manual_review_needed", "unsupported_municipality"])
+def test_single_authority_for_verdict_copy(status):
+    from app.services.rule_engine import Assessment
+    assessment = Assessment(status)
+    view = build_result_presentation(assessment)
+    assert view.heading == assessment.label
+    assert view.explanation == assessment.summary
+    assert view.meaning and view.icon
+    if status in {"likely_eligible", "eligible_pending_requirements"}:
+        assert "Based on your answers" in view.explanation
+        assert "not approval" in view.explanation
+        assert "standing review items" in view.explanation
+
+
+@pytest.mark.parametrize("form", FORMS)
+def test_standing_review_prose_is_not_repeated_in_other_panels(client, form):
+    import html
+    result, _, _ = assess_submission(form)
+    page = html.unescape(client.post("/results", data=form).get_data(as_text=True))
+    standing = page.split('<details class="card standing-reviews">', 1)[1].split('</details>', 1)[0]
+    why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
+    for rule in result.standing_reviews:
+        assert page.count(rule.message) == 1
+        assert rule.message in standing and rule.message not in why
+        assert rule.last_verified in standing and rule.source_url in standing
+
+
+def test_triggered_review_prose_is_in_why_once(client):
+    import html
+    form = boston_form(boston_category="owner_adjacent", rental_type="entire_home", primary_residence="no", host_present="no")
+    result, _, _ = assess_submission(form)
+    page = html.unescape(client.post("/results", data=form).get_data(as_text=True))
+    why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
+    for rule in result.triggered_reviews:
+        assert page.count(rule.message) == 1 and rule.message in why
+
+
+def test_each_checklist_item_has_its_own_source_date_and_transient_checkbox(client):
+    from tests.test_questionnaire_flow import FormParser
+    form = boston_form()
+    result, _, _ = assess_submission(form)
+    page = client.post("/results", data=form).get_data(as_text=True)
+    for group in build_result_presentation(result).checklist_groups:
+        for rule in group.rules:
+            item = page.split(f'<li id="action-{rule.id}">', 1)[1].split('</li>', 1)[0]
+            assert rule.source_url in item and rule.last_verified in item
+            checkbox = next(attrs for tag, attrs, _ in FormParser(item).controls if attrs.get("type") == "checkbox")
+            assert "name" not in checkbox and "checked" not in checkbox

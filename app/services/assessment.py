@@ -4,6 +4,7 @@ from app.services.rule_engine import Assessment, evaluate
 from app.services.rule_loader import DATA_DIR, ProfileError, find_profile, load_profiles
 from app.services.validation import normalize_answers
 from app.services.city_registry import answer_issues
+from app.services.questionnaire import FIELDS
 
 
 def available_profiles(directory=DATA_DIR):
@@ -14,7 +15,7 @@ def available_profiles(directory=DATA_DIR):
         return [], "Rule data is unavailable or invalid. Assessments need manual review."
 
 
-def assess_submission(data, directory=DATA_DIR):
+def assess_submission(data, directory=DATA_DIR, *, profile_kind=None):
     """Resolve jurisdiction and evaluate all applicable rules from normalized input."""
     answers = normalize_answers(data)
     if not answers.municipality or not answers.state:
@@ -26,6 +27,12 @@ def assess_submission(data, directory=DATA_DIR):
     if error:
         return Assessment("manual_review_needed", unresolved=(error,), blocking_unknowns=(error,), reasons=(error,)), None, answers
     profile = find_profile(profiles, answers.municipality, answers.state)
+    if profile and profile_kind and profile["kind"] != profile_kind:
+        profile = None
+    # Ignore stale/forged extra inputs for another city, just as the form does.
+    active = {f.name for f in FIELDS if f.group == "common" or (profile and f.group == profile["id"])}
+    allowed = {"municipality", "state"} | active | {f"{name}_unknown" for name in active}
+    answers = normalize_answers({key: data[key] for key in allowed if key in data})
     issues = answers.issues
     if profile:
         issues += answer_issues(profile["id"], answers.facts)

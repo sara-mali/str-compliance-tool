@@ -26,7 +26,7 @@ Open http://127.0.0.1:5000. Stop with Ctrl-C. In another terminal, from the repo
 .venv/bin/python scripts/create_city_research_template.py --id us-2507000 --output-dir /tmp/str-research-sample
 ```
 
-Local development needs no API keys, external services, or database. Production requires a `SECRET_KEY` environment variable. The optional source monitor requests cited public official pages; the online registry builder requests public Census TIGERweb data. Neither needs a key. `.env` and `.venv` are ignored. The built-in Flask server is for local development.
+Local development needs no API keys or database. Optional address lookup uses the public U.S. Census Geocoder; manual city/state entry and all rule assessments work offline. Production requires a `SECRET_KEY` environment variable. The optional source monitor requests cited public official pages; the online registry builder requests public Census TIGERweb data. Neither needs a key. `.env` and `.venv` are ignored. The built-in Flask server is for local development.
 
 ## Deploying to Render
 
@@ -41,23 +41,25 @@ Create a **Web Service** from this GitHub repository in the [Render dashboard](h
 
 `PORT` is supplied by Render and defaults to 10000; the start command binds to it on all interfaces. The production WSGI entry point refuses to start without `SECRET_KEY`, and debug mode is disabled. Generate the key privately and enter it under the service's [environment variables](https://render.com/docs/configure-environment-variables); do not put it in Git, a build/start command, or a public URL. No database, API key, or other environment variable is required. The web app reads its bundled rule profiles and source logs but does not run the source-monitoring script or write reports or baselines at runtime.
 
-After the deployment finishes, open `https://<your-service>.onrender.com/health` and expect `ok`, then check `/`, `/check`, and one **Example City / DEMO** assessment. Check that an unsupported municipality stays unsupported and that the results retain their source links and legal-information disclaimer. Use fictional answers for a public demo. A [Free service spins down after 15 minutes without inbound traffic](https://render.com/docs/free), so the first request after idle may take about a minute; open it before class. Render's free-service filesystem is ephemeral, which is fine for this read-only app. Connecting the repository can enable deployment of future pushes, so review that dashboard setting before creating the service.
+After the deployment finishes, open `https://<your-service>.onrender.com/health` and expect `ok`, then check `/`, `/check`, and one explicitly fictional assessment at `/demo/check`. Check that an unsupported municipality stays unsupported and that the results retain their source links and legal-information disclaimer. Use fictional answers for a public demo. A [Free service spins down after 15 minutes without inbound traffic](https://render.com/docs/free), so the first request after idle may take about a minute; open it before class. Render's free-service filesystem is ephemeral, which is fine for this read-only app. Connecting the repository can enable deployment of future pushes, so review that dashboard setting before creating the service.
 
 ## Supported flow
 
-Enter any municipality and state; suggestions show the available profiles. Complete the questionnaire, using unknown or blank answers where appropriate. Results show the overall status, every modeled rule, applicable checklist, unresolved facts, direct sources, and verification date. Edit answers or start again. The flow works without JavaScript; JS only reveals relevant city questions.
+Enter an optional address on the landing page, or use manual city/state entry. Address lookup runs only on POST `/locate` and returns city/state for you to confirm. It uses the [Census onelineaddress API](https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html), a four-second timeout, bounded response reads, no redirects, and exact profile aliases for boroughs/neighborhoods. Failed or ambiguous matches fall back to manual entry. Census mailing-city data is a jurisdiction suggestion, not a property-boundary or legal-use determination.
 
-Select **Example City / DEMO** to exercise every outcome using [explicitly fictional test data](docs/example-city.md). Real-city profiles exist for New York City, San Francisco, and Boston. Unknown municipalities never use example or neighboring-city rules.
+The four questionnaire sections are **Where / The property / How you'll rent / Your status**. Without JavaScript, all four are stacked; use **Update city questions** after changing city/state. JavaScript adds Back/Continue navigation and **Skip to all questions**. City-specific questions are disabled when hidden. Blank, invalid and explicit unknown answers remain unknown. Results show the verdict and disclaimer, cited hosting summary, grouped actions, failed/triggered conditions, standing reviews, and collapsed evidence and answers. Edit answers uses a POST round trip without sessions; the address is never included.
+
+Real profiles exist for New York City, San Francisco and Boston. Unknown municipalities never borrow another city's rules. **Example City is isolated at `/demo/check` and `/demo/results`**, linked only from the explicitly fictional `/example-rules` page. The real `/check` and `/results` flow cannot assess it, even if someone manually types Example City / DEMO. The demo routes likewise do not assess real cities.
 
 ## Current Scope and Limitations
 
 - The NYC profile was last verified September 28, 2026; Boston and San Francisco were last verified September 29, 2026. The [source monitor](docs/source-monitoring/README.md) flags possible official-page changes for human review; it never updates rules or verification dates automatically.
-- Real-city profiles can return `likely_ineligible` for confirmed applicable hard failures; otherwise they require `manual_review_needed`. Property-specific review conditions deliberately prevent favorable real-city assessments in this phase.
+- Verdict precedence is hard eligibility failure → blocking unknowns or triggered review → pending checklist duties → likely eligible. Standing `always` reviews remain visible separately and do not force manual review. The current real profiles have checklist duties without completion inputs, so their best reachable verdict is **Eligible pending requirements**. Temporary checkmarks do not change this verdict or prove compliance.
 - Missing facts remain unknown. A known hard disqualifier outranks unrelated unknowns; unknown applicability does not justify applying a rule outside its established scope.
 - Ordinary residential stays are assessed below 30 days for NYC/SF and below 28 for Boston. Special accommodations and longer stays receive review, not presumed eligibility or tax exemption.
-- There is no address, zoning, property-record, permit, insurance, or tax verification. No tax calculator, fee schedule, or inferred bedroom capacity is provided.
-- The app does not save submissions, collect identity documents, or use accounts/cookies. Assessment pages send `Cache-Control: no-store`; results and edit forms necessarily contain the user's answers in the browser. Avoid entering personal information in free-text fields.
-- The fictional city demonstrates `likely_eligible` and `eligible_pending_requirements`; neither means permission to operate.
+- Address lookup only suggests a city/state; it does not verify jurisdiction boundaries, zoning, property records, permits, insurance, or tax compliance. No tax calculator, fee schedule, or inferred bedroom capacity is provided.
+- The app does not save or log addresses/answers, collect identity documents, or use accounts/cookies. An address is sent from the server to Census for the optional lookup only; third-party processing is outside this app. Do not enable request-body or outbound-URL logging in deployment. Assessment pages send `Cache-Control: no-store`; results and edit forms necessarily contain the user's answers in the browser. Avoid entering personal information in free-text fields.
+- The isolated fictional city demonstrates all engine paths, including `likely_eligible`. Neither positive status means permission to operate. Historical source logs and verification audits retain their original product-policy recommendations; this README and the current schema document the new standing-review distinction.
 - All source logs ship with the app because the loader validates each real rule's source entry locally. A malformed catalog fails closed to manual review.
 
 ## Organization
@@ -67,7 +69,7 @@ app/routes/              Flask blueprints and rendering only
 app/services/            questionnaire definitions, validation, loader, engine, orchestration
 app/data/municipalities/ one JSON profile per municipality plus fictional Example City
 app/templates/           Jinja landing, questionnaire, results, fictional source page
-app/static/              existing CSS design with assessment additions; minimal JS
+app/static/              token-based light/dark CSS; progressive questionnaire and evidence-link JS
 tests/                   engine, loader, validation, route and municipality regressions
 docs/sources/            official research logs and uncertainty notes
 docs/source-monitoring/  tracked metadata baseline and monitoring instructions
@@ -82,6 +84,20 @@ See the [rule schema and status precedence](docs/rule-schema.md), [architecture]
 
 1. Research and review official sources in `docs/sources/<city>.md`. Each cited entry must have a heading such as `### ABC-01 — Title`, the exact URL and `**Accessed:** YYYY-MM-DD`. Keep research gaps explicit; a source log alone does not activate coverage.
 2. Add `app/data/municipalities/<profile_id>.json` using the existing schema. Set exact city/state aliases, scope, verified date, required facts and sourced rules. Use `when` to limit applicability. Unknown facts stay unknown. Do not copy another city's legal thresholds.
-3. If needed, add **one** `CityConfig` entry in `app/services/city_registry.py`: extra `Field` definitions (with `group` equal to the profile ID), independently reviewed exact official hostnames, and pure answer-consistency functions in `answer_checks`. No route, assessment-service, validation, or questionnaire branches are needed. Shared fields and existing reviewed hosts require no registry entry. Host entries are trusted reviewed code, never user-submitted or automatically learned from URLs. Every real rule still needs a matching local source-log entry and date.
+3. If needed, add **one** `CityConfig` entry in `app/services/city_registry.py`: extra `Field` definitions (with `group` equal to the profile ID and optional `section="property"`, `"rental"` or `"status"`), independently reviewed exact official hostnames, and pure answer-consistency functions in `answer_checks`. Use `context_fields` for shared inputs needed by those checks but not by a rule predicate. No route, assessment-service, validation, or questionnaire branches are needed. Shared fields and existing reviewed hosts require no registry entry. Host entries are trusted reviewed code, never user-submitted or automatically learned from URLs. Every real rule still needs a matching local source-log entry and date.
 4. Restart the app after configuration changes. Add regression tests for scope, boundaries, unknowns, contradictions, verdict precedence and provenance. Run `.venv/bin/python -m pytest -q`. The loader rejects invalid citations, duplicate aliases/IDs, malformed predicates and nonofficial sources. All 50 state names/abbreviations (plus DC and territories) normalize centrally.
 5. Review any registry/research status update separately. A positive result means only that supplied answers meet modeled checks; standing property reviews remain and no status grants permission to operate.
+
+## Optional browser checks
+
+The pytest suite mocks all external HTTP; no Census requests occur in tests. Browser checks are a separate optional development tool, not a runtime dependency:
+
+```bash
+.venv/bin/python -m pip install playwright
+.venv/bin/python -m playwright install chromium
+.venv/bin/python scripts/check_ui.py --screenshots /tmp/str-compass-ui
+```
+
+The browser script intercepts every request with Flask test-client responses. It tests all three cities with and without JavaScript, city switching, unknown answers, temporary checkmarks, edit round trips, keyboard focus, labels, and 375/768/1280px layouts in light/dark mode, including the expanded evidence table. Theme-token contrast is covered by pytest. These checks are not a full screen-reader or multi-browser accessibility certification.
+
+See [completion notes and browser walkthroughs](docs/phase4-completion.md) for the audit, changed files, exact verdict wording, and remaining limitations.

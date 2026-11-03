@@ -15,24 +15,18 @@ class ResultPresentation:
     heading: str
     explanation: str
     icon: str
+    meaning: str
     decisive_rules: tuple[RuleResult, ...]
     checklist_groups: tuple[ChecklistGroup, ...]
     sources: tuple[RuleResult, ...]
 
 
-HEADINGS = {
-    "likely_ineligible": "Likely ineligible",
-    "likely_eligible": "Likely eligible",
-    "eligible_pending_requirements": "Likely eligible, with requirements still to complete",
-    "manual_review_needed": "More information or review needed",
-    "unsupported_municipality": "Not yet supported",
-}
-EXPLANATIONS = {
-    "likely_ineligible": "At least one eligibility rule does not match your answers.",
-    "likely_eligible": "Based on your answers, the modeled checks pass; standing review items remain.",
-    "eligible_pending_requirements": "Based on your answers, the modeled eligibility checks pass, but compliance steps and standing review items remain.",
-    "manual_review_needed": "Missing answers or a triggered review condition prevent a determination.",
-    "unsupported_municipality": "We do not have a verified rule profile for this city, so no eligibility assessment was made.",
+MEANINGS = {
+    "likely_ineligible": "A known eligibility failure takes precedence over other missing answers. Completing a checklist does not resolve that failure.",
+    "likely_eligible": "No pending modeled requirement was found. Confirm property-specific conditions with the relevant agencies before acting.",
+    "eligible_pending_requirements": "Here is what still needs attention before hosting. Some duties cannot be confirmed in this tool, and checkmarks do not grant permission or change the verdict.",
+    "manual_review_needed": "Unknown answers stay unknown. Confirm the listed facts and any conditions that require separate review.",
+    "unsupported_municipality": "Check the city and state or contact the municipality directly. We never apply another city's rules to your property.",
 }
 ICONS = {"likely_ineligible": "!", "likely_eligible": "✓", "eligible_pending_requirements": "✓",
          "manual_review_needed": "?", "unsupported_municipality": "—"}
@@ -81,5 +75,5 @@ def build_result_presentation(assessment: Assessment) -> ResultPresentation:
     sources = {}
     for rule in assessment.results:
         sources.setdefault((rule.source_url, rule.source_title, rule.last_verified), rule)
-    return ResultPresentation(HEADINGS[assessment.status], EXPLANATIONS[assessment.status], ICONS[assessment.status],
+    return ResultPresentation(assessment.label, assessment.summary, ICONS[assessment.status], MEANINGS[assessment.status],
                               decisive, tuple(groups), tuple(sources.values()))

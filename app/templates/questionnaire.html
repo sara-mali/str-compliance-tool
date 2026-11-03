@@ -23,15 +23,19 @@
 <section class="page-heading"><p class="eyebrow">PROPERTY CHECK</p><h1>A few facts. A clearer next step.</h1>
 <p>Answer what you know. You can leave any question unknown.</p></section>
 <aside class="notice"><strong>A preliminary check, not legal approval.</strong><p>We check your answers against modeled rules. Property-specific reviews remain. No identifying documents are needed, and answers are not saved.</p></aside>
-<details class="card address-disclosure"><summary>Find your city from an address (optional)</summary>{% include "location_form.html" %}</details>
+{% if demo_mode %}<aside class="notice demo-notice"><strong>Fictional Example City — demonstration only.</strong><p>These invented rules do not apply to any real property or municipality.</p></aside>{% endif %}
+{% if not demo_mode %}<form id="address-lookup" action="{{ url_for('assessment.locate') }}" method="post" autocomplete="off"></form>{% endif %}
 {% if location_message %}<p class="notice" role="status">{{ location_message }}</p>{% endif %}
 {% if data_error %}<p class="notice" role="alert">{{ data_error }}</p>{% endif %}
-<form id="questionnaire" class="assessment-form" action="{{ url_for('assessment.results') }}" method="post" novalidate>
+<form id="questionnaire" class="assessment-form" action="{{ url_for('assessment.results', demo=demo_mode) }}" method="post" novalidate>
   <nav class="step-progress" aria-label="Questionnaire sections"><ol>
-    <li aria-current="step"><span>1</span> Where</li><li><span>2</span> The property</li><li><span>3</span> How you'll rent</li><li><span>4</span> Your status</li>
+    <li><span>1</span> Where</li><li><span>2</span> The property</li><li><span>3</span> How you'll rent</li><li><span>4</span> Your status</li>
   </ol></nav>
-  <p id="form-progress" class="form-help" aria-live="polite">Four short sections. Unknown answers are welcome.</p>
+  <button id="show-all-questions" class="text-button" type="button" hidden>Skip to all questions</button>
+  <p id="form-progress" class="form-help" aria-live="polite">Sections 1–4 of 4 are shown below. Unknown answers are welcome.</p>
   <fieldset class="form-step" data-step="0"><legend tabindex="-1">1. Where</legend>
+    {% if not demo_mode %}{% set embedded_lookup = true %}{% include "location_form.html" %}
+    <h2 class="manual-location-heading">Or enter city and state</h2>{% endif %}
     <div class="form-grid">
       <div class="form-field"><label for="municipality">City, town, or municipality</label>
         <input id="municipality" name="municipality" list="municipalities" maxlength="120" value="{{ values.get('municipality', '') }}"
@@ -43,12 +47,13 @@
       </div>
       <div class="form-field"><label for="state">State</label>
         <input id="state" name="state" list="states" maxlength="30" value="{{ values.get('state', '') }}" placeholder="e.g. MA or Massachusetts" aria-describedby="state-hint">
-        <datalist id="states">{% for name, abbreviation in state_names.items() %}<option value="{{ abbreviation }}" data-name="{{ name }}">{{ name | title }}</option>{% endfor %}</datalist>
+        <datalist id="states">{% if demo_mode %}<option value="DEMO">Fictional demonstration only</option>{% endif %}{% for name, abbreviation in state_names.items() %}<option value="{{ abbreviation }}" data-name="{{ name }}">{{ name | title }}</option>{% endfor %}</datalist>
         <small id="state-hint">Enter a state name or abbreviation. Leave blank if unknown.</small>
       </div>
     </div>
-    <p class="form-help">Supported cities: {% for profile in profiles if profile.kind != 'example' %}{{ profile.name }} ({{ profile.state }}){% if not loop.last %}, {% endif %}{% endfor %}. Other municipalities return “Not yet supported.”</p>
-    <button class="secondary-button city-refresh" type="submit" formaction="{{ url_for('assessment.questionnaire') }}">Update city questions</button>
+    {% if demo_mode %}<p class="form-help">Use Example City and state DEMO only for this fictional demonstration.</p>{% else %}
+    <p class="form-help">Supported cities: {% for profile in profiles if profile.kind != 'example' %}{{ profile.name }} ({{ profile.state }}){% if not loop.last %}, {% endif %}{% endfor %}. Other municipalities return “Not yet supported.”</p>{% endif %}
+    <button class="secondary-button city-refresh" type="submit" formaction="{{ url_for('assessment.questionnaire', demo=demo_mode) }}">Update city questions</button>
     <noscript><p>Choose your city and state, then select “Update city questions” to load its questions before continuing.</p></noscript>
   </fieldset>
   {% for section, title in sections %}

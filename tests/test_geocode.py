@@ -92,6 +92,6 @@ def test_lookup_failure_keeps_manual_path_and_results_never_geocode(client, monk
     def forbidden(*a, **k):
         pytest.fail("Assessment must remain offline")
     monkeypatch.setattr("app.services.geocode.request.build_opener", forbidden)
-    page = client.post("/results", data=example_form | {"address": "private-marker"}).get_data(as_text=True)
+    page = client.post("/demo/results", data=example_form | {"address": "private-marker"}).get_data(as_text=True)
     assert 'data-status="likely_eligible"' in page
     assert "private-marker" not in page

@@ -1,6 +1,6 @@
 # Fictional Example City
 
-This is **invented test data**, not a U.S. municipality, government source, or legal rule set. Select `Example City` and state `DEMO` explicitly. The dataset preparation date is 2026-09-28. No real jurisdiction ever falls back to these rules.
+This is **invented test data**, not a U.S. municipality, government source, or legal rule set. Open `/demo/check` to select `Example City` and state `DEMO` explicitly. Real-city routes cannot select this profile. The dataset preparation date is 2026-09-28. No real jurisdiction ever falls back to these rules.
 
 The fictional specification is intentionally small:
 

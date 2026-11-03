@@ -1,7 +1,8 @@
-<form class="assessment-form location-form" action="{{ url_for('assessment.locate') }}" method="post" autocomplete="off">
-  <div class="form-field"><label for="address">Property address</label>
-    <input id="address" name="address" type="text" maxlength="300" placeholder="Street address, city, state and ZIP" aria-describedby="address-hint">
-    <small id="address-hint">Optional. Sent to the U.S. Census Geocoder only to find your city. STR Compass does not save or log your address. You can use city and state instead.</small>
+{% if embedded_lookup | default(false) %}<div class="location-fields">
+{% else %}<form class="assessment-form location-form" action="{{ url_for('assessment.locate') }}" method="post" autocomplete="off">{% endif %}
+  <div class="form-field"><label for="address">Property address (optional)</label>
+    <input id="address" name="address" type="text" maxlength="300" autocomplete="off" placeholder="Street address, city, state and ZIP" aria-describedby="address-hint" {% if embedded_lookup | default(false) %}form="address-lookup"{% endif %}>
+    <small id="address-hint">Sent to the U.S. Census Geocoder only to find your city. STR Compass does not save or log your address. You can use city and state instead.</small>
   </div>
-  <button class="primary-button" type="submit">Find my city</button>
-</form>
+  <button class="primary-button" type="submit" {% if embedded_lookup | default(false) %}form="address-lookup"{% endif %}>Find my city</button>
+{% if embedded_lookup | default(false) %}</div>{% else %}</form>{% endif %}

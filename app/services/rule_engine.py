@@ -6,11 +6,11 @@ from app.services.questionnaire import FIELD_MAP, display_answer, is_known_fact
 
 
 STATUS_TEXT = {
-    "likely_eligible": ("Likely eligible", "Based on your answers, the modeled checks pass; this is not approval. Standing property review items still need confirmation."),
-    "likely_ineligible": ("Likely ineligible", "At least one applicable hard eligibility condition failed. Other unknowns do not erase that finding."),
-    "eligible_pending_requirements": ("Eligible pending requirements", "Based on your answers, the modeled eligibility checks pass, but compliance steps and standing property review items remain; this is not approval or permission to operate."),
-    "manual_review_needed": ("Unable to determine; manual review is needed", "Required facts are unresolved or the profile requires further review."),
-    "unsupported_municipality": ("Not yet supported", "No verified rule profile matches this municipality and state. No eligibility assessment was made."),
+    "likely_eligible": ("Likely eligible", "Based on your answers, the modeled checks pass; standing review items remain, and this is not approval."),
+    "likely_ineligible": ("Likely ineligible", "At least one eligibility rule does not match your answers; review the flagged conditions before making hosting plans."),
+    "eligible_pending_requirements": ("Eligible pending requirements", "Based on your answers, the modeled eligibility checks pass; the checklist and standing review items show what still needs attention, and this is not approval."),
+    "manual_review_needed": ("More information or review needed", "We need missing answers or a review of the flagged conditions before we can assess your plans."),
+    "unsupported_municipality": ("Not yet supported", "We do not have a verified rule profile for this city and state, so no eligibility assessment was made."),
 }
 
 
