@@ -1,0 +1,591 @@
+{
+  "schema_version": 1,
+  "id": "austin",
+  "name": "Austin",
+  "state": "TX",
+  "aliases": [
+    "City of Austin",
+    "ATX"
+  ],
+  "kind": "verified_municipality",
+  "verified": false,
+  "last_verified": "2026-11-03",
+  "scope": "Rentals of a housing unit or part of one for less than 30 consecutive days within the City of Austin's licensing jurisdiction, under Chapter 4-23 as replaced by Ordinance 20250911-012. Austin has no primary-residence requirement, annual night cap, or guest cap in this chapter. This limited profile cannot resolve property-specific requirements, and passing its checks is not legal approval.",
+  "required_fields": [],
+  "summary": [
+    {
+      "text": "Owners and tenants can operate; you do not need to live there. On a site with three or fewer units, an individual can run up to two short-term rentals, and other sites must be at least 1,000 feet away.",
+      "rule_ids": [
+        "owns_or_leases",
+        "individual_operator",
+        "two_per_site",
+        "site_spacing"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "owns_or_leases",
+      "category": "eligibility",
+      "message": "The operator must own or lease the housing unit operated as a short-term rental. You do not need to live there. Your answer is self-reported.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-31(A)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "in",
+        "value": [
+          "owner",
+          "tenant"
+        ]
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "ownership_status",
+          "operator": "in",
+          "value": [
+            "owner",
+            "tenant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "individual_operator",
+      "category": "eligibility",
+      "message": "On a site with three or fewer housing units, the operator must be an individual: the unit must be owned only by natural persons, by a trust whose trustees and beneficiaries are all individuals, or by an LLC whose members are all individuals.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-31(B), (E)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "austin_individual_owner",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "austin_existing_license",
+          "operator": "equals",
+          "value": false
+        },
+        {
+          "field": "austin_site_type",
+          "operator": "equals",
+          "value": "three_or_fewer"
+        }
+      ]
+    },
+    {
+      "id": "two_per_site",
+      "category": "eligibility",
+      "message": "On a site with three or fewer housing units, an individual can operate at most two short-term rentals.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-31(B)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "austin_strs_on_site",
+        "operator": "lte",
+        "value": 2
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "austin_existing_license",
+          "operator": "equals",
+          "value": false
+        },
+        {
+          "field": "austin_site_type",
+          "operator": "equals",
+          "value": "three_or_fewer"
+        }
+      ]
+    },
+    {
+      "id": "site_spacing",
+      "category": "eligibility",
+      "message": "An individual may operate short-term rentals on more than one site only if the sites are at least 1,000 feet apart, including sites held through a trust or LLC they participate in.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-31(C), (F)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "austin_other_site_within_1000ft",
+        "operator": "equals",
+        "value": false
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "austin_existing_license",
+          "operator": "equals",
+          "value": false
+        },
+        {
+          "field": "austin_site_type",
+          "operator": "equals",
+          "value": "three_or_fewer"
+        }
+      ]
+    },
+    {
+      "id": "large_site_share_review",
+      "category": "manual_review",
+      "message": "On a site with four or more housing units, you may operate the greater of one unit or 10% (no commercial use) or 25% (with a commercial use) of the units you own or lease there. More than one STR needs that count confirmed; this tool does not calculate it.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-31(D)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "austin_strs_on_site",
+        "operator": "gte",
+        "value": 2
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "austin_existing_license",
+          "operator": "equals",
+          "value": false
+        },
+        {
+          "field": "austin_site_type",
+          "operator": "in",
+          "value": [
+            "four_plus_residential",
+            "four_plus_mixed_use"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "existing_license_review",
+      "category": "manual_review",
+      "message": "A license valid on September 30, 2025 stays in effect, and renewals filed at least 30 days before expiration are not subject to the new site, spacing, and individual-operator limits. If it lapses or is revoked, the new limits apply. Confirm the license's status and history.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, Part 3",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "austin_existing_license",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "other_relationship_review",
+      "category": "manual_review",
+      "message": "Your relationship to the unit is listed as Other. The operator must own or lease the unit; an agent can apply only with the owner's notarized authorization. Clarify who would operate.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code §§ 4-23-31(A) and 4-23-41(B)(8)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "equals",
+        "value": "other"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "special_accommodation_scope",
+      "category": "manual_review",
+      "message": "Hotels, B&Bs, and other special lodging are licensed and taxed differently and are outside this assessment.",
+      "source_url": "https://financeonline.austintexas.gov/afo/account_services/hotel/",
+      "source_title": "Austin Finance Online, Hotel and Short Term Rentals",
+      "source_entry": "docs/sources/austin-tx.md#aus-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "accommodation_type",
+        "operator": "equals",
+        "value": "special"
+      }
+    },
+    {
+      "id": "longer_stay_scope",
+      "category": "manual_review",
+      "message": "Rentals of 30 consecutive days or more are not short-term rentals under City Code § 4-23-1(12) and are outside this assessment. No favorable result is inferred.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-1(12)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "stay_length",
+        "operator": "gte",
+        "value": 30
+      }
+    },
+    {
+      "id": "pending_or_revoked_review",
+      "category": "manual_review",
+      "message": "A pending application is not a license; the City pauses enforcement only for operating without a license while it reviews the application. A revoked license bars relicensing the unit for 6 to 12 months, and nuisance revocations bar the operator for 12 months. Review the actual status.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=472516",
+      "source_title": "Austin Development Services memo, April 30, 2026; City Code § 4-23-31(G)–(H)",
+      "source_entry": "docs/sources/austin-tx.md#aus-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "permit_status",
+        "operator": "in",
+        "value": [
+          "pending",
+          "suspended"
+        ]
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "jurisdiction_review",
+      "category": "manual_review",
+      "message": "Licensing applies in Austin's full- and limited-purpose jurisdiction; city hotel tax applies only in full-purpose jurisdiction; the ETJ needs neither. An Austin mailing address does not show which applies; confirm the property's jurisdiction.",
+      "source_url": "https://www.austintexas.gov/development-services/short-term-rentals",
+      "source_title": "Austin Development Services, Short-Term Rentals — jurisdiction",
+      "source_entry": "docs/sources/austin-tx.md#aus-01",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "violations_certification_review",
+      "category": "manual_review",
+      "message": "The application requires certifying the unit has no outstanding City Code or state-law violations; after violations in the prior 24 months, the City may require a third-party safety inspection. This tool cannot check property records.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-41(B)(1), (D)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "operator_license",
+      "category": "checklist",
+      "message": "The license answer is self-reported and has not been checked. Each short-term rental needs its own operator's license, valid up to two years and not transferable with the property.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-32",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "valid"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "license_number_in_ads",
+      "category": "checklist",
+      "message": "Include your operator's license number in every advertisement or listing; platforms must require it.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code §§ 4-23-22 and 4-23-32(D)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "tenant_authorization",
+      "category": "checklist",
+      "message": "As a tenant, provide the owner's authorization on the City's form and proof that you are responsible for paying utilities.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-41(B)(7)–(8)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "ownership_status",
+          "operator": "equals",
+          "value": "tenant"
+        }
+      ]
+    },
+    {
+      "id": "safety_checklist",
+      "category": "checklist",
+      "message": "Submit the self-certified safety checklist, keep the unit habitable, and give guests a list of fire-extinguisher locations.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code §§ 4-23-34(D)–(E) and 4-23-41(B)(5)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "local_contact",
+      "category": "checklist",
+      "message": "Designate a local contact who lives in the Austin Metro Area, can respond within two hours to emergencies, and can be at the rental within two hours if the City asks.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-33",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "information_packet",
+      "category": "checklist",
+      "message": "Make the City's information packet available to guests (local contact, noise and parking rules, trash schedule, burn bans, water restrictions, ADA information).",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code §§ 4-23-34(E) and 4-23-41(E)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "noise_limits",
+      "category": "checklist",
+      "message": "Keep amplified sound at or below 75 dB at the property line from 10 a.m. to 10 p.m., inaudible beyond the line from 10 p.m. to 10 a.m., and no noise audible to neighbors from 10:30 p.m. to 7 a.m.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-34(F)–(H)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "shared_space_standards",
+      "category": "checklist",
+      "message": "When renting part of a unit, give guests exclusive use of a bedroom and shared use of a full bathroom.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-34(C)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "rental_type",
+          "operator": "equals",
+          "value": "private_room"
+        }
+      ]
+    },
+    {
+      "id": "update_information",
+      "category": "checklist",
+      "message": "Update your license information within five days of any change, and renew with updated information and the notification fee; neighbors within 100 feet are notified at issuance and each renewal.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code §§ 4-23-34(B), 4-23-42 and 4-23-44",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "city_hotel_tax",
+      "category": "checklist",
+      "message": "In full-purpose jurisdiction, platforms that collect payment remit city hotel occupancy tax for you; file the quarterly report anyway, including zero reports, and collect it yourself on direct bookings.",
+      "source_url": "https://www.austintexas.gov/development-services/short-term-rentals",
+      "source_title": "Austin Development Services, Short-Term Rentals — Hotel Occupancy Tax",
+      "source_entry": "docs/sources/austin-tx.md#aus-01",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "state_hotel_tax",
+      "category": "checklist",
+      "message": "Texas charges 6% state hotel occupancy tax on stays under 30 days. Platforms collect it only under an agreement with you; otherwise, and for direct bookings, you must collect and remit it.",
+      "source_url": "https://comptroller.texas.gov/taxes/hotel/faq.php",
+      "source_title": "Texas Comptroller, Hotel Occupancy Tax FAQs",
+      "source_entry": "docs/sources/austin-tx.md#aus-03",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    }
+  ]
+}

@@ -86,6 +86,17 @@ def washington_answer_issues(facts):
     return tuple(issues)
 
 
+def austin_answer_issues(facts):
+    """Flag Austin site descriptions that conflict with the property type."""
+    issues = []
+    if facts["austin_site_type"] in {"four_plus_residential", "four_plus_mixed_use"} and facts["property_type"] in {
+            "single_family", "two_family", "three_family"}:
+        issues.append("Austin site type lists four or more housing units, but the property type describes a smaller building; review both answers.")
+    if facts["austin_individual_owner"] is not None and facts["austin_site_type"] not in {None, "three_or_fewer"}:
+        issues.append("Austin individual-ownership answer applies only to sites with three or fewer units; review the site type.")
+    return tuple(issues)
+
+
 CITY_CONFIG = {
     "example_city": CityConfig(
         fields=(
@@ -200,6 +211,30 @@ CITY_CONFIG = {
         ),
         official_hosts=('dlcp.dc.gov', 'code.dccouncil.gov', 'otr.cfo.dc.gov'),
         answer_checks=(washington_answer_issues,),
+    ),
+    "austin": CityConfig(
+        context_fields=('property_type',),
+        fields=(
+            Field("austin_site_type", "What kind of site is the Austin rental on?", options=(
+                ("three_or_fewer", "Three or fewer housing units (for example a house, duplex, or house with an ADU)"),
+                ("four_plus_residential", "Four or more housing units, no commercial use"),
+                ("four_plus_mixed_use", "Four or more housing units with at least one commercial use")),
+                  group="austin", section="property",
+                  hint="A site is the whole property, not just your unit."),
+            Field("austin_individual_owner", "Is the unit owned only by individuals (or a trust or LLC made up only of individuals)?",
+                  "boolean", YES_NO, group="austin", section="status",
+                  hint="Required on sites with three or fewer units. A corporation or an LLC with a company member does not qualify."),
+            Field("austin_strs_on_site", "Short-term rentals you will operate on this site, including this one", "integer",
+                  minimum=1, maximum=100, group="austin", section="rental"),
+            Field("austin_other_site_within_1000ft", "Do you operate or plan another Austin short-term rental on a different site within 1,000 feet?",
+                  "boolean", YES_NO, group="austin", section="rental",
+                  hint="Count rentals held through a trust or LLC you participate in."),
+            Field("austin_existing_license", "Was this unit covered by an Austin STR license valid on September 30, 2025 that has been renewed on time?",
+                  "boolean", YES_NO, group="austin", section="status",
+                  hint="Those licenses keep the older eligibility rules while renewed at least 30 days before expiring."),
+        ),
+        official_hosts=('www.austintexas.gov', 'services.austintexas.gov', 'financeonline.austintexas.gov', 'comptroller.texas.gov'),
+        answer_checks=(austin_answer_issues,),
     ),
 }
 
