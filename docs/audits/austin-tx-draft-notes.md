@@ -25,7 +25,7 @@ The controlling text is the **signed Ordinance 20250911-012** (AUS-05), which re
 | `pending_or_revoked_review` | review | AUS-04, § 4-23-31(G)–(H) | High | The enforcement pause during review is not a license. |
 | `jurisdiction_review` | review (standing) | AUS-01 | High | Full purpose, limited purpose and ETJ depend on the address. |
 | `violations_certification_review` | review (standing) | § 4-23-41 | High | — |
-| Checklists | checklist | AUS-05, AUS-01, AUS-03 | High | City HOT rate not stated on readable pages (not encoded); state rate 6%. |
+| Checklists | checklist | AUS-05, AUS-01, AUS-03, AUS-06 | High | City HOT 11% (9% + 2% venue), quarterly (AUS-06); state 6% (AUS-03). |
 
 ## Not modeled
 

@@ -66,6 +66,16 @@ Proposed scope: rental of a housing unit or part of one for **less than 30 conse
 - **Current questionnaire/schema:** Hard checks for the three-or-fewer-unit site rules; the 10%/25% rule needs the person's unit count and is a review when more than one STR is planned.
 - **Uncertainty/manual review:** The codified Chapter 4-23 on Municode was unreadable (2026-10-14); later amendments, if any, were not verified.
 
+<a id="aus-06"></a>
+
+### AUS-06 — Hotel and Rental Tax
+
+- **Publisher:** City of Austin, Financial Services.
+- **Official URL:** https://www.austintexas.gov/page/hotel-and-rental-tax
+- **Accessed:** 2026-11-03; HTML read.
+- **Supported requirements:** "The City of Austin's Hotel Occupancy Tax rate is 11 percent, comprised of a 9 percent occupancy tax and an additional 2 percent venue project tax." Applies to a person owning, operating, managing or controlling a hotel or short-term rental. A platform that collects payment for STR occupancy collects and remits on the operator's behalf. "Pay and report Hotel Occupancy Taxes quarterly." Required disclosure of the 2% venue tax.
+- **Current questionnaire/schema:** Checklist only; no tax computation.
+
 ## Official document gaps and access outcomes
 
 - https://library.municode.com/tx/austin/codes/code_of_ordinances?nodeId=TIT4BUREPERE_CH4-23SHRMRE — returned no readable text on 2026-10-14; the executed ordinance (AUS-05) was read instead.

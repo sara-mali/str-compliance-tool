@@ -548,10 +548,10 @@
     {
       "id": "city_hotel_tax",
       "category": "checklist",
-      "message": "In full-purpose jurisdiction, platforms that collect payment remit city hotel occupancy tax for you; file the quarterly report anyway, including zero reports, and collect it yourself on direct bookings.",
-      "source_url": "https://www.austintexas.gov/development-services/short-term-rentals",
-      "source_title": "Austin Development Services, Short-Term Rentals — Hotel Occupancy Tax",
-      "source_entry": "docs/sources/austin-tx.md#aus-01",
+      "message": "In full-purpose jurisdiction, Austin's hotel occupancy tax is 11% (9% occupancy plus 2% venue tax), reported and paid quarterly. Platforms that collect payment remit it for you, but you still file the quarterly report, including zero reports, and collect it yourself on direct bookings.",
+      "source_url": "https://www.austintexas.gov/page/hotel-and-rental-tax",
+      "source_title": "City of Austin, Hotel and Rental Tax",
+      "source_entry": "docs/sources/austin-tx.md#aus-06",
       "last_verified": "2026-11-03",
       "when": [
         {
