@@ -76,6 +76,16 @@ def philadelphia_answer_issues(facts):
     return tuple(issues)
 
 
+def washington_answer_issues(facts):
+    """Flag DC presence and ownership mismatches without inferring a license type."""
+    issues = []
+    if facts["ownership_status"] != "owner" and facts["dc_homestead"] is not None:
+        issues.append("DC homestead answer was supplied without selecting Owner; review the relationship and residence answers.")
+    if facts["dc_host_on_premises"] is True and facts["dc_vacation_nights"] not in (None, 0):
+        issues.append("DC answers differ: you will be present on the property for every stay but reported unhosted vacation-rental nights. Review both answers.")
+    return tuple(issues)
+
+
 CITY_CONFIG = {
     "example_city": CityConfig(
         fields=(
@@ -169,6 +179,27 @@ CITY_CONFIG = {
         ),
         official_hosts=('www.phila.gov', 'www.pa.gov'),
         answer_checks=(philadelphia_answer_issues,),
+    ),
+    "washington": CityConfig(
+        fields=(
+            Field("dc_homestead", "Are you eligible for DC's Homestead Tax Deduction for this property?", "boolean", YES_NO,
+                  group="washington", section="status",
+                  hint="DC defines your primary residence this way. Answer only if you own the property."),
+            Field("dc_association", "Is the property in a condo, co-op, or homeowner association?", options=(
+                ("none", "No association"), ("permits", "Yes, and it permits short-term rentals"),
+                ("prohibits", "Yes, and it does not permit short-term rentals")),
+                  group="washington", section="property"),
+            Field("dc_host_on_premises", "Will you be present on the property during every stay?", "boolean", YES_NO,
+                  group="washington", section="rental",
+                  hint="In DC, living elsewhere on the same property (for example upstairs while renting the basement) counts as present. Choose No if guests ever have the property while you are away."),
+            Field("dc_vacation_nights", "DC nights per calendar year when you are not present (vacation rental)", "integer",
+                  group="washington", section="rental", hint="Enter 0 if you are always present."),
+            Field("dc_vacation_exemption", "Has DLCP approved a work or medical exemption from the 90-night limit?", "boolean", YES_NO,
+                  group="washington", section="status",
+                  hint="Only for work outside DC or serious health treatment for more than 90 days a year."),
+        ),
+        official_hosts=('dlcp.dc.gov', 'code.dccouncil.gov', 'otr.cfo.dc.gov'),
+        answer_checks=(washington_answer_issues,),
     ),
 }
 

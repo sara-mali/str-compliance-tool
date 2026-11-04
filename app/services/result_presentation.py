@@ -59,12 +59,17 @@ ACTION_TITLES = {
     "license_number_in_ads": "Show your license number in every listing", "smoke_and_co_alarms": "Install smoke and carbon monoxide alarms",
     "residential_character": "Keep the home residential in character", "guest_disclosures": "Share house information with guests",
     "city_hotel_tax": "File and pay the city hotel tax", "state_hotel_tax": "Register for and remit state hotel occupancy tax",
+    "license_endorsement": "Get a DLCP short-term rental license endorsement", "clean_hands": "Confirm Clean Hands eligibility",
+    "housing_code_certification": "Self-certify housing code compliance", "safety_equipment": "Keep detectors, extinguisher and exits ready",
+    "posted_license_and_phone": "Post your license and a 24-hour contact number", "booking_records": "Keep two years of booking records",
+    "lodging_taxes": "Confirm transient lodging taxes are collected",
 }
 WHILE_HOSTING = {"fire_safety_posting", "safety_sign", "posted_safety_documents", "local_responder",
-                 "placard", "responder", "no_exterior_signage", "residential_character", "guest_disclosures"}
+                 "placard", "responder", "no_exterior_signage", "residential_character", "guest_disclosures",
+                 "safety_equipment", "posted_license_and_phone"}
 ONGOING = {"records", "compliance_records", "quarterly_reports", "renewal", "business_renewal", "ostr_renewal",
            "taxes", "state_taxes", "business_property_tax", "ledger_records", "local_occupancy_tax",
-           "city_hotel_tax", "state_hotel_tax"}
+           "city_hotel_tax", "state_hotel_tax", "booking_records", "lodging_taxes"}
 
 
 def action_title(rule):

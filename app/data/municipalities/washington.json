@@ -1,0 +1,541 @@
+{
+  "schema_version": 1,
+  "id": "washington",
+  "name": "Washington",
+  "state": "DC",
+  "aliases": [
+    "Washington DC",
+    "Washington D.C.",
+    "District of Columbia",
+    "DC",
+    "D.C.",
+    "Georgetown",
+    "Capitol Hill",
+    "Anacostia",
+    "Adams Morgan",
+    "Columbia Heights",
+    "Navy Yard"
+  ],
+  "kind": "verified_municipality",
+  "verified": false,
+  "last_verified": "2026-11-03",
+  "scope": "Ordinary residential stays of 30 consecutive nights or fewer in the District of Columbia under current law, which limits hosting to homeowners at their homestead-eligible primary residence. A 2026 bill that would change these rules has not been confirmed as enacted. This limited profile cannot resolve property-specific requirements, and passing its checks is not legal approval.",
+  "required_fields": [],
+  "summary": [
+    {
+      "text": "Host at your own primary residence: you must own it and be eligible for the homestead deduction. Tenants cannot currently get a license.",
+      "rule_ids": [
+        "owner_host",
+        "homestead_residence"
+      ]
+    },
+    {
+      "text": "If you are not present on the property, it is a vacation rental limited to 90 nights a year unless DLCP approves an exemption. Condo, co-op, or HOA rules must permit short-term rentals.",
+      "rule_ids": [
+        "vacation_night_cap",
+        "association_permits"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "owner_host",
+      "category": "eligibility",
+      "message": "Under current law, the host must be a natural person hosting at their own primary residence, defined as a property eligible for the homestead deduction, which only owners can claim. Tenants cannot currently obtain a license; a 2026 bill proposing renter hosting has not been confirmed as enacted.",
+      "source_url": "https://dlcp.dc.gov/page/operating-short-term-rental-district-columbia",
+      "source_title": "DLCP, Operating a Short-Term Rental — eligibility; D.C. Code § 30-201.01",
+      "source_entry": "docs/sources/washington-dc.md#dc-01",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "equals",
+        "value": "owner"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        },
+        {
+          "field": "ownership_status",
+          "operator": "in",
+          "value": [
+            "owner",
+            "tenant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "homestead_residence",
+      "category": "eligibility",
+      "message": "The property must be your primary residence: you must be eligible for the Homestead Tax Deduction for it. An ADU or English basement qualifies when the owner meets homestead eligibility. Your answer is self-reported; tax records are not checked.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code §§ 30-201.01 (primary residence) and 30-201.02",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "dc_homestead",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        },
+        {
+          "field": "ownership_status",
+          "operator": "equals",
+          "value": "owner"
+        }
+      ]
+    },
+    {
+      "id": "association_permits",
+      "category": "eligibility",
+      "message": "If the property is in a condominium, cooperative, or homeowner association, you must show the association permits short-term rentals. A known prohibition prevents the license.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/sections/30-201.03",
+      "source_title": "D.C. Code § 30-201.03(2)",
+      "source_entry": "docs/sources/washington-dc.md#dc-07",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "dc_association",
+        "operator": "in",
+        "value": [
+          "none",
+          "permits"
+        ]
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "vacation_night_cap",
+      "category": "eligibility",
+      "message": "When you are not present on the property, it operates as a vacation rental, limited to 90 nights cumulatively per calendar year unless DLCP has approved an exemption.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.06(e)",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "dc_vacation_nights",
+        "operator": "lte",
+        "value": 90
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        },
+        {
+          "field": "dc_host_on_premises",
+          "operator": "equals",
+          "value": false
+        },
+        {
+          "field": "dc_vacation_exemption",
+          "operator": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "vacation_exemption_review",
+      "category": "manual_review",
+      "message": "You reported a 90-night exemption. Exemptions apply only when an employer requires work outside DC, or serious health treatment for you or a family member requires leaving DC, for more than 90 days a year, and need notarized documentation and DLCP approval. Confirm the approval.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.06(f)",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "dc_vacation_exemption",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        },
+        {
+          "field": "dc_host_on_premises",
+          "operator": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "guest_ceiling_review",
+      "category": "manual_review",
+      "message": "Occupancy is limited to 8 guests, or 2 per bedroom, whichever is greater. Above 8 guests, confirm you have enough bedrooms; this tool does not count bedrooms.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.06(g)",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "guest_count",
+        "operator": "gte",
+        "value": 9
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "other_relationship_review",
+      "category": "manual_review",
+      "message": "Your relationship to the property is listed as Other. Only a natural-person host at their homestead-eligible residence can be licensed; LLCs and corporations cannot. Clarify who would host.",
+      "source_url": "https://dlcp.dc.gov/page/operating-short-term-rental-district-columbia",
+      "source_title": "DLCP, Operating a Short-Term Rental — who may host",
+      "source_entry": "docs/sources/washington-dc.md#dc-01",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "equals",
+        "value": "other"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "special_accommodation_scope",
+      "category": "manual_review",
+      "message": "Hotels, B&Bs, and other special lodging need separate licensing review and are outside this assessment.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.02 (other required licenses)",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "accommodation_type",
+        "operator": "equals",
+        "value": "special"
+      }
+    },
+    {
+      "id": "longer_stay_scope",
+      "category": "manual_review",
+      "message": "DLCP limits short-term rental stays to 30 consecutive nights. Longer stays are outside this assessment; no favorable result is inferred.",
+      "source_url": "https://dlcp.dc.gov/page/operating-short-term-rental-district-columbia",
+      "source_title": "DLCP, Operating a Short-Term Rental — maximum 30 consecutive nights",
+      "source_entry": "docs/sources/washington-dc.md#dc-01",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "stay_length",
+        "operator": "gte",
+        "value": 31
+      }
+    },
+    {
+      "id": "revoked_or_denied_review",
+      "category": "manual_review",
+      "message": "A suspended, revoked, or denied endorsement must be resolved; booking services may not book a rental after notice of suspension or revocation. Review the actual status.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code §§ 30-201.08 and 30-201.10",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "suspended"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "pending_legislation_review",
+      "category": "manual_review",
+      "message": "A 2026 bill (Short-Term Rental Regulation Amendment Act of 2026) proposes renter hosting, second-property licenses, special-event licenses, and one combined endorsement. Its enactment could not be confirmed; check current law before relying on these results.",
+      "source_url": "https://dlcp.dc.gov/release/mayor-bowser-announces-new-short-term-rental-legislation-create-more-economic-opportunities",
+      "source_title": "DLCP release, March 13, 2026 (Bill 26-647)",
+      "source_entry": "docs/sources/washington-dc.md#dc-03",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "license_endorsement",
+      "category": "checklist",
+      "message": "The license answer is self-reported and has not been checked. Obtain a basic business license with a Short-Term Rental or Vacation Rental endorsement from DLCP. It is valid for two years, and a host may hold only one.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code §§ 30-201.02 and 30-201.04",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "valid"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "insurance",
+      "category": "checklist",
+      "message": "Maintain liability insurance; a booking service may provide it. DLCP lists a $250,000 minimum, while the Code sets $500,000 subject to adjustment by rulemaking. Confirm the current amount. Your answer is self-reported.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/sections/30-201.02",
+      "source_title": "D.C. Code § 30-201.02; DLCP guidance",
+      "source_entry": "docs/sources/washington-dc.md#dc-06",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "insurance_confirmed",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "clean_hands",
+      "category": "checklist",
+      "message": "You must be eligible for a Certificate of Clean Hands from the Office of Tax and Revenue; more than $1,000 owed to DC or unfiled returns disqualify you.",
+      "source_url": "https://dlcp.dc.gov/page/operating-short-term-rental-district-columbia",
+      "source_title": "DLCP, Operating a Short-Term Rental — Clean Hands",
+      "source_entry": "docs/sources/washington-dc.md#dc-01",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "housing_code_certification",
+      "category": "checklist",
+      "message": "Self-certify that the property complies with the Housing Code and Property Maintenance Code; there is no pre-issuance inspection.",
+      "source_url": "https://dlcp.dc.gov/page/operating-short-term-rental-district-columbia",
+      "source_title": "DLCP, Operating a Short-Term Rental — habitability",
+      "source_entry": "docs/sources/washington-dc.md#dc-01",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "safety_equipment",
+      "category": "checklist",
+      "message": "Keep working smoke and carbon monoxide detectors, a fire extinguisher, and unobstructed egress, and clean between guests.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.06(a)",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "posted_license_and_phone",
+      "category": "checklist",
+      "message": "Post a copy of your license with its endorsement inside the rental and give guests a 24-hour emergency phone number.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.06(a)",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "listing_number",
+      "category": "checklist",
+      "message": "List only on booking services that display your endorsement number in the listing.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.06(b)",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "booking_records",
+      "category": "checklist",
+      "message": "Keep records of each booking for two years. This tool does not collect them.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.06(c)",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "lodging_taxes",
+      "category": "checklist",
+      "message": "Transient lodging tax is 15.95% through September 30, 2027. Booking services collect and remit it on your behalf; pay any tax due on bookings they do not cover.",
+      "source_url": "https://otr.cfo.dc.gov/am/page/taxable-and-non-taxable-services",
+      "source_title": "OTR, Taxable and Non-Taxable Services",
+      "source_entry": "docs/sources/washington-dc.md#dc-04",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "renewal",
+      "category": "checklist",
+      "message": "Endorsements last two years; renew before expiration.",
+      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
+      "source_title": "D.C. Code § 30-201.04",
+      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lte",
+          "value": 30
+        }
+      ]
+    }
+  ]
+}
