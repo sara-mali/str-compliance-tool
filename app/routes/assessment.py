@@ -1,8 +1,9 @@
-from flask import Blueprint, current_app, render_template, request
+from flask import Blueprint, current_app, jsonify, render_template, request
 
 from app.services.assessment import assess_submission, available_profiles
 from app.services.states import STATE_NAMES
 from app.services.geocode import lookup_jurisdiction
+from app.services.address_suggest import suggest_addresses
 from app.services.rule_loader import find_profile
 from app.services.questionnaire import FIELDS, SECTIONS, display_answer, section_for, profile_field_names
 from app.services.result_presentation import build_result_presentation, action_title, OUTCOMES
@@ -21,7 +22,11 @@ def _form_values(data):
     return {key: data[key][:120] for key in allowed if key in data}
 
 
-def _questionnaire(values, profiles, error=None, message=None, demo=False):
+FOUND_MESSAGE = "City found. Confirm the city and state before continuing; address lookup does not verify property eligibility."
+UNSUPPORTED_MESSAGE = "Not yet supported. No verified rule profile is available for this city."
+
+
+def _questionnaire(values, profiles, error=None, message=None, demo=False, start_step=0):
     selected = find_profile(profiles, values.get("municipality"), values.get("state"))
     groups = {p["id"] for p in profiles}
     fields = [f for f in FIELDS if f.group == "common" or f.group in groups]
@@ -29,7 +34,7 @@ def _questionnaire(values, profiles, error=None, message=None, demo=False):
                            state_names=STATE_NAMES, data_error=error, location_message=message,
                            values=values, selected_profile=selected, sections=SECTIONS,
                            section_for=section_for, active_names=profile_field_names(selected),
-                           profile_field_names=profile_field_names)
+                           profile_field_names=profile_field_names, start_step=start_step)
 
 
 @assessment_bp.route("/demo/check", methods=["GET", "POST"], defaults={"demo": True})
@@ -40,6 +45,11 @@ def questionnaire(demo):
     values = _form_values(request.form)
     if demo and request.method == "GET":
         values = {"municipality": "Example City", "state": "DEMO"}
+    if not demo and not error and request.form.get("located") == "yes" and values.get("municipality"):
+        # A picked address suggestion: confirm the city and skip ahead when supported.
+        supported = find_profile(profiles, values["municipality"], values.get("state"))
+        return _questionnaire(values, profiles, error, FOUND_MESSAGE if supported else UNSUPPORTED_MESSAGE,
+                              start_step=1 if supported else 0)
     return _questionnaire(values, profiles, error, demo=demo)
 
 
@@ -71,6 +81,17 @@ def locate():
     if location and location.municipality:
         values = {"municipality": location.municipality, "state": location.state}
         supported = find_profile(profiles, location.municipality, location.state)
-        message = ("City found. Confirm the city and state before continuing; address lookup does not verify property eligibility."
-                   if supported else "Not yet supported. No verified rule profile is available for this city.")
+        message = FOUND_MESSAGE if supported else UNSUPPORTED_MESSAGE
+        return _questionnaire(values, profiles, error, message, start_step=1 if supported else 0)
     return _questionnaire(values, profiles, error, message)
+
+
+@assessment_bp.post("/suggest")
+def suggest():
+    """Relay a partial address for type-ahead suggestions; nothing is stored or logged."""
+    profiles, error = _profiles()
+    opener = current_app.config.get("ADDRESS_SUGGEST_OPENER")
+    results = () if error else suggest_addresses(request.form.get("q"), profiles, opener=opener,
+                                                 mapbox_token=current_app.config.get("MAPBOX_ACCESS_TOKEN"))
+    return jsonify(suggestions=[{"label": r.label, "municipality": r.municipality, "state": r.state,
+                                 "supported": r.supported} for r in results])

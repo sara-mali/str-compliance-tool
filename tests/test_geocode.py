@@ -65,7 +65,7 @@ def test_invalid_input_never_contacts_census(address):
     assert lookup_jurisdiction(address, [], opener=fake).message == FALLBACK
 
 
-@pytest.mark.parametrize("city,state,supported", [("Dorchester", "MA", True), ("Princeton", "NJ", False)])
+@pytest.mark.parametrize("city,state,supported", [("Dorchester", "MA", True), ("Princeton", "NJ", True), ("Trenton", "NJ", False)])
 def test_lookup_route_forgets_address_and_lists_supported_cities(client, monkeypatch, city, state, supported):
     class FakeOpener:
         def open(self, *a, **k):
@@ -76,7 +76,7 @@ def test_lookup_route_forgets_address_and_lists_supported_cities(client, monkeyp
     assert response.status_code == 200
     assert "private-street-marker" not in page
     assert ("City found" if supported else "Not yet supported") in page
-    for name in ("Boston", "San Francisco", "New York City"):
+    for name in ("Boston", "San Francisco", "New York City", "Princeton", "Philadelphia"):
         assert name in page
     assert response.headers["Cache-Control"] == "no-store"
     assert "Set-Cookie" not in response.headers
@@ -95,3 +95,11 @@ def test_lookup_failure_keeps_manual_path_and_results_never_geocode(client, monk
     page = client.post("/demo/results", data=example_form | {"address": "private-marker"}).get_data(as_text=True)
     assert 'data-status="likely_eligible"' in page
     assert "private-marker" not in page
+
+
+@pytest.mark.parametrize("city", ["WASHINGTON", "Washington"])
+def test_census_dc_match_maps_to_district_not_washington_state(city):
+    result = lookup_jurisdiction("1 Fictional Ave NW", load_profiles(),
+                                 opener=lambda *a, **k: BytesIO(json.dumps(payload(city, "DC")).encode()))
+    assert (result.municipality, result.state) == (city, "DC")
+    assert result.message is None

@@ -20,7 +20,7 @@ from app.services.validation import normalize_answers
     ({"primary_residence": "unknown"}, "manual_review_needed"),
     ({"permit_status": "unknown"}, "manual_review_needed"),
     ({"insurance_confirmed": ""}, "manual_review_needed"),
-    ({"municipality": "Princeton", "state": "NJ"}, "unsupported_municipality"),
+    ({"municipality": "Trenton", "state": "NJ"}, "unsupported_municipality"),
 ])
 def test_example_statuses(example_form, changes, expected):
     assessment, _, _ = assess_submission(example_form | changes)

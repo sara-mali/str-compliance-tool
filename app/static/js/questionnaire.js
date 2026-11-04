@@ -13,7 +13,7 @@
   const next = document.getElementById("step-next");
   const submit = document.getElementById("assess-submit");
   const progress = document.getElementById("form-progress");
-  let step = 0;
+  let step = Math.min(Number(form.dataset.startStep) || 0, steps.length - 1);
   let showAll = false;
   const allQuestions = document.getElementById("show-all-questions");
 
@@ -72,6 +72,17 @@
     if (!showAll && step < steps.length - 1 && !event.submitter?.classList.contains("city-refresh")) {
       event.preventDefault(); step += 1; showStep(true);
     }
+  });
+  // A picked address suggestion fills city/state; skip ahead only for supported cities.
+  document.addEventListener("str:located", event => {
+    const { municipality, state: region, supported } = event.detail;
+    const message = document.getElementById("location-message");
+    message.textContent = supported
+      ? `City found: ${municipality}, ${region}. Confirm the city and state; address lookup does not verify property eligibility.`
+      : `${municipality}, ${region} is not yet supported. No verified rule profile is available for this city.`;
+    message.hidden = false;
+    updateQuestions();
+    if (supported && !showAll) { step = 1; showStep(true); }
   });
   form.addEventListener("input", updateQuestions);
   form.addEventListener("change", updateQuestions);

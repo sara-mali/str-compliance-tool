@@ -1,8 +1,19 @@
 {% if embedded_lookup | default(false) %}<div class="location-fields">
-{% else %}<form class="assessment-form location-form" action="{{ url_for('assessment.locate') }}" method="post" autocomplete="off">{% endif %}
-  <div class="form-field"><label for="address">Property address (optional)</label>
-    <input id="address" name="address" type="text" maxlength="300" autocomplete="off" placeholder="Street address, city, state and ZIP" aria-describedby="address-hint" {% if embedded_lookup | default(false) %}form="address-lookup"{% endif %}>
-    <small id="address-hint">Sent to the U.S. Census Geocoder only to find your city. STR Compass does not save or log your address. You can use city and state instead.</small>
+{% else %}<form class="assessment-form location-form" action="{{ url_for('assessment.locate') }}" method="post">{% endif %}
+  <div class="form-field address-field" data-provider="{{ address_provider }}" data-suggest-url="{{ url_for('assessment.suggest') }}" data-check-url="{{ url_for('assessment.questionnaire', demo=false) }}">
+    <label for="address">Property address</label>
+    <div class="address-combobox">
+    <input id="address" name="address" type="text" maxlength="300" autocomplete="street-address" placeholder="Start typing a street address"
+           aria-describedby="address-hint" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-suggestions"
+           {% if embedded_lookup | default(false) %}form="address-lookup"{% endif %}>
+    <div id="address-panel" class="suggestions-panel" hidden>
+      <ul id="address-suggestions" class="suggestions" role="listbox" aria-label="Address suggestions"></ul>
+      {% if address_provider == "Mapbox" %}<p class="suggest-credit" aria-hidden="true">Search by Mapbox</p>{% endif %}
+    </div>
+    </div>
+    <p id="address-status" class="sr-only" aria-live="polite"></p>
+    <small id="address-hint">Pick a suggestion to fill in your city, or select Find my city. Suggestions come from {{ address_provider }} and Find my city uses the U.S. Census Geocoder, both through our server. STR Compass does not save or log your address. You can use city and state instead.</small>
   </div>
   <button class="primary-button" type="submit" {% if embedded_lookup | default(false) %}form="address-lookup"{% endif %}>Find my city</button>
 {% if embedded_lookup | default(false) %}</div>{% else %}</form>{% endif %}
+<script src="{{ url_for('static', filename='js/address_suggest.js') }}" defer></script>

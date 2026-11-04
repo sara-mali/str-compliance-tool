@@ -1,0 +1,552 @@
+{
+  "schema_version": 1,
+  "id": "princeton",
+  "name": "Princeton",
+  "state": "NJ",
+  "aliases": [
+    "Municipality of Princeton",
+    "Princeton Borough",
+    "Borough of Princeton",
+    "Princeton Township",
+    "Township of Princeton"
+  ],
+  "kind": "verified_municipality",
+  "verified": true,
+  "last_verified": "2026-11-03",
+  "scope": "Ordinary residential leases of a dwelling unit, or part of one, for a term of less than 30 days in the Municipality of Princeton, Mercer County. This limited profile cannot resolve property-specific requirements, and passing its checks is not legal approval.",
+  "required_fields": [],
+  "summary": [
+    {
+      "text": "For residential stays under 30 days, the unit must be your principal residence, a second unit in the two-family or multiple dwelling where you live, or an ADU on the property where you live. Other units may operate only under a time-limited transition permit.",
+      "rule_ids": [
+        "eligible_arrangement",
+        "principal_residence_definition"
+      ]
+    },
+    {
+      "text": "Owners and long-term lessees may operate. A lessee needs a tenancy of at least six months and the owner's authorization.",
+      "rule_ids": [
+        "long_term_lessee"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "long_term_lessee",
+      "category": "eligibility",
+      "message": "A tenant may operate only as a long-term lessee: a tenancy of at least six months and the owner's authorization to sublet for short-term rental, with the owner's written authorization included in the application. Your answer is self-reported; the lease is not checked.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-78 (Long-term lessee) and § 16-81(c)(2)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "princeton_lease_authorized",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "ownership_status",
+          "operator": "equals",
+          "value": "tenant"
+        }
+      ]
+    },
+    {
+      "id": "principal_residence_definition",
+      "category": "eligibility",
+      "message": "The principal residence must meet all three Princeton tests: at least one owner or long-term lessee spends the majority of non-working time there, it is the center of their domestic life, and it is the legal address on their driver's license, voter registration, or state ID. Your answer is self-reported; the application requires documents this tool does not check.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-78 (Principal residence) and § 16-81(c)(4)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "princeton_residence_tests",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "princeton_arrangement",
+          "operator": "in",
+          "value": [
+            "principal_residence",
+            "second_unit",
+            "adu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eligible_arrangement",
+      "category": "eligibility",
+      "message": "Outside the transition, short-term rentals are allowed only in the § 16-80(a) arrangements: your principal residence, a second unit in the two-family or multiple dwelling where you live, or an ADU whose main one-family dwelling is your principal residence. Any other unit may operate only under a § 16-88(c) transition permit applied for within 30 days of the article's effective date, and only for 36 months.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, §§ 16-79(b), 16-80 and 16-88(c)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "princeton_transition_permit",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "princeton_arrangement",
+          "operator": "equals",
+          "value": "none"
+        }
+      ]
+    },
+    {
+      "id": "transition_review",
+      "category": "manual_review",
+      "message": "You reported a § 16-88(c) transition permit for a unit that is not in a § 16-80(a) arrangement. Transition use ends 36 months after the article's effective date and requires strict compliance; confirm the permit status and end date with the Rental Housing Inspections Office.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-88(c)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "princeton_transition_permit",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "princeton_arrangement",
+          "operator": "equals",
+          "value": "none"
+        }
+      ]
+    },
+    {
+      "id": "other_relationship_review",
+      "category": "manual_review",
+      "message": "Your relationship to the unit is listed as Other. Princeton permits are issued to the record owner, a long-term lessee, or an owner's representative only where § 16-88(c) allows it. Clarify who would hold the permit.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, §§ 16-78 and 16-82(c)(1)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "equals",
+        "value": "other"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "special_accommodation_scope",
+      "category": "manual_review",
+      "message": "Hotels, motels, rooming houses, dormitories, B&B inns, care and transitional facilities, educational-institution, religious, charitable, and government housing are exempt from this article and are outside this assessment. Confirm the classification separately.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-79(f)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "accommodation_type",
+        "operator": "equals",
+        "value": "special"
+      }
+    },
+    {
+      "id": "longer_stay_scope",
+      "category": "manual_review",
+      "message": "Rentals of 30 days or more are outside Princeton's short-term rental article and fall under the separate rental-registration requirements. No favorable result is inferred.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-78 and Section 2 (§ 16-23)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "stay_length",
+        "operator": "gte",
+        "value": 30
+      }
+    },
+    {
+      "id": "revoked_or_denied_review",
+      "category": "manual_review",
+      "message": "A suspended, revoked, or denied permit must be resolved before advertising or renting. Revocation remains in effect for one year; a denial may be appealed within ten business days. Review the actual status; this form has not checked it.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, §§ 16-82(d) and 16-86(c)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "suspended"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "municipal_boundary_review",
+      "category": "manual_review",
+      "message": "This profile applies only to property located in the Municipality of Princeton. Address lookup uses mailing-city data and cannot confirm municipal boundaries; confirm the property's municipality before relying on these rules.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-79(a)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "unit_count_review",
+      "category": "manual_review",
+      "message": "In a two-family or multiple dwelling, no more than two units may be used as short-term rentals, and a separate permit is needed for each unit. The form cannot count other units in the building.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, §§ 16-80(a)(2)–(3) and 16-81(a)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "princeton_arrangement",
+          "operator": "equals",
+          "value": "second_unit"
+        }
+      ]
+    },
+    {
+      "id": "property_compliance_review",
+      "category": "manual_review",
+      "message": "The application requires verification that the property has no open construction permits, no delinquent taxes, sewer charges, or municipal fees, and no open housing, noise, code, zoning, solid-waste, or recycling violations. This tool cannot check property records.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-81(c)(7)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "occupancy_review",
+      "category": "manual_review",
+      "message": "Maximum occupants follow the housing code's floor-area rules (150 sq ft for the first occupant and 100 sq ft for each additional one; minimum sleeping-room sizes; certificate-of-occupancy limits on basements and attics) and are set at inspection. No guest ceiling is inferred from your answers.",
+      "source_url": "https://princetonnj.gov/DocumentCenter/View/13793/Princeton-Housing-Code-PDF",
+      "source_title": "Princeton Housing Code § B16-3A(c); Ord. 2025-20, § 16-85(c)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "zoning_and_other_law_review",
+      "category": "manual_review",
+      "message": "The STR permit does not exempt the property from housing, parking, zoning, land-use, or noise rules. Zoning, the legal dwelling type, and any private restrictions (such as condominium rules or lease terms) depend on the specific property and are not evaluated here.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-79(d)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "tax_review",
+      "category": "manual_review",
+      "message": "State Sales Tax, the State Occupancy Fee, and Princeton's 3% occupancy tax apply to marketplace bookings and to professionally managed units (three or more units). Direct bookings of a unit that is not professionally managed are treated differently. The local tax's start date depends on transmittal to the State Treasurer. No rate or exemption is calculated here.",
+      "source_url": "https://www.nj.gov/treasury/taxation/transientbuffer.shtml",
+      "source_title": "NJ Division of Taxation, Taxes Imposed On Charges For The Rental Of Transient Accommodations",
+      "source_entry": "docs/sources/princeton-nj.md#pri-03",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "permit",
+      "category": "checklist",
+      "message": "The permit answer is self-reported and has not been checked. Obtain a Princeton short-term rental permit for this unit from the Rental Housing Inspections Office before advertising or renting; the application includes an on-site inspection with the applicant present. Permits are not transferable and end on a change of ownership or long-term tenancy.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, §§ 16-79(c), 16-81 and 16-82",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "valid"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "insurance",
+      "category": "checklist",
+      "message": "Maintain liability insurance of at least $500,000 for property damage and personal injury for each short-term rental unit. Your insurance answer is self-reported; policy terms have not been checked.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-81(c)(10)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "insurance_confirmed",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "listing_permit_number",
+      "category": "checklist",
+      "message": "Publish the permit's identifying number in every print, digital, or internet advertisement and any real-estate or MLS listing.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-82(c)(3)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "renewal",
+      "category": "checklist",
+      "message": "Permits last one year. Apply for renewal at least 30 days before expiration with the $100 fee and a self-inspection; a conviction under specified Princeton ordinances for the property in the past year bars renewal.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-83",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "placard",
+      "category": "checklist",
+      "message": "Post and keep current an 8.5×11-inch placard on the inside of the front door with the permittee's and representative's contacts, police and municipal clerk numbers, maximum occupants, trash and recycling rules, parking rules, and the prosecution notice.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-85(g)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "responder",
+      "category": "checklist",
+      "message": "While the unit is rented, the owner, owner's representative, or long-term lessee must be available 24 hours a day, seven days a week, and respond to complaints within two hours.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-85(e)–(f)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "ledger_records",
+      "category": "checklist",
+      "message": "Keep a ledger of each rental's occupants (names and addresses) and dates, and retain it with the rental agreements for at least two years for inspection. This tool does not collect these records.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-85(b)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "no_exterior_signage",
+      "category": "checklist",
+      "message": "Do not place signage identifying the short-term rental on the exterior of the property or where it is visible from the public right of way.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-85(d)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "local_occupancy_tax",
+      "category": "checklist",
+      "message": "When the unit is a transient accommodation, collect Princeton's 3% occupancy tax on rent (marketplaces collect it for their bookings) and file through the NJ Division of Taxation.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/22469/2025-20-Ordinance-PDF",
+      "source_title": "Ord. 2025-20, § 16-84 and Chapter 15A, §§ 15A-1, 15A-4",
+      "source_entry": "docs/sources/princeton-nj.md#pri-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "state_registration",
+      "category": "checklist",
+      "message": "If you offer three or more units directly rather than only through a marketplace or real-estate broker, register with the NJ Division of Taxation (Form NJ-REG) and collect the applicable state taxes.",
+      "source_url": "https://www.nj.gov/treasury/taxation/transientaccommodationsfaq.shtml",
+      "source_title": "NJ Division of Taxation, Transient Accommodations FAQ",
+      "source_entry": "docs/sources/princeton-nj.md#pri-04",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    }
+  ]
+}

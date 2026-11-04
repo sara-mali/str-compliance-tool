@@ -51,6 +51,11 @@ west virginia:WV
 wisconsin:WI
 wyoming:WY
 district of columbia:DC
+d.c.:DC
+washington dc:DC
+washington d.c.:DC
+washington, dc:DC
+washington, d.c.:DC
 puerto rico:PR
 guam:GU
 american samoa:AS

@@ -1,0 +1,695 @@
+{
+  "schema_version": 1,
+  "id": "philadelphia",
+  "name": "Philadelphia",
+  "state": "PA",
+  "aliases": [
+    "City of Philadelphia",
+    "Philly",
+    "Phila",
+    "Center City",
+    "South Philadelphia",
+    "West Philadelphia",
+    "North Philadelphia",
+    "Northeast Philadelphia",
+    "Manayunk",
+    "Fishtown"
+  ],
+  "kind": "verified_municipality",
+  "verified": true,
+  "last_verified": "2026-11-03",
+  "scope": "Ordinary residential stays of fewer than 30 consecutive days in the City of Philadelphia under the Limited Lodging path; 30-day stays and Visitor Accommodations go to review. This limited profile cannot resolve address-specific zoning, district, or building requirements, and passing its checks is not legal approval.",
+  "required_fields": [],
+  "summary": [
+    {
+      "text": "For stays under 30 days in a unit with a primary resident, the operator must be an owner who lives there with the homestead exemption, or a tenant who lives there more than half the year with the owner's written authorization.",
+      "rule_ids": [
+        "owner_primary_resident",
+        "tenant_primary_resident"
+      ]
+    },
+    {
+      "text": "No more than three unrelated people, counting residents and guests, may stay at once.",
+      "rule_ids": [
+        "unrelated_occupant_limit"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "owner_primary_resident",
+      "category": "eligibility",
+      "message": "An owner operating Limited Lodging must be a natural person who owns and lives in the unit and is entitled to a homestead exemption for it. Your answer is self-reported; deed and homestead records are not checked.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), Zoning Permit Requirements — primary resident",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "phl_owner_homestead",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        },
+        {
+          "field": "ownership_status",
+          "operator": "equals",
+          "value": "owner"
+        }
+      ]
+    },
+    {
+      "id": "tenant_primary_resident",
+      "category": "eligibility",
+      "message": "A tenant operating Limited Lodging must be a natural person who lives in the unit as their primary domicile for more than half the year and has the owner's written authorization to provide limited lodging. Your answer is self-reported; the lease and authorization are not checked.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), Zoning Permit Requirements — primary resident",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "phl_tenant_domicile",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        },
+        {
+          "field": "ownership_status",
+          "operator": "equals",
+          "value": "tenant"
+        }
+      ]
+    },
+    {
+      "id": "unrelated_occupant_limit",
+      "category": "eligibility",
+      "message": "Limited Lodging cannot accommodate more than three people, counting the owner or resident and the renters, who are not related by blood, marriage, life partnership, adoption, or foster-child status. Your answer is an aggregate self-report; no relationships are collected.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/rent-your-property-short-term/",
+      "source_title": "Rent your property (short-term) — occupancy limit",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "phl_unrelated_within_three",
+        "operator": "equals",
+        "value": true
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "visitor_accommodation_review",
+      "category": "manual_review",
+      "message": "Without a primary resident, the unit follows the Visitor Accommodations path: a commercial zoning use not permitted in lower-density residential districts, plus a Rental License with hotel designation. This tool does not assess that path.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), Zoning Permit and License Requirements; FAQ 5 and 8",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "phl_use_category",
+        "operator": "equals",
+        "value": "visitor_accommodation"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "tenth_district_review",
+      "category": "manual_review",
+      "message": "In the Tenth Council District, a Limited Lodging primary resident must also own the property, so a tenant there cannot obtain the license. Council districts depend on the address; confirm the property's district before relying on a tenant pathway.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/get-a-limited-lodging-operator-license/",
+      "source_title": "Get a Limited Lodging Operator License — Tenth Council District",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-01",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        },
+        {
+          "field": "ownership_status",
+          "operator": "equals",
+          "value": "tenant"
+        }
+      ]
+    },
+    {
+      "id": "other_relationship_review",
+      "category": "manual_review",
+      "message": "Your relationship to the unit is listed as Other. The Limited Lodging license holder must be a natural-person owner or tenant who is the primary resident. Clarify who would operate.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), primary resident and license-holder note",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "ownership_status",
+        "operator": "equals",
+        "value": "other"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "special_accommodation_scope",
+      "category": "manual_review",
+      "message": "Hotels, B&Bs, and other special lodging arrangements need separate zoning and licensing review and are outside this assessment.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/rent-your-property-short-term/",
+      "source_title": "Rent your property (short-term) — Visitor Accommodation use",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-02",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "accommodation_type",
+        "operator": "equals",
+        "value": "special"
+      }
+    },
+    {
+      "id": "thirty_day_boundary_review",
+      "category": "manual_review",
+      "message": "City sources differ on whether a 30-day stay is short-term: L&I describes Limited Lodging as 30 consecutive days or less, while the city's overview says fewer than 30 days. A 30-day stay needs review.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/get-a-limited-lodging-operator-license/",
+      "source_title": "Get a Limited Lodging Operator License — 30 consecutive days or less",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-01",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "stay_length",
+        "operator": "equals",
+        "value": 30
+      }
+    },
+    {
+      "id": "longer_stay_scope",
+      "category": "manual_review",
+      "message": "Stays of 31 days or more are outside this short-term assessment and generally need a Rental License; mixing long-term room leases with short-term stays needs both permit types. No favorable result is inferred.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), FAQ 7",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "stay_length",
+        "operator": "gte",
+        "value": 31
+      }
+    },
+    {
+      "id": "revoked_or_denied_review",
+      "category": "manual_review",
+      "message": "A suspended, revoked, or denied license must be resolved before listing; the license must be active to list a property. Review the actual status; this form has not checked it.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), Process note 5",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "suspended"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "zoning_review",
+      "category": "manual_review",
+      "message": "A zoning permit is required for any short-term rental, and it must be issued before the license. Limited Lodging is an accessory use requiring a Household Living permit; denial leads to a Zoning Board appeal. Zoning depends on the address and is not evaluated here.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), Zoning Permit Requirements",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "building_permit_review",
+      "category": "manual_review",
+      "message": "A building permit and certificate of occupancy may be required depending on the configuration: rooms rented, owner occupancy, more than five rooms or ten occupants, units in buildings with three or more units, or prior non-residential use. The form does not collect these facts.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), FAQ 10",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "private_restrictions_review",
+      "category": "manual_review",
+      "message": "An L&I permit does not override prohibitions in your lease, HOA agreement, or similar contract. Review them separately; this tool does not read them.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), FAQ 11",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "property_compliance_review",
+      "category": "manual_review",
+      "message": "The license requires no outstanding L&I property violations, being current on City taxes, and a lead-free or lead-safe certification. This tool cannot check property records.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/get-a-limited-lodging-operator-license/",
+      "source_title": "Get a Limited Lodging Operator License — requirements",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-01",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "tax_review",
+      "category": "manual_review",
+      "message": "City Hotel Tax (8.5%) exempts stays of 31 or more consecutive days, while state hotel occupancy tax applies to stays under 30; booking agents may collect under agreement. The city tax page's 90-night licensing note conflicts with L&I licensing guidance and is not applied. No rate or exemption is calculated here.",
+      "source_url": "https://www.phila.gov/services/business-self-employment/business-taxes/hotel-tax/",
+      "source_title": "Philadelphia Department of Revenue, Hotel Tax",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-03",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "zoning_permit",
+      "category": "checklist",
+      "message": "Obtain the zoning permit for Household Living with accessory Limited Lodging before applying for the license; the permit identifies the approved unit.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), Zoning Permit Requirements and FAQ 8",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "business_registrations",
+      "category": "checklist",
+      "message": "Obtain a Commercial Activity License and a Business Income and Receipts Tax account before applying.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/get-a-limited-lodging-operator-license/",
+      "source_title": "Get a Limited Lodging Operator License — business registrations",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-01",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "operator_license",
+      "category": "checklist",
+      "message": "The license answer is self-reported and has not been checked. Obtain a Limited Lodging Operator License after passing an L&I inspection, and renew it annually with another inspection. It must be active before listing.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/get-a-limited-lodging-operator-license/",
+      "source_title": "Get a Limited Lodging Operator License (Code § 9-3909)",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-01",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "field": "permit_status",
+        "operator": "equals",
+        "value": "valid"
+      },
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "tenant_rental_license",
+      "category": "checklist",
+      "message": "A tenant operator needs an active Rental License for the property as part of the lease and a signed owner statement authorizing short-term rental.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/get-a-limited-lodging-operator-license/",
+      "source_title": "Get a Limited Lodging Operator License — tenant requirements",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-01",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        },
+        {
+          "field": "ownership_status",
+          "operator": "equals",
+          "value": "tenant"
+        }
+      ]
+    },
+    {
+      "id": "lead_certification",
+      "category": "checklist",
+      "message": "Provide a lead-free or lead-safe certification to the Department of Public Health; no license is issued or renewed without it.",
+      "source_url": "https://www.phila.gov/departments/department-of-records/regulations/limited-lodging-regulation_amended.pdf",
+      "source_title": "L&I/Health Regulations under §§ 9-3909 and 9-3910, Regulation No. 1",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-08",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "licensed_booking_agent",
+      "category": "checklist",
+      "message": "Advertise only through a licensed Limited Lodging and Hotels Booking Agent, and give the agent your valid L&I license.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), License Requirements",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "license_number_in_ads",
+      "category": "checklist",
+      "message": "Display your license number clearly in every advertisement for the unit.",
+      "source_url": "https://www.phila.gov/media/20250924082427/PZ_003_FAQ-Limited-Lodging-Rev-9.25.pdf",
+      "source_title": "L&I FAQ PZ_003 (Rev 9.2025), License Requirements",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-04",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "smoke_and_co_alarms",
+      "category": "checklist",
+      "message": "Install smoke alarms in each bedroom, in the hallway near bedrooms, and on each floor including basements, and CO alarms within 15 feet of every bedroom entrance or sleeping area.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/rent-your-property-short-term/",
+      "source_title": "Rent your property (short-term) — safety requirements",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "residential_character",
+      "category": "checklist",
+      "message": "Keep limited lodging accessory to the household: shared housekeeping facilities, no separate street-visible entrance solely for guests, no lodging signage, proper garbage containers, and no changes that make the home stop resembling a private residence.",
+      "source_url": "https://www.phila.gov/departments/department-of-records/regulations/limited-lodging-regulation_amended.pdf",
+      "source_title": "L&I/Health Regulations, Regulation No. 4 (§ 14-604(13)(b) inspection items)",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-08",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "guest_disclosures",
+      "category": "checklist",
+      "message": "Give renters the trash and recycling collection days and the owner's or designee's contact information; guests may have visitors only between 8 a.m. and midnight, and excessive noise is prohibited.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/rent-your-property-short-term/",
+      "source_title": "Rent your property (short-term) — guest disclosures",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "category": "checklist",
+      "message": "Keep records for one year showing primary-residence status, rental dates, and the number of guests. This tool does not collect them.",
+      "source_url": "https://www.phila.gov/services/permits-violations-licenses/rent-or-sell-property/rent-your-property-short-term/",
+      "source_title": "Rent your property (short-term) — recordkeeping",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-02",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "phl_use_category",
+          "operator": "equals",
+          "value": "limited_lodging"
+        }
+      ]
+    },
+    {
+      "id": "city_hotel_tax",
+      "category": "checklist",
+      "message": "Pay the City Hotel Tax (8.5% of the amount paid by guests) by the 15th of each month for the prior month, unless a booking agent has an agreement to collect and remit it for you.",
+      "source_url": "https://www.phila.gov/services/business-self-employment/business-taxes/hotel-tax/",
+      "source_title": "Philadelphia Department of Revenue, Hotel Tax",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-03",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "state_hotel_tax",
+      "category": "checklist",
+      "message": "Register for a Pennsylvania Sales, Use and Hotel Occupancy Tax License unless you exclusively use a booking site that confirms it collects and remits; the state rate is 6% plus 1% Philadelphia County hotel tax.",
+      "source_url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/sales-use-and-hotel-occupancy-tax/home-sharing",
+      "source_title": "PA Department of Revenue, Home-sharing/Third-party Broker Rentals",
+      "source_entry": "docs/sources/philadelphia-pa.md#phl-06",
+      "last_verified": "2026-11-03",
+      "when": [
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
+      ]
+    }
+  ]
+}

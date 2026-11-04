@@ -49,10 +49,22 @@ ACTION_TITLES = {
     "business_renewal": "Renew business registration annually", "ostr_renewal": "Renew approved OSTR certification after its two-year term",
     "taxes": "Review applicable taxes, collection and filing", "state_taxes": "Review state-administered taxes and exemptions",
     "business_property_tax": "Review business personal-property reporting and tax",
+    "permit": "Get a short-term rental permit for this unit", "listing_permit_number": "Show your permit number in every listing",
+    "placard": "Post the required placard inside the front door", "responder": "Stay reachable around the clock while rented",
+    "ledger_records": "Keep a two-year guest ledger", "no_exterior_signage": "Keep rental signage off the exterior",
+    "local_occupancy_tax": "Collect the local occupancy tax",
+    "zoning_permit": "Get the zoning permit first", "business_registrations": "Register your business with the city",
+    "operator_license": "Get a Limited Lodging Operator License", "tenant_rental_license": "Confirm the Rental License and owner authorization",
+    "lead_certification": "Provide a lead-safe certification", "licensed_booking_agent": "List only through a licensed booking agent",
+    "license_number_in_ads": "Show your license number in every listing", "smoke_and_co_alarms": "Install smoke and carbon monoxide alarms",
+    "residential_character": "Keep the home residential in character", "guest_disclosures": "Share house information with guests",
+    "city_hotel_tax": "File and pay the city hotel tax", "state_hotel_tax": "Register for and remit state hotel occupancy tax",
 }
-WHILE_HOSTING = {"fire_safety_posting", "safety_sign", "posted_safety_documents", "local_responder"}
+WHILE_HOSTING = {"fire_safety_posting", "safety_sign", "posted_safety_documents", "local_responder",
+                 "placard", "responder", "no_exterior_signage", "residential_character", "guest_disclosures"}
 ONGOING = {"records", "compliance_records", "quarterly_reports", "renewal", "business_renewal", "ostr_renewal",
-           "taxes", "state_taxes", "business_property_tax"}
+           "taxes", "state_taxes", "business_property_tax", "ledger_records", "local_occupancy_tax",
+           "city_hotel_tax", "state_hotel_tax"}
 
 
 def action_title(rule):

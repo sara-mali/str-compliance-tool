@@ -25,9 +25,9 @@
 <aside class="notice"><strong>A preliminary check, not legal approval.</strong><p>We check your answers against modeled rules. Property-specific reviews remain. No identifying documents are needed, and answers are not saved.</p></aside>
 {% if demo_mode %}<aside class="notice demo-notice"><strong>Fictional Example City — demonstration only.</strong><p>These invented rules do not apply to any real property or municipality.</p></aside>{% endif %}
 {% if not demo_mode %}<form id="address-lookup" action="{{ url_for('assessment.locate') }}" method="post" autocomplete="off"></form>{% endif %}
-{% if location_message %}<p class="notice" role="status">{{ location_message }}</p>{% endif %}
+<p id="location-message" class="notice" role="status" {% if not location_message %}hidden{% endif %}>{{ location_message or '' }}</p>
 {% if data_error %}<p class="notice" role="alert">{{ data_error }}</p>{% endif %}
-<form id="questionnaire" class="assessment-form" action="{{ url_for('assessment.results', demo=demo_mode) }}" method="post" novalidate>
+<form id="questionnaire" class="assessment-form" action="{{ url_for('assessment.results', demo=demo_mode) }}" method="post" novalidate data-start-step="{{ start_step }}">
   <nav class="step-progress" aria-label="Questionnaire sections"><ol>
     <li><span>1</span> Where</li><li><span>2</span> The property</li><li><span>3</span> How you'll rent</li><li><span>4</span> Your status</li>
   </ol></nav>

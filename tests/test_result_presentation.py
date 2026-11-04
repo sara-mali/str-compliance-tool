@@ -94,3 +94,12 @@ def test_each_checklist_item_has_its_own_source_date_and_transient_checkbox(clie
             assert rule.source_url in item and rule.last_verified in item
             checkbox = next(attrs for tag, attrs, _ in FormParser(item).controls if attrs.get("type") == "checkbox")
             assert "name" not in checkbox and "checked" not in checkbox
+
+
+def test_every_real_checklist_rule_has_a_short_action_title():
+    from app.services.result_presentation import ACTION_TITLES
+    from app.services.rule_loader import load_profiles
+    for profile in load_profiles():
+        for rule in profile["rules"]:
+            if rule["category"] == "checklist":
+                assert rule["id"] in ACTION_TITLES, (profile["id"], rule["id"])

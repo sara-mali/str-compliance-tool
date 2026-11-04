@@ -1,6 +1,7 @@
 from flask import Blueprint, current_app, render_template
 
 from app.services.assessment import available_profiles
+from app.services.states import STATE_NAMES
 
 main_bp = Blueprint("main", __name__)
 
@@ -13,8 +14,13 @@ def health():
 
 @main_bp.route("/")
 def index():
-    """Render the existing landing page."""
-    return render_template("index.html")
+    """Render the landing page with the currently supported real cities."""
+    profiles, _ = available_profiles(current_app.config["PROFILE_DIRECTORY"])
+    state_titles = {}
+    for name, abbreviation in STATE_NAMES.items():
+        state_titles.setdefault(abbreviation, name.title())
+    cities = [(p["name"], state_titles.get(p["state"], p["state"])) for p in profiles if p["kind"] != "example"]
+    return render_template("index.html", cities=cities)
 
 
 @main_bp.route("/example-rules")

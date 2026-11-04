@@ -4,7 +4,9 @@
 
 ## Location discovery, separate from assessment
 
-POST `/locate` sends an optional address to the Census Geocoder using a fixed HTTPS endpoint, bounded reads and a four-second timeout. It accepts exactly one well-formed match and resolves exact city/state aliases. No address, response body, coordinates or exception text is saved, logged, or echoed. Only the city/state reaches the questionnaire. Failed/ambiguous lookup leaves manual city/state entry available. This is a location suggestion, not property or jurisdiction-boundary verification.
+POST `/locate` sends an optional address to the Census Geocoder using a fixed HTTPS endpoint, bounded reads and a four-second timeout. It accepts exactly one well-formed match and resolves exact city/state aliases. No address, response body, coordinates or exception text is saved, logged, or echoed. Only the city/state reaches the questionnaire. Failed/ambiguous lookup leaves manual city/state entry available.
+
+POST `/suggest` (`services.address_suggest`) relays a partial address (4–200 characters) to Photon for up to five US suggestions, using the same fixed-endpoint, no-redirect, bounded-read and never-log rules. Any failure returns an empty list. A picked suggestion posts only city/state to `/check` with `located=yes`; a supported city opens at step 2. Tests and browser checks inject `ADDRESS_SUGGEST_OPENER` so no real request occurs. This is a location suggestion, not property or jurisdiction-boundary verification.
 
 ## Deterministic assessment
 

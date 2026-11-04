@@ -50,6 +50,32 @@ def san_francisco_answer_issues(facts):
     return tuple(issues)
 
 
+def princeton_answer_issues(facts):
+    """Flag Princeton arrangement and relationship mismatches without reclassifying."""
+    issues = []
+    arrangement, property_type = facts["princeton_arrangement"], facts["property_type"]
+    if facts["ownership_status"] != "tenant" and facts["princeton_lease_authorized"] is not None:
+        issues.append("Princeton long-term lessee answer was supplied without selecting Tenant; review the relationship and lease answers.")
+    if arrangement is not None and property_type is not None and (arrangement == "adu") != (property_type == "adu"):
+        issues.append("Princeton arrangement and property type differ on whether the offered unit is an ADU; review both answers.")
+    if arrangement == "second_unit" and property_type == "single_family":
+        issues.append("Princeton second-unit arrangement describes a two-family or multiple dwelling, but Single-family home was selected; review the property answers.")
+    return tuple(issues)
+
+
+def philadelphia_answer_issues(facts):
+    """Flag Philadelphia residency-path mismatches without choosing a license path."""
+    issues = []
+    ownership, category = facts["ownership_status"], facts["phl_use_category"]
+    if ownership != "owner" and facts["phl_owner_homestead"] is not None:
+        issues.append("Philadelphia owner homestead answer was supplied without selecting Owner; review the relationship and residency answers.")
+    if ownership != "tenant" and facts["phl_tenant_domicile"] is not None:
+        issues.append("Philadelphia tenant domicile answer was supplied without selecting Tenant; review the relationship and residency answers.")
+    if category == "visitor_accommodation" and True in (facts["phl_owner_homestead"], facts["phl_tenant_domicile"]):
+        issues.append("Philadelphia answers differ: you report living in the unit as its primary resident but chose the no-primary-resident (Visitor Accommodations) path. Review the use category.")
+    return tuple(issues)
+
+
 CITY_CONFIG = {
     "example_city": CityConfig(
         fields=(
@@ -100,6 +126,49 @@ CITY_CONFIG = {
         ),
         official_hosts=('content.boston.gov', 'www.boston.gov', 'malegislature.gov', 'codelibrary.amlegal.com'),
         answer_checks=(boston_answer_issues,),
+    ),
+    "princeton": CityConfig(
+        context_fields=('property_type',),
+        fields=(
+            Field("princeton_arrangement", "Which Princeton arrangement describes the offered unit?", options=(
+                ("principal_residence", "The offered unit is your principal residence"),
+                ("second_unit", "A second unit in the two-family or multiple dwelling where another unit is your principal residence"),
+                ("adu", "An ADU whose main one-family dwelling is your principal residence"),
+                ("none", "None of these")),
+                  group="princeton", section="property",
+                  hint="Choose Unknown if you cannot tell. Up to two units of a two-family or multiple dwelling may qualify."),
+            Field("princeton_residence_tests", "Does your principal residence meet all three Princeton tests?", "boolean", YES_NO,
+                  group="princeton", section="status",
+                  hint="You spend most non-working time there, it is the center of your domestic life, and it is the legal address on your driver's license, voter registration, or state ID."),
+            Field("princeton_lease_authorized", "If you are a tenant, is your tenancy at least six months and has the owner authorized short-term subletting?",
+                  "boolean", YES_NO, group="princeton", section="status",
+                  hint="Answer only if you rent the unit. Do not share your lease."),
+            Field("princeton_transition_permit", "Do you hold a Princeton transition permit (§ 16-88(c)) for this unit?", "boolean", YES_NO,
+                  group="princeton", section="status",
+                  hint="Only for units in STR use before the ordinance took effect whose operator applied within 30 days. It lasts 36 months."),
+        ),
+        official_hosts=('www.princetonnj.gov', 'princetonnj.gov', 'www.nj.gov'),
+        answer_checks=(princeton_answer_issues,),
+    ),
+    "philadelphia": CityConfig(
+        fields=(
+            Field("phl_use_category", "Does a primary resident live in the offered Philadelphia unit?", options=(
+                ("limited_lodging", "Yes — you live there as its primary resident (Limited Lodging)"),
+                ("visitor_accommodation", "No — no primary resident lives in the unit (Visitor Accommodations)")),
+                  group="philadelphia", section="rental",
+                  hint="In a duplex, answer about the unit you would rent, not the one you live in."),
+            Field("phl_owner_homestead", "If you own the unit, do you live there and are you entitled to the homestead exemption for it?",
+                  "boolean", YES_NO, group="philadelphia", section="status",
+                  hint="Answer only if you are the owner. This tool does not check property records."),
+            Field("phl_tenant_domicile", "If you rent the unit, is it your primary domicile for more than half the year, with the owner's written authorization for short-term rental?",
+                  "boolean", YES_NO, group="philadelphia", section="status",
+                  hint="Answer only if you are the tenant. Do not share your lease."),
+            Field("phl_unrelated_within_three", "Will no more than three unrelated people, including you and the guests, stay in the unit at one time?",
+                  "boolean", YES_NO, group="philadelphia", section="rental",
+                  hint="People related by blood, marriage, life partnership, adoption, or foster-child status are not counted as unrelated to each other. Do not list names or relationships."),
+        ),
+        official_hosts=('www.phila.gov', 'www.pa.gov'),
+        answer_checks=(philadelphia_answer_issues,),
     ),
 }
 

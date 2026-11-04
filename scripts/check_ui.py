@@ -16,13 +16,27 @@ from app import create_app
 from tests.test_boston_audit import boston_form
 from tests.test_san_francisco_audit import sf_form
 from tests.test_municipal_profiles import city_form
+from tests.test_princeton import princeton_form
+from tests.test_philadelphia import phl_form
 
 ORIGIN = "http://str-compass.test"
 
 
+def fake_photon(req, timeout):
+    """Fictional Photon results so browser checks never contact OpenStreetMap."""
+    from io import BytesIO
+    import json
+    rows = [("10", "Fictional Lane", "Princeton", "New Jersey", "08540"),
+            ("20", "Fictional Lane", "Philadelphia", "Pennsylvania", "19103"),
+            ("30", "Fictional Lane", "Trenton", "New Jersey", "08608")]
+    features = [{"properties": {"countrycode": "US", "housenumber": n, "street": st, "city": c, "state": state, "postcode": z}}
+                for n, st, c, state, z in rows]
+    return BytesIO(json.dumps({"features": features}).encode())
+
+
 def run(screenshots=None):
     from playwright.sync_api import sync_playwright
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "ADDRESS_SUGGEST_OPENER": fake_photon, "MAPBOX_ACCESS_TOKEN": None})
     client = app.test_client()
     checks = []
     errors = []
@@ -95,7 +109,50 @@ def run(screenshots=None):
         checks.append("JS navigation, all-questions escape, aliases, Back/city changes and unknown serialization")
         context.close()
 
-        forms = [boston_form(), sf_form(), city_form("NYC", "NY", permanent_occupant="yes", counted_guests="2")]
+        # Type-ahead: landing page pick posts only city/state and skips to The property.
+        context, page = open_page(browser)
+        page.goto(ORIGIN)
+        page.locator("#address").fill("Fictional Lane")
+        page.locator("#address-suggestions li").first.wait_for()
+        assert page.locator("#address").get_attribute("aria-expanded") == "true"
+        assert page.locator("#address-suggestions li").count() == 3
+        if screenshots:
+            screenshots.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(screenshots / "suggestions-1280-light.png"))
+        page.locator("#address-suggestions li", has_text="Princeton").click()
+        page.wait_for_url(ORIGIN + "/check")
+        assert page.locator("#municipality").input_value() == "Princeton"
+        assert page.locator('.form-step[data-step="1"]').is_visible()
+        assert page.locator("#princeton_arrangement").is_visible()
+        assert "City found" in page.locator("#location-message").inner_text()
+        # In-page pick with the keyboard switches city questions without a reload.
+        page.get_by_role("button", name="Back").click()
+        page.locator("#address").fill("Fictional Lane")
+        page.locator("#address-suggestions li").first.wait_for()
+        page.keyboard.press("ArrowDown")
+        page.keyboard.press("ArrowDown")
+        page.keyboard.press("Enter")
+        assert page.locator("#municipality").input_value() == "Philadelphia"
+        assert page.locator('.form-step[data-step="1"]').is_visible()
+        page.get_by_role("button", name="Continue").click()
+        assert page.locator("#phl_use_category").is_visible()
+        # Unsupported city stays on Where with a clear message.
+        page.get_by_role("button", name="Back").click()
+        page.get_by_role("button", name="Back").click()
+        page.locator("#address").fill("Fictional Lane")
+        page.locator("#address-suggestions li", has_text="Trenton").click()
+        assert page.locator('.form-step[data-step="0"]').is_visible()
+        assert "not yet supported" in page.locator("#location-message").inner_text()
+        page.locator("#address").fill("Fictional Lane")
+        page.locator("#address-suggestions li").first.wait_for()
+        page.keyboard.press("Escape")
+        assert page.locator("#address-panel").is_hidden()
+        assert context.cookies() == []
+        checks.append("Address suggestions: landing pick, keyboard pick, unsupported city, Escape")
+        context.close()
+
+        forms = [boston_form(), sf_form(), city_form("NYC", "NY", permanent_occupant="yes", counted_guests="2"),
+                 princeton_form(), phl_form()]
         for javascript in (True, False):
             for form in forms:
                 context, page = open_page(browser, javascript=javascript)
@@ -149,6 +206,14 @@ def run(screenshots=None):
                             page.get_by_text("Full rule-by-rule assessment", exact=True).click()
                         page.screenshot(path=str(screenshots / f"{kind}-{width}-{scheme}.png"), full_page=True)
                     checks.append(f"{width}px {scheme}: home, questionnaire and results without page overflow")
+                    for form in (princeton_form(), phl_form()):
+                        page.goto(ORIGIN + "/check")
+                        choose_city(page, form)
+                        page.get_by_role("button", name="Skip to all questions").click()
+                        fill(page, form)
+                        page.locator("#assess-submit").click()
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, scheme, form["municipality"])
+                        page.screenshot(path=str(screenshots / f"results-{form['municipality'].lower()}-{width}-{scheme}.png"), full_page=True)
                     context.close()
         browser.close()
     assert not errors, errors

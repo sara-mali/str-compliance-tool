@@ -67,3 +67,14 @@ assert 'name="test_fact"' in page and 'data-group="test_city"' in page
 '''
     result = subprocess.run([sys.executable, "-c", script], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("value", ["DC", "dc", "D.C.", "District of Columbia", "Washington, DC",
+                                   "Washington D.C.", "washington dc"])
+def test_district_of_columbia_normalizes(value):
+    assert normalize_state(value) == "DC"
+
+
+def test_washington_state_is_not_dc():
+    assert normalize_state("Washington") == "WA"
+    assert normalize_state("WA") == "WA"

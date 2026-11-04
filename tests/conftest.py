@@ -34,3 +34,25 @@ def no_test_network(monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail("Tests must mock network access")
     monkeypatch.setattr(socket, "create_connection", forbidden)
+    # A developer's real token must not change which provider tests exercise.
+    monkeypatch.delenv("MAPBOX_ACCESS_TOKEN", raising=False)
+
+
+@pytest.fixture
+def verified_copy(tmp_path):
+    """Copy shipped profiles to a test directory, marking drafts as verified there only."""
+    import json
+    from pathlib import Path
+    import shutil
+
+    def make(*profile_ids):
+        source = Path(__file__).resolve().parents[1] / "app" / "data" / "municipalities"
+        target = tmp_path / "municipalities"
+        shutil.copytree(source, target, dirs_exist_ok=True)
+        for profile_id in profile_ids:
+            path = target / f"{profile_id}.json"
+            profile = json.loads(path.read_text(encoding="utf-8"))
+            profile["verified"] = True
+            path.write_text(json.dumps(profile), encoding="utf-8")
+        return target
+    return make
