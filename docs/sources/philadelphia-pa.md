@@ -110,3 +110,11 @@ Proposed scope: ordinary residential stays of **fewer than 30 consecutive days**
 - The legislative-history URL attempted on 2026-10-14 (phila.legistar.com) returned an error and was not retried. A City Controller review (June 2026, controller.phila.gov) appeared in search but was not read or relied on.
 - No insurance requirement for Limited Lodging was found in the sources read. No annual night cap applies to Limited Lodging in these sources (PHL-03's 90-night sidebar is unreconciled).
 - Zoning overlays, council-district boundaries, building-code occupancy classification and property records were not researched. No property lookup or portal submission was performed.
+- **Legislative check, 2026-11-03 (not cited by any rule):**
+  - Bill 210081 (2021), the base limited-lodging and booking-agent ordinance, is now readable on Legistar (https://phila.legistar.com/ViewReport.ashx?M=R&N=Text&GID=30&ID=4334425&GUID=E80A0D6F-42C9-42F0-909E-EFCCA5D849F5&Title=Legislation+Text). It amends Chapter 9-3900, § A-906, § 14-604 and Chapter 19-2400, and confirms § 9-3909's primary-resident and Tenth District owner-only limits.
+  - **Bill 250329-AA**, which amends Chapter 9-3900, was enacted (passed 4/23/2026, signed 5/7/2026). Its text concerns rental licenses, a proactive inspection program, reporting and tenant remedies. It does **not** mention limited lodging or § 9-3909, so it is not reflected in any rule. It affects tenant operators indirectly through the underlying Rental License.
+  - Bill 250330-AA (Chapter 9-800, Landlord and Tenant; effective November 1, 2026) has no limited-lodging provisions.
+  - Bill 250042 (ADU changes to § 14-604) is in committee.
+  - A search-engine summary described a § 14-604 amendment requiring notice to building owners and residents about licensed limited-lodging units. No such bill was found on Legistar, and that claim is **unconfirmed**.
+  - The Legistar web API returned 403 (token required), so this check relied on site search and is not exhaustive.
+
