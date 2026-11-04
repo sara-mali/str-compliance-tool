@@ -1,6 +1,6 @@
 # Chicago, IL — STR source research
 
-Research access date: **2026-10-14**. Registry ID: `us-1714000`. Research only; no supported/verified profile or property conclusion. **11 substantive official sources reviewed**: eight published municipal-code sections, one county page and two state pages. Navigation indexes, failed requests and search excerpts are excluded. See the [audit](../verification-audits/chicago-il-audit.md).
+Research access date: **2026-10-14**; legislative-history update **2026-11-03** (see the final section). No profile drafted: current code text was unreadable on 2026-11-03. Registry ID: `us-1714000`. Research only; no supported/verified profile or property conclusion. **11 substantive official sources reviewed**: eight published municipal-code sections, one county page and two state pages. Navigation indexes, failed requests and search excerpts are excluded. See the [audit](../verification-audits/chicago-il-audit.md).
 
 Municipal entries below use Chicago's published code on American Legal Publishing, edition displayed as 2026 S-74. The [City Clerk's Municipal Code page](https://www.chicityclerk.com/about-city-government-chicago-city-council/municipal-code) was opened on 2026-10-14 and confirms the publisher link (provenance/navigation only, excluded from the substantive-source count). They are municipal legislative text, not publisher commentary; the publisher warns that adopted amendments may not yet be reflected.
 
@@ -108,3 +108,23 @@ Municipal entries below use Chicago's published code on American Legal Publishin
 On 2026-10-14, https://www.chicago.gov/city/en/depts/bacp/supp_info/sharedhousing.html returned a retrieval error. An attempted clerk route https://www.chicityclerk.com/legislation-records/municipal-code returned 404. Code URL https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2606111 also failed; its search excerpt was not used as tax authority. Chapter 4-16 and 3-24 navigation indexes were inspected but are not counted as substantive sources.
 
 Current agency process, full vacation-rental/operator licensing, minimum-stay implementing rules, insurance provisions, code amendments, tax surcharges, and live building/zone restrictions need follow-up. No property records or restricted systems were queried; no bypass was attempted.
+
+## Legislative history and access check, 2026-11-03
+
+Not cited by any rule; this section records what was checked so the next drafting pass starts from current law.
+
+- **Access:** the code pages above (codelibrary.amlegal.com) and BACP guidance PDFs on www.chicago.gov returned **HTTP 403** on 2026-11-03. No workaround was attempted. The CHI-01–CHI-08 code entries therefore cannot be re-dated and no Chicago profile was drafted.
+- **Official source used:** the City Clerk's eLMS public API (https://api.chicityclerkelms.chicago.gov, documented at /swagger.json). Matter records and signed-ordinance attachments are hosted by the Clerk.
+- **Enacted Chapter 4-14 / shared-housing ordinances found** (status and final action read from eLMS):
+  - O2016-5111 — passed 2016-06-22: base shared housing and vacation rental regulation (Titles 2, 3, 4, 17).
+  - SO2016-8627 — passed as substitute 2017-02-22: legal duties for B&Bs, vacation rentals and shared housing units (Chs. 4-6, 4-13, 4-14).
+  - O2018-4988 — passed 2018-07-25: § 3-24-030 surcharge for vacation rentals and shared housing units.
+  - SO2020-3986 — passed 2020-09-09: licensing fees and operating regulations for shared housing (Chs. 4-5, 4-6, 4-13, 4-14, 4-16, 4-17).
+  - O2021-921 — passed 2021-03-24: moved full-force dates for certain registered-shared-housing requirements to June 1, 2021.
+  - O2024-0013531 — passed 2025-01-15: § 17-13-1003-M allows shared housing units in nonconforming owner-occupied dwelling units in M districts.
+  - **SO2024-0013637 — passed 2025-05-21**: amends §§ 4-13-240 (intermediary reports become monthly; aldermanic reports quarterly), 4-13-260 (ineligibility conditions), 4-14-020(b)(5) (registration disclosure of whether the unit is the host's primary residence) and 4-14-040 (listing duties), among others. The signed copy is a scanned image; underlined insertions and struck deletions did not extract, so its full effect was **not** determined.
+- **Not law:** O2020-3457, O2022-2967 and O2023-1017 show "Failed to Pass" (filed 2023-05-24/25).
+- **Pending:** O2025-0021710 (shared-housing license fees, §§ 4-5-010, 4-14-100) is in committee; the 2027 Revenue Ordinance (O2026-0029643) and 2027 Code Corrections (O2026-0029649) amend Titles 3 and 4 and are in committee.
+- **Address-dependent restrictions are active:** many precinct-level "Restricted Residential Zone" designations prohibiting additional shared housing passed in 2026 (for example 31st Ward precincts, O2026-0028773–28807, final 2026-10-14). SR2025-0021045 put a 26th Ward shared-housing question on the **November 3, 2026** ballot.
+
+**Next step:** obtain the current codified §§ 4-14-010–4-14-060 and the BACP registration guide/rules (e.g., saved by a person from a browser), re-date CHI entries, then draft. Precinct restrictions must be a standing manual review.

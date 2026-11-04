@@ -38,7 +38,7 @@ Proposed scope: ordinary residential stays of **30 consecutive nights or fewer**
 - **Accessed:** 2026-11-03; HTML read.
 - **Supported observation:** Release dated Friday, March 13, 2026 announcing the **introduction** of the Short-Term Rental Regulation Amendment Act of 2026 (Bill 26-647). Proposed: renters may host at their primary residence (not if rent-stabilized or barred by lease); a license for a second owned property with a 90-night limit if unoccupied; a special-event license; one consolidated endorsement replacing Short-Term Rental / Vacation Rental. It describes a proposal, not enacted law.
 - **Current questionnaire/schema:** Cited only by the standing `pending_legislation_review` rule; no operative rule is drawn from it.
-- **Uncertainty/manual review:** The Council LIMS page for B26-0647 returned only a JavaScript shell and its API requires a token (2026-11-03). Enactment status is **unknown**; the D.C. Code chapter (DC-02) shows no 2026 amendment.
+- **Uncertainty/manual review:** The Council LIMS page for B26-0647 returned only a JavaScript shell and its API requires a token (2026-11-03). Enactment status is **unknown**; the D.C. Code chapter (DC-02) shows no 2026 amendment. Further official check on 2026-11-03: the Council's weekly legislative summary (https://dccouncil.gov/week-3-30-2026-4-3-2026/) records the bill's introduction (3/13/2026) and sequential referral to the Committee on Public Works and Operations and the Committee of the Whole (circulated 3/30/2026). A site-restricted search of dccouncil.gov and lims.dccouncil.gov found no hearing, markup, vote or enactment, and the September 21–25, 2026 weekly page does not mention it. **Best available evidence: still in committee, not enacted** — but absence of a record is not proof, so the standing review remains.
 
 <a id="dc-04"></a>
 
@@ -66,7 +66,7 @@ Proposed scope: ordinary residential stays of **30 consecutive nights or fewer**
 - **Official URL:** https://code.dccouncil.gov/us/dc/council/code/sections/30-201.02
 - **Accessed:** 2026-11-03; HTML read.
 - **Supported requirements:** Basic business license with Short-Term Rental endorsement. The property must be the host's primary residence. Liability insurance of **at least $500,000, which may be provided by the booking service**; the Mayor may adjust the minimum by rulemaking. 24-hour emergency contact. Multiple rentals (bedrooms, in-law suites) at one property are permitted subject to occupancy limits.
-- **Uncertainty/manual review:** DLCP (DC-01) states $250,000, consistent with an adjustment by rulemaking, but the rule text (14 DCMR 9901) was not readable (2026-10-14). The insurance checklist states both figures.
+- **Uncertainty/manual review:** Resolved by DC-08: 14 DCMR § 9901.3 sets the current minimum at $250,000.
 
 <a id="dc-07"></a>
 
@@ -77,8 +77,19 @@ Proposed scope: ordinary residential stays of **30 consecutive nights or fewer**
 - **Accessed:** 2026-11-03; HTML read.
 - **Supported requirements:** The applicant provides evidence of compliance with § 30-201.02 and, for property in a condominium, cooperative or homeowner association, **proof that the association permits short-term rental**; states the number of rentals at the property; pays the fee.
 
+<a id="dc-08"></a>
+
+### DC-08 — 14 DCMR § 9901, Requirements for Short-Term Rental
+
+- **Publisher:** DC Office of Documents and Administrative Issuances, DC Municipal Regulations (DCRegs); adopted rule R0050772, source Final Rulemaking 68 DCR 012598 (December 3, 2021).
+- **Official URL:** https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=14-9901
+- **Accessed:** 2026-11-03; the section page's "View Text" link for the adopted rule (R0050772, effective 12/3/2021) returned the official rule text as a Word document, converted to text locally and read in full.
+- **Supported requirements:** § 9901.1–.2: Short-Term Rental and Vacation Rental endorsements. **§ 9901.3: liability insurance of at least $250,000, which may be provided by the booking service.** § 9901.4: 24-hour phone. **§ 9901.5: the property shall be owned by the host and be the host's primary residence.** § 9901.6: clean between guests (linens and towels); post the license and the 24-hour number inside; working smoke detector outside the sleeping area and on all habitable floors; CO detector on all habitable floors; unobstructed egress; at least one accessible portable fire extinguisher. § 9901.7: list only where the endorsement number is displayed; hosts not using a booking service give the number to guests directly. § 9901.8: keep two years of booking records (endorsement number, dates, booking service, whether a vacation rental, number of guests, number of bedrooms). § 9901.11: pay transient lodging taxes, collected and remitted on the host's behalf by a booking service or person. § 9901.12: maximum of 8 guests, or 2 per bedroom, whichever is greater.
+- **Current questionnaire/schema:** Resolves the insurance discrepancy between DC-01 and DC-06 in favor of $250,000 (the rulemaking adjustment authorized by § 30-201.02), and confirms ownership as a requirement.
+- **Uncertainty/manual review:** None beyond the pending legislation noted at DC-03.
+
 ## Incomplete official documents and follow-up
 
-- 14 DCMR § 9901 (regulation body) — not readable on 2026-10-14; not retried.
+- 14 DCMR § 9901 — unreadable on 2026-10-14; read on 2026-11-03 (DC-08).
 - Bill B26-0647 status — unreadable (see DC-03). If enacted, tenant and second-property rules would change and this profile must be revised.
 - No zoning, building, or rent-stabilization research was needed for current law, which limits hosting to homestead-eligible owners; these become relevant if B26-0647 is enacted.

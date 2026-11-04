@@ -123,7 +123,7 @@ def test_other_relationship_and_suspended_need_review(assess):
 def test_checklists_cite_code_or_agency(assess):
     result = assess(permit_status="none")
     assert rule(result, "license_endorsement").outcome == "pending"
-    assert "$250,000" in rule(result, "insurance").message and "$500,000" in rule(result, "insurance").message
+    assert "$250,000" in rule(result, "insurance").message and "9901.3" in rule(result, "insurance").source_title
     for rule_id in ("clean_hands", "housing_code_certification", "safety_equipment", "posted_license_and_phone",
                     "listing_number", "booking_records", "lodging_taxes", "renewal"):
         assert rule(result, rule_id).outcome == "pending"

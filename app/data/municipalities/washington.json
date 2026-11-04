@@ -41,10 +41,10 @@
     {
       "id": "owner_host",
       "category": "eligibility",
-      "message": "Under current law, the host must be a natural person hosting at their own primary residence, defined as a property eligible for the homestead deduction, which only owners can claim. Tenants cannot currently obtain a license; a 2026 bill proposing renter hosting has not been confirmed as enacted.",
-      "source_url": "https://dlcp.dc.gov/page/operating-short-term-rental-district-columbia",
-      "source_title": "DLCP, Operating a Short-Term Rental — eligibility; D.C. Code § 30-201.01",
-      "source_entry": "docs/sources/washington-dc.md#dc-01",
+      "message": "The property must be owned by the host and be the host's primary residence (eligible for the homestead deduction). Tenants cannot currently obtain a license; a 2026 bill proposing renter hosting has not been confirmed as enacted.",
+      "source_url": "https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=14-9901",
+      "source_title": "14 DCMR § 9901.5; D.C. Code § 30-201.01",
+      "source_entry": "docs/sources/washington-dc.md#dc-08",
       "last_verified": "2026-11-03",
       "condition": {
         "field": "ownership_status",
@@ -346,10 +346,10 @@
     {
       "id": "insurance",
       "category": "checklist",
-      "message": "Maintain liability insurance; a booking service may provide it. DLCP lists a $250,000 minimum, while the Code sets $500,000 subject to adjustment by rulemaking. Confirm the current amount. Your answer is self-reported.",
-      "source_url": "https://code.dccouncil.gov/us/dc/council/code/sections/30-201.02",
-      "source_title": "D.C. Code § 30-201.02; DLCP guidance",
-      "source_entry": "docs/sources/washington-dc.md#dc-06",
+      "message": "Maintain liability insurance of at least $250,000 for the short-term rental; a booking service may provide it. Your answer is self-reported; policy terms have not been checked.",
+      "source_url": "https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=14-9901",
+      "source_title": "14 DCMR § 9901.3",
+      "source_entry": "docs/sources/washington-dc.md#dc-08",
       "last_verified": "2026-11-03",
       "condition": {
         "field": "insurance_confirmed",
@@ -414,10 +414,10 @@
     {
       "id": "safety_equipment",
       "category": "checklist",
-      "message": "Keep working smoke and carbon monoxide detectors, a fire extinguisher, and unobstructed egress, and clean between guests.",
-      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
-      "source_title": "D.C. Code § 30-201.06(a)",
-      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "message": "Keep a working smoke detector outside the sleeping area and on every habitable floor, a carbon monoxide detector on every habitable floor, at least one accessible fire extinguisher, and unobstructed egress; clean and change linens between guests.",
+      "source_url": "https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=14-9901",
+      "source_title": "14 DCMR § 9901.6",
+      "source_entry": "docs/sources/washington-dc.md#dc-08",
       "last_verified": "2026-11-03",
       "when": [
         {
@@ -477,10 +477,10 @@
     {
       "id": "booking_records",
       "category": "checklist",
-      "message": "Keep records of each booking for two years. This tool does not collect them.",
-      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
-      "source_title": "D.C. Code § 30-201.06(c)",
-      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "message": "Keep two years of booking records: endorsement number, dates, booking service, whether it was a vacation rental, number of guests, and number of bedrooms. This tool does not collect them.",
+      "source_url": "https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=14-9901",
+      "source_title": "14 DCMR § 9901.8",
+      "source_entry": "docs/sources/washington-dc.md#dc-08",
       "last_verified": "2026-11-03",
       "when": [
         {

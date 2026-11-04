@@ -209,7 +209,7 @@ CITY_CONFIG = {
                   group="washington", section="status",
                   hint="Only for work outside DC or serious health treatment for more than 90 days a year."),
         ),
-        official_hosts=('dlcp.dc.gov', 'code.dccouncil.gov', 'otr.cfo.dc.gov'),
+        official_hosts=('dlcp.dc.gov', 'code.dccouncil.gov', 'otr.cfo.dc.gov', 'dcregs.dc.gov'),
         answer_checks=(washington_answer_issues,),
     ),
     "austin": CityConfig(
