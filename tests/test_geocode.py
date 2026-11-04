@@ -101,5 +101,5 @@ def test_lookup_failure_keeps_manual_path_and_results_never_geocode(client, monk
 def test_census_dc_match_maps_to_district_not_washington_state(city):
     result = lookup_jurisdiction("1 Fictional Ave NW", load_profiles(),
                                  opener=lambda *a, **k: BytesIO(json.dumps(payload(city, "DC")).encode()))
-    assert (result.municipality, result.state) == (city, "DC")
+    assert (result.municipality, result.state) == ("Washington", "DC")
     assert result.message is None

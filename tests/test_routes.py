@@ -215,7 +215,7 @@ def test_demo_is_explicit_and_does_not_assess_real_cities(client, example_form):
 
 
 @pytest.mark.parametrize("city,state", [("Trenton", "NJ"), ("Pittsburgh", "PA"), ("Princeton", "PA"),
-                                        ("Washington", "DC"), ("Washington", "District of Columbia")])
+                                        ("Chicago", "IL"), ("Washington", "WA"), ("Austin", "MN")])
 def test_unprofiled_real_cities_are_not_yet_supported(client, city, state):
     page = client.post("/results", data={"municipality": city, "state": state, "stay_length": "3",
                                          "accommodation_type": "residential"}).get_data(as_text=True)

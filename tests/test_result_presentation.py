@@ -103,3 +103,15 @@ def test_every_real_checklist_rule_has_a_short_action_title():
         for rule in profile["rules"]:
             if rule["category"] == "checklist":
                 assert rule["id"] in ACTION_TITLES, (profile["id"], rule["id"])
+
+
+def test_shared_rule_ids_do_not_show_another_citys_license_name():
+    from app.services.result_presentation import ACTION_TITLES
+    from app.services.rule_loader import load_profiles
+    city_terms = {"Limited Lodging": "philadelphia", "DLCP": "washington", "Austin": "austin", "OSTR": "san_francisco"}
+    for profile in load_profiles():
+        for rule in profile["rules"]:
+            title = ACTION_TITLES.get(rule["id"], "")
+            for term, owner in city_terms.items():
+                if term in title:
+                    assert profile["id"] == owner, (profile["id"], rule["id"], title)

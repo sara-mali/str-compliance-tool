@@ -8,9 +8,9 @@
     "ATX"
   ],
   "kind": "verified_municipality",
-  "verified": false,
+  "verified": true,
   "last_verified": "2026-11-03",
-  "scope": "Rentals of a housing unit or part of one for less than 30 consecutive days within the City of Austin's licensing jurisdiction, under Chapter 4-23 as replaced by Ordinance 20250911-012. Austin has no primary-residence requirement, annual night cap, or guest cap in this chapter. This limited profile cannot resolve property-specific requirements, and passing its checks is not legal approval.",
+  "scope": "Rentals of a housing unit or part of one for less than 30 consecutive days within the City of Austin's licensing jurisdiction, under Chapter 4-23 as replaced by Ordinance 20250911-012. Chapter 4-23 has no primary-residence requirement, annual night cap, or guest cap; other laws still apply. This limited profile cannot resolve property-specific requirements, and passing its checks is not legal approval.",
   "required_fields": [],
   "summary": [
     {
@@ -29,7 +29,7 @@
       "category": "eligibility",
       "message": "The operator must own or lease the housing unit operated as a short-term rental. You do not need to live there. Your answer is self-reported.",
       "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
-      "source_title": "Ord. 20250911-012, City Code § 4-23-31(A)",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-31(A); Part 3",
       "source_entry": "docs/sources/austin-tx.md#aus-05",
       "last_verified": "2026-11-03",
       "condition": {
@@ -58,6 +58,11 @@
             "owner",
             "tenant"
           ]
+        },
+        {
+          "field": "austin_existing_license",
+          "operator": "equals",
+          "value": false
         }
       ]
     },
@@ -342,7 +347,19 @@
       }
     },
     {
-      "id": "operator_license",
+      "id": "other_laws_review",
+      "category": "manual_review",
+      "message": "Operators must comply with all local, state, and federal laws and ensure guests do too. Chapter 4-23 sets no guest cap, but general zoning, building, and dwelling-occupancy rules still apply and are not evaluated here.",
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
+      "source_title": "Ord. 20250911-012, City Code § 4-23-34(A)",
+      "source_entry": "docs/sources/austin-tx.md#aus-05",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
+      "id": "austin_operator_license",
       "category": "checklist",
       "message": "The license answer is self-reported and has not been checked. Each short-term rental needs its own operator's license, valid up to two years and not transferable with the property.",
       "source_url": "https://services.austintexas.gov/edims/document.cfm?id=459690",
@@ -548,7 +565,7 @@
     {
       "id": "city_hotel_tax",
       "category": "checklist",
-      "message": "In full-purpose jurisdiction, Austin's hotel occupancy tax is 11% (9% occupancy plus 2% venue tax), reported and paid quarterly. Platforms that collect payment remit it for you, but you still file the quarterly report, including zero reports, and collect it yourself on direct bookings.",
+      "message": "In full-purpose jurisdiction, Austin's hotel occupancy tax is 11% (9% occupancy plus 2% venue tax), reported and paid quarterly. Platforms that collect payment remit it on your behalf; collect and remit it yourself on direct bookings.",
       "source_url": "https://www.austintexas.gov/page/hotel-and-rental-tax",
       "source_title": "City of Austin, Hotel and Rental Tax",
       "source_entry": "docs/sources/austin-tx.md#aus-06",

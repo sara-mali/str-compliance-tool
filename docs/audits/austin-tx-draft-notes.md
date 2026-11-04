@@ -2,7 +2,7 @@
 
 Prepared **2026-11-03** for [`app/data/municipalities/austin.json`](../../app/data/municipalities/austin.json) against the [source log](../sources/austin-tx.md). The earlier readiness audit is in [verification-audits](../verification-audits/austin-tx-audit.md).
 
-**Status: `"verified": false`.** The app returns *Not yet supported* for Austin until the project owner reviews the sources and flips the flag. Behavior is tested on a test copy only.
+**Status update (2026-11-04): `"verified": true`.** At the project owner's request, each rule was re-checked against the source texts read on 2026-11-03, fixes were applied (see "Review, 2026-11-04" below), and the profile was activated. This is a careful source review, not legal advice; the open items below remain.
 
 The controlling text is the **signed Ordinance 20250911-012** (AUS-05), which replaced Chapter 4-23 effective October 1, 2025 and was read in full. It is cross-checked against the city's STR page (AUS-01), which matches it on every point modeled. The codified chapter on Municode was unreadable, so later amendments (if any) are unverified.
 
@@ -26,6 +26,15 @@ The controlling text is the **signed Ordinance 20250911-012** (AUS-05), which re
 | `jurisdiction_review` | review (standing) | AUS-01 | High | Full purpose, limited purpose and ETJ depend on the address. |
 | `violations_certification_review` | review (standing) | § 4-23-41 | High | — |
 | Checklists | checklist | AUS-05, AUS-01, AUS-03, AUS-06 | High | City HOT 11% (9% + 2% venue), quarterly (AUS-06); state 6% (AUS-03). |
+
+## Review, 2026-11-04
+
+- `owns_or_leases` now excludes grandfathered licenses: Part 3(D) exempts renewed pre-October-2025 licenses from all of § 4-23-31, including (A).
+- `city_hotel_tax` text was trimmed to what its cited page (AUS-06) states.
+- Added the standing `other_laws_review` (§ 4-23-34(A)). Chapter 4-23 has no guest cap, but general zoning, building and dwelling-occupancy limits (not readable on Municode) still apply.
+- Removed an answer check that sent users to review for answering the always-shown individual-owner question on a 4+ unit site.
+- The spacing question now counts only other sites with three or fewer units, following § 4-23-31(C)'s "except as provided in (D)". Confidence: medium.
+- Ten realistic scenarios (non-resident investor, LLC with a corporate member, three STRs on a duplex-plus-ADU site, tenant operator, 20-unit building) each produced the expected verdict.
 
 ## Not modeled
 

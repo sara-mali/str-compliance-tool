@@ -63,6 +63,7 @@ ACTION_TITLES = {
     "housing_code_certification": "Self-certify housing code compliance", "safety_equipment": "Keep detectors, extinguisher and exits ready",
     "posted_license_and_phone": "Post your license and a 24-hour contact number", "booking_records": "Keep two years of booking records",
     "lodging_taxes": "Confirm transient lodging taxes are collected",
+    "austin_operator_license": "Get an Austin short-term rental operator's license",
     "tenant_authorization": "Get owner authorization and show you pay utilities", "safety_checklist": "Complete the safety checklist",
     "local_contact": "Designate a local contact who can respond within two hours", "information_packet": "Give guests the City information packet",
     "noise_limits": "Follow the noise limits", "shared_space_standards": "Give guests a private bedroom and a full bathroom",

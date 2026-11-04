@@ -1,7 +1,7 @@
 # Washington, DC — STR source research
 
 Research access date: **2026-11-03** (initial research 2026-10-14; cited entries re-read 2026-11-03). Registry ID: `us-1150000`.
-Status: **draft profile** (`app/data/municipalities/washington.json`, `"verified": false`) pending owner review. Not a finding of legal eligibility. See the [2026-10-14 research audit](../verification-audits/washington-dc-audit.md) and the [2026-11-03 draft notes](../audits/washington-dc-draft-notes.md).
+Status: **profile in use** (`app/data/municipalities/washington.json`, `"verified": true` on 2026-11-04 after a rule-by-rule source review requested by the project owner). Not a finding of legal eligibility. See the [2026-10-14 research audit](../verification-audits/washington-dc-audit.md) and the [2026-11-03 draft notes](../audits/washington-dc-draft-notes.md).
 
 Proposed scope: ordinary residential stays of **30 consecutive nights or fewer** (DC-01). The D.C. Code chapter itself defines no night threshold (DC-06), so 31+ nights go to review rather than being presumed out of scope.
 

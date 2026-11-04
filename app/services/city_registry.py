@@ -92,8 +92,6 @@ def austin_answer_issues(facts):
     if facts["austin_site_type"] in {"four_plus_residential", "four_plus_mixed_use"} and facts["property_type"] in {
             "single_family", "two_family", "three_family"}:
         issues.append("Austin site type lists four or more housing units, but the property type describes a smaller building; review both answers.")
-    if facts["austin_individual_owner"] is not None and facts["austin_site_type"] not in {None, "three_or_fewer"}:
-        issues.append("Austin individual-ownership answer applies only to sites with three or fewer units; review the site type.")
     return tuple(issues)
 
 
@@ -228,7 +226,7 @@ CITY_CONFIG = {
                   minimum=1, maximum=100, group="austin", section="rental"),
             Field("austin_other_site_within_1000ft", "Do you operate or plan another Austin short-term rental on a different site within 1,000 feet?",
                   "boolean", YES_NO, group="austin", section="rental",
-                  hint="Count rentals held through a trust or LLC you participate in."),
+                  hint="Count only other sites with three or fewer housing units, including rentals held through a trust or LLC you participate in."),
             Field("austin_existing_license", "Was this unit covered by an Austin STR license valid on September 30, 2025 that has been renewed on time?",
                   "boolean", YES_NO, group="austin", section="status",
                   hint="Those licenses keep the older eligibility rules while renewed at least 30 days before expiring."),

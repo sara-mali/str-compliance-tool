@@ -43,7 +43,8 @@ def test_request_is_bounded_and_identifies_the_app():
     ("Philadelphia", "Pennsylvania", "Philadelphia", True),
     ("Brooklyn", "New York", "New York City", True),
     ("Trenton", "New Jersey", "Trenton", False),
-    ("Washington", "District of Columbia", "Washington", False),
+    ("Washington", "District of Columbia", "Washington", True),
+    ("Chicago", "Illinois", "Chicago", False),
 ])
 def test_cities_resolve_through_exact_profile_aliases(city, state, expected, supported):
     result = suggest_addresses("10 Fictional Lane", load_profiles(), opener=fake(feature(city, state)))[0]
@@ -162,7 +163,9 @@ def test_mapbox_query_parameters():
     (mapbox_feature(place="Brooklyn", region_code="NY", region="New York",
                     full="1 Fictional Avenue, Brooklyn, New York 11201, United States"), ("New York City", True)),
     (mapbox_feature(place="Washington", region_code="DC", region="District of Columbia",
-                    full="1 Fictional Avenue NW, Washington, District of Columbia 20001, United States"), ("Washington", False)),
+                    full="1 Fictional Avenue NW, Washington, District of Columbia 20001, United States"), ("Washington", True)),
+    (mapbox_feature(place="Chicago", region_code="IL", region="Illinois",
+                    full="1 Fictional Street, Chicago, Illinois 60601, United States"), ("Chicago", False)),
 ])
 def test_mapbox_cities_resolve_through_profile_aliases(feature, expected):
     result = suggest_addresses("1 Fictional", load_profiles(), opener=routed(mapbox=[feature]), mapbox_token="pk.t")[0]

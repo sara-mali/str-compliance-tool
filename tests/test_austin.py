@@ -1,4 +1,4 @@
-"""Austin draft profile: shipped unverified; behavior tested on a verified copy."""
+"""Austin profile: sourced boundaries, unknowns, scope and geocode aliases."""
 
 from copy import deepcopy
 from io import BytesIO
@@ -37,11 +37,10 @@ def rule(result, rule_id):
     return next(item for item in result.results if item.id == rule_id)
 
 
-def test_shipped_profile_is_unverified_and_unsupported(client):
-    assert next(p for p in load_profiles() if p["id"] == "austin")["verified"] is False
-    assert find_profile(load_profiles(), "Austin", "TX") is None
-    assert assess_submission(austin_form())[0].status == "unsupported_municipality"
-    assert 'name="austin_site_type"' not in client.get("/check").get_data(as_text=True)
+def test_shipped_profile_is_supported(client):
+    assert find_profile(load_profiles(), "Austin", "Texas")["verified"] is True
+    assert assess_submission(austin_form())[0].status == "eligible_pending_requirements"
+    assert 'name="austin_site_type"' in client.get("/check").get_data(as_text=True)
 
 
 def test_verified_copy_renders_austin_questions(directory):
@@ -137,7 +136,7 @@ def test_other_relationship_needs_review(assess):
 def test_checklists_and_standing_reviews(assess):
     result = assess(permit_status="none", rental_type="private_room")
     assert result.status == "eligible_pending_requirements"
-    for rule_id in ("operator_license", "license_number_in_ads", "safety_checklist", "local_contact",
+    for rule_id in ("austin_operator_license", "license_number_in_ads", "safety_checklist", "local_contact",
                     "information_packet", "noise_limits", "shared_space_standards", "update_information",
                     "city_hotel_tax", "state_hotel_tax"):
         assert rule(result, rule_id).outcome == "pending", rule_id
@@ -146,12 +145,26 @@ def test_checklists_and_standing_reviews(assess):
     assert rule(assess(), "shared_space_standards").outcome == "not_applicable"
 
 
-@pytest.mark.parametrize("changes,text", [
-    ({"austin_site_type": "four_plus_residential"}, "four or more housing units, but the property type"),
-    ({"austin_site_type": "four_plus_mixed_use", "property_type": "apartment"}, "applies only to sites with three or fewer"),
-])
-def test_answer_consistency_checks(assess, changes, text):
-    assert any(text in item for item in assess(**changes).unresolved)
+def test_answer_consistency_checks(assess):
+    result = assess(austin_site_type="four_plus_residential")
+    assert any("four or more housing units, but the property type" in item for item in result.unresolved)
+
+
+def test_extra_individual_answer_on_large_site_does_not_block(assess):
+    result = assess(austin_site_type="four_plus_mixed_use", property_type="apartment", austin_individual_owner="yes")
+    assert result.status == "eligible_pending_requirements" and not result.unresolved
+
+
+def test_grandfathered_license_is_exempt_from_all_eligibility_limits(assess):
+    result = assess(austin_existing_license="yes", ownership_status="other")
+    assert rule(result, "owns_or_leases").outcome == "not_applicable"
+    assert not any(item.outcome == "fail" for item in result.results)
+
+
+def test_other_laws_review_prevents_a_no_limits_reading(assess):
+    result = assess(guest_count="30")
+    assert rule(result, "other_laws_review") in result.standing_reviews
+    assert "occupancy" in rule(result, "other_laws_review").message
 
 
 def test_city_fields_do_not_leak(verified_copy):

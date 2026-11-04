@@ -17,7 +17,7 @@
     "Navy Yard"
   ],
   "kind": "verified_municipality",
-  "verified": false,
+  "verified": true,
   "last_verified": "2026-11-03",
   "scope": "Ordinary residential stays of 30 consecutive nights or fewer in the District of Columbia under current law, which limits hosting to homeowners at their homestead-eligible primary residence. A 2026 bill that would change these rules has not been confirmed as enacted. This limited profile cannot resolve property-specific requirements, and passing its checks is not legal approval.",
   "required_fields": [],
@@ -456,10 +456,10 @@
     {
       "id": "listing_number",
       "category": "checklist",
-      "message": "List only on booking services that display your endorsement number in the listing.",
-      "source_url": "https://code.dccouncil.gov/us/dc/council/code/titles/30/chapters/2/index.full.html",
-      "source_title": "D.C. Code § 30-201.06(b)",
-      "source_entry": "docs/sources/washington-dc.md#dc-02",
+      "message": "List only on booking services that display your endorsement number in the listing; if you take bookings without a booking service, give the number directly to prospective guests.",
+      "source_url": "https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=14-9901",
+      "source_title": "14 DCMR § 9901.7; D.C. Code § 30-201.06(b)",
+      "source_entry": "docs/sources/washington-dc.md#dc-08",
       "last_verified": "2026-11-03",
       "when": [
         {

@@ -1,7 +1,7 @@
 # Austin, TX — STR source research
 
 Research access date: **2026-11-03** (initial research 2026-10-14; cited entries re-read 2026-11-03). Registry ID: `us-4805000`.
-Status: **draft profile** (`app/data/municipalities/austin.json`, `"verified": false`) pending owner review. Not a finding of legal eligibility. See the [2026-10-14 research audit](../verification-audits/austin-tx-audit.md) and the [2026-11-03 draft notes](../audits/austin-tx-draft-notes.md).
+Status: **profile in use** (`app/data/municipalities/austin.json`, `"verified": true` on 2026-11-04 after a rule-by-rule source review requested by the project owner). Not a finding of legal eligibility. See the [2026-10-14 research audit](../verification-audits/austin-tx-audit.md) and the [2026-11-03 draft notes](../audits/austin-tx-draft-notes.md).
 
 Proposed scope: rental of a housing unit or part of one for **less than 30 consecutive days** (§ 4-23-1(12)), excluding extensions of an existing 30+ day agreement and rentals between parties to the unit's sale. Licensing applies in Austin's full- and limited-purpose jurisdiction; the ETJ needs no license (AUS-01).
 

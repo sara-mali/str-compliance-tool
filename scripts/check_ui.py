@@ -18,6 +18,8 @@ from tests.test_san_francisco_audit import sf_form
 from tests.test_municipal_profiles import city_form
 from tests.test_princeton import princeton_form
 from tests.test_philadelphia import phl_form
+from tests.test_washington import dc_form
+from tests.test_austin import austin_form
 
 ORIGIN = "http://str-compass.test"
 
@@ -152,7 +154,7 @@ def run(screenshots=None):
         context.close()
 
         forms = [boston_form(), sf_form(), city_form("NYC", "NY", permanent_occupant="yes", counted_guests="2"),
-                 princeton_form(), phl_form()]
+                 princeton_form(), phl_form(), dc_form(), austin_form()]
         for javascript in (True, False):
             for form in forms:
                 context, page = open_page(browser, javascript=javascript)
@@ -206,7 +208,7 @@ def run(screenshots=None):
                             page.get_by_text("Full rule-by-rule assessment", exact=True).click()
                         page.screenshot(path=str(screenshots / f"{kind}-{width}-{scheme}.png"), full_page=True)
                     checks.append(f"{width}px {scheme}: home, questionnaire and results without page overflow")
-                    for form in (princeton_form(), phl_form()):
+                    for form in (princeton_form(), phl_form(), dc_form(), austin_form()):
                         page.goto(ORIGIN + "/check")
                         choose_city(page, form)
                         page.get_by_role("button", name="Skip to all questions").click()

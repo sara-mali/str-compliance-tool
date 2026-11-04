@@ -1,4 +1,4 @@
-"""Washington, DC draft profile: shipped unverified; behavior tested on a verified copy."""
+"""Washington, DC profile: sourced boundaries, unknowns, scope and geocode aliases."""
 
 from copy import deepcopy
 from io import BytesIO
@@ -36,13 +36,12 @@ def rule(result, rule_id):
     return next(item for item in result.results if item.id == rule_id)
 
 
-def test_shipped_profile_is_unverified_and_unsupported(client):
-    assert next(p for p in load_profiles() if p["id"] == "washington")["verified"] is False
-    assert find_profile(load_profiles(), "Washington", "DC") is None
-    assert assess_submission(dc_form())[0].status == "unsupported_municipality"
+def test_shipped_profile_is_supported(client):
+    assert find_profile(load_profiles(), "Washington", "District of Columbia")["verified"] is True
+    assert assess_submission(dc_form())[0].status == "eligible_pending_requirements"
     page = client.post("/results", data=dc_form()).get_data(as_text=True)
-    assert "Not yet supported" in page
-    assert 'name="dc_homestead"' not in client.get("/check").get_data(as_text=True)
+    assert 'data-status="eligible_pending_requirements"' in page
+    assert 'name="dc_homestead"' in client.get("/check").get_data(as_text=True)
 
 
 def test_verified_copy_renders_dc_questions(directory):
@@ -124,6 +123,7 @@ def test_checklists_cite_code_or_agency(assess):
     result = assess(permit_status="none")
     assert rule(result, "license_endorsement").outcome == "pending"
     assert "$250,000" in rule(result, "insurance").message and "9901.3" in rule(result, "insurance").source_title
+    assert "directly to prospective guests" in rule(result, "listing_number").message
     for rule_id in ("clean_hands", "housing_code_certification", "safety_equipment", "posted_license_and_phone",
                     "listing_number", "booking_records", "lodging_taxes", "renewal"):
         assert rule(result, rule_id).outcome == "pending"
