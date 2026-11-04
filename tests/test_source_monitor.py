@@ -66,7 +66,7 @@ def client_with(responses):
 
 def test_sources_are_supported_official_urls_and_deduplicated():
     sources = discover_sources()
-    assert len(sources) == 34
+    assert len(sources) == 35
     assert sources[SOURCE] == ["San Francisco"]
     assert all(allowed_url(url) for url in sources)
     assert not allowed_url("http://sfplanning.org/str/become-certified-host")

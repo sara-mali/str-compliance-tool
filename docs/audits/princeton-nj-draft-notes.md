@@ -21,6 +21,7 @@ Prepared **2026-11-03** for [`app/data/municipalities/princeton.json`](../../app
 | `property_compliance_review` | review (standing) | PRI-02 § 16-81(c)(7) | High | — |
 | `occupancy_review` | review (standing) | PRI-05 § B16-3A(c) | Medium | Housing-code amendments after 2015 weren't checked, because ecode360 is unreadable. |
 | `zoning_and_other_law_review` | review (standing) | PRI-02 § 16-79(d) | Medium | The zoning chapter wasn't researched. The mention of private restrictions (condo rules, leases) is a tool caveat; the ordinance doesn't state it. |
+| `affordable_unit_review` | review (standing) | PRI-07 § T10B-342(c) | High | Added 2026-11-03. Deed restrictions are property-specific. |
 | `tax_review` | review (standing) | PRI-03 | Medium | The State Occupancy Fee rate isn't stated. The effective date of the 3% local tax (depends on Treasury transmittal) wasn't found. |
 | `permit` | checklist | PRI-02 §§ 16-79(c), 16-81, 16-82 | High | Self-report. |
 | `insurance` | checklist | PRI-02 § 16-81(c)(10) | High | $500,000. |
@@ -35,7 +36,7 @@ Prepared **2026-11-03** for [`app/data/municipalities/princeton.json`](../../app
 
 ## Could not verify
 
-- **The codified Article VIII on ecode360** (HTTP 403). **Ord. No. 2026-15 (March 9, 2026)** appears on a related ecode360 page; whether it amended the STR article is unknown. This is the highest-priority manual check.
+- **The codified Article VIII on ecode360** (HTTP 403). Ord. 2026-15 was read directly: it is the affordable-housing article and bars leasing restricted ownership units (now a standing review). Of the 34 adopted 2026 ordinances, none amends the STR article except that 2026-18 and 2026-21 are illegible scans and unchecked.
 - The exact effective date of Article VIII and the Treasury transmittal date for the 3% tax.
 - The zoning § 17A-201 definitions of one-family, attached, two-family, and multiple dwelling and of ADU.
 

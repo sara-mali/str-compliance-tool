@@ -88,9 +88,21 @@ Proposed scope: ordinary residential leases of a dwelling unit, or part of one, 
 - **Current questionnaire/schema:** Supports the aliases "Princeton Borough", "Princeton Township" and "Municipality of Princeton". The page does not discuss mailing addresses.
 - **Uncertainty/manual review:** This tool cannot confirm that an address with a "Princeton" mailing city lies within the Municipality of Princeton; a standing review covers it.
 
+<a id="pri-07"></a>
+
+### PRI-07 — Ordinance 2026-15 (Chapter T10B, Article XII, Affordable Housing)
+
+- **Publisher:** Municipality of Princeton; adopted-ordinance PDF listed under "Adopted Ordinances" on https://www.princetonnj.gov/495/Resolutions-and-Ordinances.
+- **Official URL:** https://www.princetonnj.gov/DocumentCenter/View/23537/2026-15-Ordinance-PDF
+- **Accessed:** 2026-11-03; 49-page PDF text extracted locally. Signature block: "Ordinance Introduced: February 23, 2026 Ordinance Adopted: March 9, 2026"; final publication March 13, 2026.
+- **Supported requirements:** Replaces Article XII, "Affordable Housing", of Chapter T10B. **§ T10B-342(c): "A certified household that purchases a restricted ownership unit must occupy it as the certified household's principal residence and shall not lease the unit"**, except that the Administrative Agent may, on application and a showing of hardship, permit a lease to another certified household for up to one year. A short-term rental is a lease (§ 16-78), so a deed-restricted affordable ownership unit cannot be offered as an STR. The ordinance does not mention short-term rentals or amend Chapter 16 Article VIII.
+- **Current questionnaire/schema:** Whether a unit is deed-restricted is property-specific; modeled as a standing manual review.
+- **Uncertainty/manual review:** Restricted *rental* units are governed by separate provisions not modeled here; tenants of those units should confirm with the Administrative Agent.
+
 ## Gaps and research limits
 
-- **ecode360 (unreadable).** The codified Article VIII at https://ecode360.com/48325984 ("Added 12-8-2025 by Ord. No. 2025-20") and https://ecode360.com/49781681 ("Amended 3-9-2026 by Ord. No. 2026-15") both returned HTTP 403 on 2026-11-03. **Whether Ord. 2026-15 amended the STR article is unknown.** A search-engine summary suggested it concerns affordable housing; that summary is not evidence and no rule relies on it. Manual verification is required before activation.
+- **2026 ordinance sweep (2026-11-03).** All 34 adopted 2026 ordinances linked from the Resolutions and Ordinances page were downloaded. Text and first-page review found none that amends Chapter 16 Article VIII or mentions short-term rentals (topics: affordable-housing districts, filming, parking, bus stops, sewer charges, bonds, fire department, signs, records fees). **2026-18 and 2026-21 are scans whose titles could not be read** and remain unchecked. Ord. 2026-15 is affordable housing (PRI-07), resolving the ecode360 question below.
+- **ecode360 (unreadable).** The codified Article VIII at https://ecode360.com/48325984 ("Added 12-8-2025 by Ord. No. 2025-20") and https://ecode360.com/49781681 ("Amended 3-9-2026 by Ord. No. 2026-15") both returned HTTP 403 on 2026-11-03. Ord. 2026-15 has since been read directly (PRI-07): it replaces the affordable-housing article and does not amend the STR article.
 - The 2026-10-14 attempt at https://www.nj.gov/treasury/taxation/transientaccommodations.shtml returned a retrieval error; not retried.
 - No Treasury transmittal record for the 3% tax, effective-date notice for Article VIII, zoning chapter (17A) definitions, or affordable-housing deed-restriction rules were read. Section 16-79(d) preserves zoning/land-use rules but this log did not research them.
 - No property records, portal submissions or OpenGov pages were used. Only government-hosted material supports the findings; news reports found in search were not used.

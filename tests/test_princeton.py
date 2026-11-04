@@ -72,7 +72,7 @@ def test_scoped_owner_reaches_only_pending_requirements(assess):
     assert result.status == "eligible_pending_requirements"
     assert not result.unresolved
     for rule_id in ("municipal_boundary_review", "property_compliance_review", "occupancy_review",
-                    "zoning_and_other_law_review", "tax_review"):
+                    "zoning_and_other_law_review", "affordable_unit_review", "tax_review"):
         assert rule(result, rule_id).outcome == "review"
     assert rule(result, "unit_count_review").outcome == "not_applicable"
 

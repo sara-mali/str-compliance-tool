@@ -317,6 +317,18 @@
       }
     },
     {
+      "id": "affordable_unit_review",
+      "category": "manual_review",
+      "message": "A deed-restricted affordable ownership unit must be the certified household's principal residence and may not be leased, except a hardship lease of up to one year to another certified household with approval. A short-term rental is a lease, so such a unit cannot be offered as one. Confirm whether the unit carries an affordability restriction.",
+      "source_url": "https://www.princetonnj.gov/DocumentCenter/View/23537/2026-15-Ordinance-PDF",
+      "source_title": "Ord. 2026-15, § T10B-342(c)",
+      "source_entry": "docs/sources/princeton-nj.md#pri-07",
+      "last_verified": "2026-11-03",
+      "condition": {
+        "operator": "always"
+      }
+    },
+    {
       "id": "tax_review",
       "category": "manual_review",
       "message": "State Sales Tax, the State Occupancy Fee, and Princeton's 3% occupancy tax apply to marketplace bookings and to professionally managed units (three or more units). Direct bookings of a unit that is not professionally managed are treated differently. The local tax's start date depends on transmittal to the State Treasurer. No rate or exemption is calculated here.",
