@@ -126,3 +126,7 @@ These are conservative product decisions based on the sources, not additional le
 | Compliance | Registration/renewal, listing number, posted certificate and exit plan, host-side records, separate tax review. | NYC-01, NYC-03, NYC-05, NYC-08–09 |
 
 The minimum questionnaire leaves material property facts unanswered. A superficially compliant set of answers must therefore remain `manual_review_needed` until those facts can be evaluated. A missing registration by itself can be a pending requirement only after eligibility and applicability questions are resolved. No numeric annual limit, mandatory insurance amount, or universal inspection frequency should be invented.
+
+## Legislative check, 2026-11-03
+
+Not cited by any rule; the cited entries and their dates are unchanged. Int 0879-2026 (short-term rentals in owner-occupied one- and two-family dwellings) would allow up to 4 guests (children under 18 not counted), host absence, and lockable private rooms. It took effect 6 months after enactment if passed. NYC Council Legistar (https://legistar.council.nyc.gov/LegislationDetail.aspx?GUID=9CB9A12D-6F22-4582-9C44-C77AF36CE52F&ID=7998444) shows it **introduced and referred to the Committee on Housing and Buildings on 4/30/2026 with no later action**. The predecessor Int 0948-2024 was not enacted. The OSE registration page shows no 2025–2026 rule change. If Int 0879 is enacted, the host-presence, two-guest and entire-unit rules for qualifying one- and two-family owner-occupants must be revised.

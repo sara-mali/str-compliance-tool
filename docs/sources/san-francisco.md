@@ -99,3 +99,7 @@ Known scoped rule failures can support `likely_ineligible`. An ordinary property
 - **Concurrent occupancy wording:** SF-01 refers to five distinct renters at one time, while SF-05 refers to five individual short-term rental reservations. Do not silently equate renters, reservations, or total guests; review the actual arrangement.
 - **Capacity and inspections:** No universal guest-count limit or universal recurring inspection interval was verified for this prototype. Preserve property-specific review; do not treat this research gap as absence of a requirement.
 - **Fees:** SF-04 permits fee adjustments, while the agency FAQ quotes a current fee. Avoid hardcoding fees without a separately verified schedule.
+
+## Legislative check, 2026-11-03
+
+Not cited by any rule; the cited entries and their dates are unchanged. A site-restricted search of sfplanning.org, sf.gov, sfbos.org, sfgov.legistar.com and sftreasurer.org found no 2025–2026 ordinance amending Administrative Code Chapter 41A. The most recent Chapter 41A amendments found were earlier ordinances (for example, No. 89-17). The search is not exhaustive; a Legistar file search for "41A" is the recommended follow-up before the next re-verification.

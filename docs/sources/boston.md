@@ -149,3 +149,7 @@ No login, bypass, or bulk scraping was used. Earlier proposed ordinances and cit
 These are product recommendations. The minimum questionnaire does not establish a complete Boston eligibility case. In particular, `is_primary_residence = false` must not automatically fail every Boston property: the Owner-Adjacent pathway must first be resolved. Missing material facts require `manual_review_needed`.
 
 No direct contradiction was found in the core ownership and registration requirements. Unresolved matters include interpreting the bedroom/guest limit for a particular floor plan, Owner-Adjacent occupancy capacity, application of property-specific inspections, and reconciling whole-year offering language with residence facts. Do not turn any of these into an invented numeric rule.
+
+## Legislative check, 2026-11-03
+
+Not cited by any rule; the cited entries and their dates are unchanged. A site-restricted search of boston.gov, malegislature.gov and mass.gov found no 2025–2026 amendment to Code §§ 9-14.1–9-14.13. The Council's 2025 hearing order on STR oversight and enforcement (https://www.boston.gov/sites/default/files/file/2025/10/STR%20Oversight_Hearing%20Order.pdf, docket 2025-1634) concerns enforcement, including misuse of medical-stay exemptions, and is not a rule change. The mass.gov page "RE109R25: Short Term Residential Vacation Rental" returned HTTP 403 and was not read; its relevance is unknown.
