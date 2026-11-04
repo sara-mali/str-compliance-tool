@@ -24,13 +24,15 @@ FIELDS = (
         ("suspended", "Suspended, revoked, or denied")),
           hint="Do not enter a registration number. This tool cannot verify a registration."),
     Field("ownership_status", "Your relationship to the unit", options=(
-        ("owner", "Owner"), ("tenant", "Tenant"), ("other", "Other"))),
+        ("owner", "Owner"), ("tenant", "Tenant"), ("other", "Other")), allow_unknown=False,
+          hint="Choose Other for any relationship that is not owner or tenant."),
     Field("accommodation_type", "What kind of stay are you assessing?", options=(
         ("residential", "Ordinary residential rental"),
         ("special", "Hotel, B&B, lodging house, SRO, or special contractual arrangement")),
           hint="Special accommodations and exemptions require separate review."),
     Field("stay_length", "Length of the proposed individual stay (nights)", "integer", minimum=1,
-          maximum=10000, hint="Assess one stay length at a time; annual rental nights are a different fact."),
+          maximum=10000, allow_unknown=False,
+          hint="Assess one stay length at a time; annual rental nights are a different fact. Leave blank if unknown."),
     Field("insurance_confirmed", "Have you confirmed the applicable STR liability coverage?", "boolean", YES_NO,
           hint="A normal homeowners policy or platform name alone does not establish coverage."),
 

@@ -7,12 +7,12 @@
   {% if field.kind == 'integer' %}
   <input id="{{ field.name }}" type="number" name="{{ field.name }}" min="{{ field.minimum }}" max="{{ field.maximum }}" step="1"
          value="{{ values.get(field.name, '') }}" placeholder="Leave blank if unknown" aria-describedby="{{ field.name }}-hint" {% if not active %}disabled{% endif %}>
-  <label class="unknown-choice"><input type="checkbox" name="{{ field.name }}_unknown" value="yes" data-unknown-for="{{ field.name }}"
-    {% if values.get(field.name ~ '_unknown') == 'yes' %}checked{% endif %} {% if not active %}disabled{% endif %}>I don't know</label>
+  {% if field.allow_unknown %}<label class="unknown-choice"><input type="checkbox" name="{{ field.name }}_unknown" value="yes" data-unknown-for="{{ field.name }}"
+    {% if values.get(field.name ~ '_unknown') == 'yes' %}checked{% endif %} {% if not active %}disabled{% endif %}>I don't know</label>{% endif %}
   {% else %}
   <select id="{{ field.name }}" name="{{ field.name }}" aria-describedby="{{ field.name }}-hint" {% if not active %}disabled{% endif %}>
     <option value="">Select an answer</option>
-    <option value="unknown" {% if values.get(field.name) == 'unknown' %}selected{% endif %}>I don't know</option>
+    {% if field.allow_unknown %}<option value="unknown" {% if values.get(field.name) == 'unknown' %}selected{% endif %}>I don't know</option>{% endif %}
     {% for value, label in field.options %}<option value="{{ value }}" {% if values.get(field.name) == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select>
   {% endif %}

@@ -221,3 +221,30 @@ def test_unprofiled_real_cities_are_not_yet_supported(client, city, state):
                                          "accommodation_type": "residential"}).get_data(as_text=True)
     assert 'data-status="unsupported_municipality"' in page
     assert "Not yet supported" in page
+
+
+def test_relationship_and_stay_length_have_no_explicit_unknown_control(client):
+    import re
+    page = client.get("/check").get_data(as_text=True)
+    relationship = re.search(r'<select id="ownership_status".*?</select>', page, re.S).group(0)
+    assert 'value="unknown"' not in relationship and 'value="other"' in relationship
+    assert 'name="stay_length_unknown"' not in page
+    assert 'name="guest_count_unknown"' in page
+    property_type = re.search(r'<select id="property_type".*?</select>', page, re.S).group(0)
+    assert 'value="unknown"' in property_type
+
+
+def test_blank_stay_length_still_means_unknown(client):
+    from app.services.assessment import assess_submission
+    form = {"municipality": "Boston", "state": "MA", "accommodation_type": "residential", "ownership_status": "owner"}
+    result, _, answers = assess_submission(form | {"stay_length": ""})
+    assert answers.facts["stay_length"] is None and result.status == "manual_review_needed"
+
+
+def test_source_links_open_in_a_new_tab(client):
+    import re
+    from tests.test_princeton import princeton_form
+    page = client.post("/results", data=princeton_form()).get_data(as_text=True)
+    links = re.findall(r'<a href="https://[^"]+"[^>]*>', page)
+    assert links and all('target="_blank"' in link and 'rel="noopener noreferrer"' in link for link in links)
+    assert "(opens in a new tab)" in page
