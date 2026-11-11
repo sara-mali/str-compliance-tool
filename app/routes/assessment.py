@@ -5,7 +5,7 @@ from app.services.states import STATE_NAMES
 from app.services.geocode import lookup_jurisdiction
 from app.services.address_suggest import suggest_addresses
 from app.services.rule_loader import find_profile
-from app.services.questionnaire import FIELDS, SECTIONS, display_answer, section_for, profile_field_names
+from app.services.questionnaire import FIELDS, SECTIONS, display_answer, section_for, profile_field_names, form_conditions
 from app.services.result_presentation import build_result_presentation, action_title, OUTCOMES
 
 assessment_bp = Blueprint("assessment", __name__)
@@ -34,7 +34,7 @@ def _questionnaire(values, profiles, error=None, message=None, demo=False, start
                            state_names=STATE_NAMES, data_error=error, location_message=message,
                            values=values, selected_profile=selected, sections=SECTIONS,
                            section_for=section_for, active_names=profile_field_names(selected),
-                           profile_field_names=profile_field_names, start_step=start_step)
+                           profile_field_names=profile_field_names, form_conditions=form_conditions, start_step=start_step)
 
 
 @assessment_bp.route("/demo/check", methods=["GET", "POST"], defaults={"demo": True})

@@ -68,7 +68,8 @@ Predicates have exactly `field`, `operator`, and `value`. Operators are `equals`
 ## Unknown and applicability semantics
 
 - Every unanswered, whitespace-only, or explicit `unknown` answer becomes `None`. Invalid enums/numbers also become `None` with a visible validation issue. Explicit `no` becomes `False`; a valid numeric zero remains zero.
-- A numeric “I do not know” checkbox overrides any stale numeric answer. Unknown answers are never truth-tested as `False`.
+- The form has no explicit “I don't know” control: a blank answer is the unknown answer. (Legacy `unknown` values and `<field>_unknown` checkboxes are still accepted and treated as unknown.) Unknown answers are never truth-tested as `False`.
+- Conditional questions: `CityConfig.show_if` in `city_registry.py` lists, per city, which questions are asked only when other answers match. The form hides them; `assess_submission` discards their answers when the condition is unmet. A rule may use a conditional answer only if its own `when` implies the same condition (enforced by `tests/test_city_registry.py`).
 - Unknown fields that are neither required nor relevant to an applicable rule do not block an assessment. They remain unknown in the answer summary.
 - A predicate returns true, false, or unknown. In `when`, a false condition makes the rule not applicable; otherwise any unknown makes applicability unknown. Otherwise evaluate the rule's condition.
 - Scope must be established before a conditional hard rule can fail. For example, NYC entire-unit use is a hard failure for a known ordinary residential stay under 30 days even if registration, residence, and guest count are unknown. If stay length itself is unknown, that rule's **applicability** is unknown. It cannot safely deny a potentially exempt or out-of-scope stay.

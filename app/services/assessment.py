@@ -3,7 +3,7 @@
 from app.services.rule_engine import Assessment, evaluate
 from app.services.rule_loader import DATA_DIR, ProfileError, find_profile, load_profiles
 from app.services.validation import normalize_answers
-from app.services.city_registry import answer_issues
+from app.services.city_registry import answer_issues, hidden_fields
 from app.services.questionnaire import FIELDS
 
 
@@ -33,6 +33,12 @@ def assess_submission(data, directory=DATA_DIR, *, profile_kind=None):
     active = {f.name for f in FIELDS if f.group == "common" or (profile and f.group == profile["id"])}
     allowed = {"municipality", "state"} | active | {f"{name}_unknown" for name in active}
     answers = normalize_answers({key: data[key] for key in allowed if key in data})
+    if profile:
+        # Discard answers to questions that do not apply, exactly as the form hides them.
+        hidden = hidden_fields(profile["id"], answers.facts)
+        if hidden:
+            allowed -= hidden | {f"{name}_unknown" for name in hidden}
+            answers = normalize_answers({key: data[key] for key in allowed if key in data})
     issues = answers.issues
     if profile:
         issues += answer_issues(profile["id"], answers.facts)

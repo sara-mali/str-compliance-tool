@@ -145,9 +145,11 @@ def test_checklists_and_standing_reviews(assess):
     assert rule(assess(), "shared_space_standards").outcome == "not_applicable"
 
 
-def test_answer_consistency_checks(assess):
-    result = assess(austin_site_type="four_plus_residential")
-    assert any("four or more housing units, but the property type" in item for item in result.unresolved)
+def test_large_site_hides_small_site_questions(directory):
+    _, _, answers = assess_submission(austin_form(austin_site_type="four_plus_residential", austin_individual_owner="no",
+                                                  austin_other_site_within_1000ft="yes"), directory)
+    assert answers.facts["austin_individual_owner"] is None and answers.facts["austin_other_site_within_1000ft"] is None
+    assert answers.facts["austin_strs_on_site"] == 1
 
 
 def test_extra_individual_answer_on_large_site_does_not_block(assess):

@@ -78,3 +78,32 @@ def test_district_of_columbia_normalizes(value):
 def test_washington_state_is_not_dc():
     assert normalize_state("Washington") == "WA"
     assert normalize_state("WA") == "WA"
+
+
+def test_conditional_questions_are_only_used_where_they_are_shown():
+    """A rule may use a conditionally shown answer only when its own `when` implies the condition."""
+    from app.services.city_registry import display_conditions
+    from app.services.rule_loader import load_profiles
+
+    def implied(when, field, allowed):
+        for predicate in when:
+            if predicate["field"] != field:
+                continue
+            values = [predicate["value"]] if predicate["operator"] == "equals" else (
+                predicate["value"] if predicate["operator"] == "in" else None)
+            if values is not None and all(v in allowed for v in values):
+                return True
+        return False
+
+    problems = []
+    for profile in load_profiles():
+        conditions = display_conditions(profile["id"])
+        for rule in profile["rules"]:
+            used = {p["field"] for p in rule.get("when", []) if "field" in p}
+            if "field" in rule.get("condition", {}):
+                used.add(rule["condition"]["field"])
+            for field in used & set(conditions):
+                for control, allowed in conditions[field]:
+                    if not implied(rule.get("when", []), control, allowed):
+                        problems.append((profile["id"], rule["id"], field, control))
+    assert not problems, problems

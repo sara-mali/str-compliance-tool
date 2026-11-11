@@ -1,6 +1,7 @@
 """Native HTML form contracts, city switching and lossless answer editing."""
 
 from html.parser import HTMLParser
+import re
 
 import pytest
 
@@ -58,23 +59,24 @@ def test_city_refresh_without_js_enables_only_selected_questions(client, form, v
     controls = {attrs.get("name"): attrs for tag, attrs, _ in FormParser(page).controls if tag in {"input", "select"}}
     assert "disabled" not in controls[visible]
     assert "disabled" in controls[hidden]
-    assert "I don&#39;t know" in page or "I don't know" in page
+    assert "I don&#39;t know" not in page and "I don't know" not in page
+    assert 'name="guest_count_unknown"' not in page
 
 
 @pytest.mark.parametrize("form", [boston_form(), sf_form(), city_form("NYC", "NY", permanent_occupant="yes", counted_guests="2")])
 def test_edit_roundtrip_preserves_all_given_city_and_common_answers(client, form):
-    form = form | {"insurance_confirmed": "unknown", "guest_count_unknown": "yes", "guest_count": "2"}
+    form = form | {"insurance_confirmed": "", "guest_count": ""}
     page = client.post("/results", data=form | {"address": "never-echo-this-address"}).get_data(as_text=True)
     parser = FormParser(page)
     values = {attrs["name"]: attrs["value"] for tag, attrs, owner in parser.controls
               if tag == "input" and attrs.get("type") == "hidden" and owner.get("class") == "edit-answers"}
     assert values == form
     edit = client.post("/check", data=values).get_data(as_text=True)
-    assert 'value="unknown" selected' in edit
-    checkboxes = [attrs for tag, attrs, _ in FormParser(edit).controls if attrs.get("name") == "guest_count_unknown"]
-    assert "checked" in checkboxes[0]
+    insurance = re.search(r'<select id="insurance_confirmed".*?</select>', edit, re.S).group(0)
+    assert "selected" not in insurance
     assert "never-echo-this-address" not in page + edit
-    assert assess_submission(values)[2].facts["guest_count"] is None
+    facts = assess_submission(values)[2].facts
+    assert facts["guest_count"] is None and facts["insurance_confirmed"] is None
 
 
 def test_stale_city_questions_cannot_affect_another_city():

@@ -80,9 +80,9 @@ def test_nyc_zero_counted_guests_requires_review(nyc):
 
 
 def test_nyc_child_age_four_counting_guidance(nyc):
-    hint = FIELD_MAP["counted_guests"].hint
-    assert "aged four or older" in hint
-    assert "under four" in hint
+    question = FIELD_MAP["counted_guests"].label + " " + FIELD_MAP["counted_guests"].hint
+    assert "aged four or older" in question
+    assert "under four" in question
     result = assess(nyc, counted_guests="3", guest_count="4")
     assert result.status == "likely_ineligible"
     guest_rule = next(r for r in result.results if r.id == "counted_guest_limit")
@@ -104,16 +104,15 @@ def test_nyc_tenant_lease_permission_is_not_inferred(nyc):
     assert next(r for r in owner.results if r.id == "tenant_lease_permission").outcome == "not_applicable"
 
 
-def test_nyc_primary_residence_mismatch_is_visible_without_overriding_hard_failure(nyc):
-    positive_permanent = assess(nyc, primary_residence="no", permanent_occupant="yes")
-    assert positive_permanent.status == "manual_review_needed"
-    assert any("primary residence and permanent occupant are distinct" in item for item in positive_permanent.unresolved)
-    assert next(r for r in positive_permanent.results if r.id == "permanent_occupancy").outcome == "pass"
-
-    negative_permanent = assess(nyc, primary_residence="yes", permanent_occupant="no")
-    assert negative_permanent.status == "likely_ineligible"
-    assert any("primary residence and permanent occupant are distinct" in item for item in negative_permanent.unresolved)
-    assert next(r for r in negative_permanent.results if r.id == "permanent_occupancy").outcome == "fail"
+def test_nyc_permanent_occupancy_decides_without_a_second_residence_question(nyc):
+    # NYC no longer asks the overlapping primary-residence question; permanent occupancy decides.
+    from app.services.questionnaire import profile_field_names
+    profile = assess_submission(nyc)[1]
+    assert "primary_residence" not in profile_field_names(profile) and "guest_count" not in profile_field_names(profile)
+    assert assess(nyc, primary_residence="no").status == "eligible_pending_requirements"
+    denied = assess(nyc, permanent_occupant="no")
+    assert denied.status == "likely_ineligible"
+    assert next(r for r in denied.results if r.id == "permanent_occupancy").outcome == "fail"
 
 
 def test_nyc_unused_generic_unknowns_do_not_create_unresolved_items(nyc):
@@ -173,7 +172,7 @@ def test_nyc_other_ownership_relationship_needs_clarification(nyc):
 
 @pytest.mark.parametrize("changes, expected", [
     ({"annual_rental_days": "200", "unhosted_nights": "0"}, "eligible_pending_requirements"),
-    ({"unhosted_nights": "90", "host_present": "no"}, "manual_review_needed"),
+    ({"unhosted_nights": "90", "host_present": "no"}, "eligible_pending_requirements"),
     ({"unhosted_nights": "91", "annual_rental_days": "91", "host_present": "no"}, "likely_ineligible"),
     ({"unhosted_nights": "unknown", "host_present": "no"}, "manual_review_needed"),
     ({"resident_nights": "274"}, "likely_ineligible"),
@@ -194,7 +193,7 @@ def test_sf_distinguishes_unhosted_nights_and_partial_years(sf, changes, expecte
     ({"boston_category": "home_share", "primary_residence": "no"}, "likely_ineligible"),
     ({"guest_count": "6"}, "eligible_pending_requirements"),
     ({"guest_count": "7"}, "likely_ineligible"),
-    ({"boston_category": "home_share", "guest_count": "10", "host_present": "no"}, "manual_review_needed"),
+    ({"boston_category": "home_share", "guest_count": "10", "host_present": "no"}, "eligible_pending_requirements"),
     ({"boston_category": "home_share", "guest_count": "11"}, "likely_ineligible"),
     ({"boston_category": "owner_adjacent", "guest_count": "11"}, "manual_review_needed"),
     ({"annual_rental_days": "365"}, "eligible_pending_requirements"),

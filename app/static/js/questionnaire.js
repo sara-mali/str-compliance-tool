@@ -19,12 +19,8 @@
 
   function updateProgress() {
     const active = questions.filter(question => !question.hidden);
-    const answered = active.filter(question => {
-      const unknown = question.querySelector("[data-unknown-for]");
-      const input = question.querySelector("select, input[type=number]");
-      return unknown?.checked || Boolean(input?.value);
-    }).length;
-    progress.textContent = `${showAll ? "All 4 sections" : `Step ${step + 1} of ${steps.length}`} · ${answered} of ${active.length} questions answered (including unknowns).`;
+    const answered = active.filter(question => Boolean(question.querySelector("select, input[type=number]")?.value)).length;
+    progress.textContent = `${showAll ? "All 4 sections" : `Step ${step + 1} of ${steps.length}`} · ${answered} of ${active.length} questions answered. Blank answers are fine.`;
   }
 
   function updateQuestions() {
@@ -34,14 +30,23 @@
       return names.includes(normalize(city.value)) && normalize(option.dataset.state) === region;
     });
     const names = match ? new Set(JSON.parse(match.dataset.fields)) : null;
-    questions.forEach(question => {
-      question.hidden = names ? !names.has(question.dataset.field) : question.dataset.group !== "common";
-      question.querySelectorAll("input, select").forEach(input => { input.disabled = question.hidden; });
-      const unknown = question.querySelector("[data-unknown-for]");
-      if (unknown) {
-        const number = document.getElementById(unknown.dataset.unknownFor);
-        number.disabled = question.hidden || unknown.checked;
+    const conditions = match ? JSON.parse(match.dataset.conditions || "{}") : {};
+    // A conditional question shows only when every answer it depends on matches.
+    const valueOf = name => form.elements[name]?.value || "";
+    const applies = name => (conditions[name] || []).every(([field, allowed]) => allowed.includes(valueOf(field)));
+    // Place each conditional question right after the question it depends on, so it appears where the user is.
+    Object.entries(conditions).forEach(([name, conds]) => {
+      const dependent = form.querySelector(`.question[data-field="${name}"]`);
+      const control = form.querySelector(`.question[data-field="${conds[conds.length - 1][0]}"]`);
+      if (dependent && control && dependent.parentElement === control.parentElement
+          && control.compareDocumentPosition(dependent) & Node.DOCUMENT_POSITION_PRECEDING) {
+        control.after(dependent);
       }
+    });
+    questions.forEach(question => {
+      const name = question.dataset.field;
+      question.hidden = names ? !(names.has(name) && applies(name)) : question.dataset.group !== "common";
+      question.querySelectorAll("input, select").forEach(input => { input.disabled = question.hidden; });
     });
     updateProgress();
   }

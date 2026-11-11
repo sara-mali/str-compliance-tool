@@ -129,12 +129,12 @@ def test_checklists_cite_code_or_agency(assess):
         assert rule(result, rule_id).outcome == "pending"
 
 
-@pytest.mark.parametrize("changes,text", [
-    ({"ownership_status": "tenant"}, "homestead answer was supplied without selecting Owner"),
-    ({"dc_vacation_nights": "10"}, "present on the property for every stay but reported unhosted"),
-])
-def test_answer_consistency_checks(assess, changes, text):
-    assert any(text in item for item in assess(**changes).unresolved)
+def test_answers_to_questions_that_do_not_apply_are_discarded(directory):
+    _, _, present = assess_submission(dc_form(dc_vacation_nights="200", dc_vacation_exemption="yes"), directory)
+    assert present.facts["dc_vacation_nights"] is None and present.facts["dc_vacation_exemption"] is None
+    _, _, tenant = assess_submission(dc_form(ownership_status="tenant", dc_homestead="yes"), directory)
+    assert tenant.facts["dc_homestead"] is None
+
 
 
 def test_city_fields_do_not_leak(verified_copy):

@@ -161,16 +161,14 @@ def test_no_invented_night_or_guest_cap(assess):
         assert assess(**changes).status == "eligible_pending_requirements"
 
 
-@pytest.mark.parametrize("changes,text", [
-    ({"princeton_lease_authorized": "yes"}, "long-term lessee answer was supplied without selecting Tenant"),
-    ({"princeton_arrangement": "adu"}, "differ on whether the offered unit is an ADU"),
-    ({"property_type": "adu"}, "differ on whether the offered unit is an ADU"),
-    ({"princeton_arrangement": "second_unit"}, "second-unit arrangement describes"),
-])
-def test_answer_consistency_checks(assess, changes, text):
-    result = assess(**changes)
-    assert result.status == "manual_review_needed"
-    assert any(text in item for item in result.unresolved)
+def test_answers_to_questions_that_do_not_apply_are_discarded(directory):
+    _, _, owner = assess_submission(princeton_form(princeton_lease_authorized="no"), directory)
+    assert owner.facts["princeton_lease_authorized"] is None
+    _, _, resident = assess_submission(princeton_form(princeton_transition_permit="yes"), directory)
+    assert resident.facts["princeton_transition_permit"] is None
+    _, _, other = assess_submission(princeton_form(princeton_arrangement="none", princeton_residence_tests="no"), directory)
+    assert other.facts["princeton_residence_tests"] is None
+
 
 
 def test_city_fields_do_not_leak(directory):

@@ -152,14 +152,13 @@ def test_guest_count_and_nights_do_not_decide_occupancy(assess):
         assert not any(item.outcome == "fail" for item in result.results)
 
 
-@pytest.mark.parametrize("changes,text", [
-    ({"ownership_status": "tenant", "phl_tenant_domicile": "yes"}, "owner homestead answer was supplied"),
-    ({"phl_tenant_domicile": "yes"}, "tenant domicile answer was supplied"),
-    ({"phl_use_category": "visitor_accommodation"}, "chose the no-primary-resident"),
-])
-def test_answer_consistency_checks(assess, changes, text):
-    result = assess(**changes)
-    assert any(text in item for item in result.unresolved)
+def test_answers_to_questions_that_do_not_apply_are_discarded(directory):
+    _, _, owner = assess_submission(phl_form(phl_tenant_domicile="no"), directory)
+    assert owner.facts["phl_tenant_domicile"] is None
+    _, _, visitor = assess_submission(phl_form(phl_use_category="visitor_accommodation", phl_owner_homestead="no",
+                                               phl_unrelated_within_three="no"), directory)
+    assert visitor.facts["phl_owner_homestead"] is None and visitor.facts["phl_unrelated_within_three"] is None
+
 
 
 def test_city_fields_do_not_leak(verified_copy):

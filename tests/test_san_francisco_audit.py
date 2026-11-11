@@ -41,31 +41,32 @@ def test_sf_clear_violation_outweighs_unrelated_unknowns(rule_id, changes):
     assert FIELD_MAP["guest_count"].label not in result.unresolved
 
 
-@pytest.mark.parametrize("field,at_limit,over_limit,rule_id", [
-    ("resident_nights", "275", "274", "full_year_residency"),
-    ("unhosted_nights", "90", "91", "unhosted_limit"),
+@pytest.mark.parametrize("field,at_limit,over_limit,rule_id,extra", [
+    ("resident_nights", "275", "274", "full_year_residency", {}),
+    ("unhosted_nights", "90", "91", "unhosted_limit", {"host_present": "no"}),
 ])
-def test_sf_numeric_boundaries(field, at_limit, over_limit, rule_id):
-    passing = assess(**{field: at_limit})
-    assert passing.status == ("eligible_pending_requirements" if field == "resident_nights" else "manual_review_needed")
+def test_sf_numeric_boundaries(field, at_limit, over_limit, rule_id, extra):
+    passing = assess(**{field: at_limit}, **extra)
+    assert passing.status == "eligible_pending_requirements"
     assert rule(passing, rule_id).outcome == "pass"
-    failing = assess(**{field: over_limit})
+    failing = assess(**{field: over_limit}, **extra)
     assert failing.status == "likely_ineligible"
     assert rule(failing, rule_id).outcome == "fail"
 
 
-@pytest.mark.parametrize("field,rule_id", [
-    ("primary_residence", "primary_residence"),
-    ("prior_60_nights", "prior_residency"),
-    ("full_year_resident", "full_year_residency"),
-    ("resident_nights", "full_year_residency"),
-    ("unhosted_nights", "unhosted_limit"),
-    ("property_type", "no_adu"),
-    ("ownership_status", "owner_or_tenant"),
-    ("stay_length", "unhosted_limit"),
+@pytest.mark.parametrize("field,rule_id,extra", [
+    ("primary_residence", "primary_residence", {}),
+    ("prior_60_nights", "prior_residency", {}),
+    ("full_year_resident", "full_year_residency", {}),
+    ("resident_nights", "full_year_residency", {}),
+    ("unhosted_nights", "unhosted_limit", {"host_present": "no"}),
+    ("host_present", "unhosted_limit", {}),
+    ("property_type", "no_adu", {}),
+    ("ownership_status", "owner_or_tenant", {}),
+    ("stay_length", "primary_residence", {}),
 ])
-def test_sf_unknown_inputs_remain_unresolved(field, rule_id):
-    result = assess(**{field: "unknown"})
+def test_sf_unknown_inputs_remain_unresolved(field, rule_id, extra):
+    result = assess(**{field: ""}, **extra)
     assert result.status == "manual_review_needed"
     assert rule(result, rule_id).outcome == "unknown"
 
@@ -77,15 +78,14 @@ def test_sf_partial_year_requires_review_even_with_high_night_count():
     assert rule(result, "partial_year_residency").outcome == "review"
 
 
-def test_sf_annual_total_does_not_replace_unhosted_nights():
-    result = assess(annual_rental_days="200", unhosted_nights="0")
-    assert result.status == "eligible_pending_requirements"
-    assert rule(result, "unhosted_limit").outcome == "pass"
-    result = assess(annual_rental_days="unknown", unhosted_nights="91", host_present="no",
-                    rental_type="entire_home")
-    assert result.status == "likely_ineligible"
-    assert rule(result, "unhosted_limit").outcome == "fail"
-    assert FIELD_MAP["annual_rental_days"].label not in result.unresolved
+def test_sf_unhosted_limit_applies_only_when_host_is_sometimes_away():
+    present = assess(host_present="yes", unhosted_nights="200")
+    assert present.status == "eligible_pending_requirements"
+    assert rule(present, "unhosted_limit").outcome == "not_applicable"
+    away = assess(annual_rental_days="", unhosted_nights="91", host_present="no")
+    assert away.status == "likely_ineligible"
+    assert rule(away, "unhosted_limit").outcome == "fail"
+    assert FIELD_MAP["annual_rental_days"].label not in away.unresolved
 
 
 def test_sf_other_property_and_relationship_are_not_assumed_valid():
@@ -158,9 +158,8 @@ def test_sf_reservation_and_renter_guidance_is_not_a_guest_ceiling():
 
 
 def test_sf_scope_and_stay_description_mismatch():
-    result = assess(rental_type="private_room", host_present="no")
-    assert result.status == "manual_review_needed"
-    assert any("private-room stay lists an absent host" in item for item in result.unresolved)
+    _, _, answers = assess_submission(sf_form(host_present="yes", unhosted_nights="200"))
+    assert answers.facts["unhosted_nights"] is None
     assert assess(stay_length="29", property_type="adu").status == "likely_ineligible"
     outside = assess(stay_length="30", property_type="adu")
     assert outside.status == "manual_review_needed"

@@ -136,6 +136,11 @@
           "field": "stay_length",
           "operator": "lt",
           "value": 30
+        },
+        {
+          "field": "host_present",
+          "operator": "equals",
+          "value": false
         }
       ]
     },
@@ -200,7 +205,10 @@
         {
           "field": "ownership_status",
           "operator": "in",
-          "value": ["owner", "tenant"]
+          "value": [
+            "owner",
+            "tenant"
+          ]
         }
       ]
     },
@@ -212,10 +220,22 @@
       "source_title": "Become a Certified Host, residential unit types",
       "source_entry": "docs/sources/san-francisco.md#sf-01",
       "last_verified": "2026-09-29",
-      "condition": {"field": "property_type", "operator": "equals", "value": "other"},
+      "condition": {
+        "field": "property_type",
+        "operator": "equals",
+        "value": "other"
+      },
       "when": [
-        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
-        {"field": "stay_length", "operator": "lt", "value": 30}
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
       ]
     },
     {
@@ -226,10 +246,22 @@
       "source_title": "Become a Certified Host, host conditions",
       "source_entry": "docs/sources/san-francisco.md#sf-01",
       "last_verified": "2026-09-29",
-      "condition": {"field": "ownership_status", "operator": "equals", "value": "other"},
+      "condition": {
+        "field": "ownership_status",
+        "operator": "equals",
+        "value": "other"
+      },
       "when": [
-        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
-        {"field": "stay_length", "operator": "lt", "value": 30}
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
       ]
     },
     {
@@ -371,7 +403,9 @@
       "source_title": "Become a Certified Host, occupancy guidance",
       "source_entry": "docs/sources/san-francisco.md#sf-01",
       "last_verified": "2026-09-29",
-      "condition": {"operator": "always"}
+      "condition": {
+        "operator": "always"
+      }
     },
     {
       "id": "rent_control_review",
@@ -521,9 +555,21 @@
       "source_entry": "docs/sources/san-francisco.md#sf-05",
       "last_verified": "2026-09-29",
       "when": [
-        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
-        {"field": "stay_length", "operator": "lt", "value": 30},
-        {"field": "permit_status", "operator": "equals", "value": "valid"}
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "permit_status",
+          "operator": "equals",
+          "value": "valid"
+        }
       ]
     },
     {
@@ -535,8 +581,16 @@
       "source_entry": "docs/sources/san-francisco.md#sf-05",
       "last_verified": "2026-09-29",
       "when": [
-        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
-        {"field": "stay_length", "operator": "lt", "value": 30}
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        }
       ]
     },
     {
@@ -548,9 +602,21 @@
       "source_entry": "docs/sources/san-francisco.md#sf-04",
       "last_verified": "2026-09-29",
       "when": [
-        {"field": "accommodation_type", "operator": "equals", "value": "residential"},
-        {"field": "stay_length", "operator": "lt", "value": 30},
-        {"field": "permit_status", "operator": "equals", "value": "valid"}
+        {
+          "field": "accommodation_type",
+          "operator": "equals",
+          "value": "residential"
+        },
+        {
+          "field": "stay_length",
+          "operator": "lt",
+          "value": 30
+        },
+        {
+          "field": "permit_status",
+          "operator": "equals",
+          "value": "valid"
+        }
       ]
     },
     {

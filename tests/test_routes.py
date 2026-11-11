@@ -5,6 +5,8 @@ import re
 
 import pytest
 
+from app.services.questionnaire import FIELD_MAP
+
 from app import create_app
 from app.services.assessment import assess_submission
 
@@ -73,7 +75,7 @@ def test_hard_failure_precedes_unresolved_facts(client, example_form):
     why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
     assert 'data-status="likely_ineligible"' in page
     assert why.index("Demo rule: no more than four guests") < why.index("Unresolved facts")
-    assert "Is the offered unit your primary residence?" in why
+    assert FIELD_MAP["primary_residence"].label in html.unescape(why)
 
 
 def test_each_failure_is_visible_once_in_main_sections(client, example_form):
@@ -92,9 +94,8 @@ def test_boston_missing_answers_are_specific(client):
     page = client.post("/results", data={"municipality": "Boston", "state": "MA",
         "accommodation_type": "residential", "stay_length": "3"}).get_data(as_text=True)
     why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
-    assert "Boston rental category" in why
-    assert "nine-month requirement" in why
-    assert "Municipal STR registration status" in why
+    for field in ("boston_category", "boston_residency", "permit_status"):
+        assert FIELD_MAP[field].label in html.unescape(why)
 
 
 def test_why_excludes_passing_and_standing_rules(client, example_form):
@@ -115,7 +116,7 @@ def test_real_blocker_has_source_and_date_in_main_flow(client):
     why = page.split('<h2 id="why-heading">', 1)[1].split('</section>', 1)[0]
     assert blocker.message in why
     assert f'href="{blocker.source_url}"' in why and blocker.last_verified in why
-    assert "permanent occupant" in why
+    assert FIELD_MAP["permanent_occupant"].label in why
 
 
 @pytest.mark.parametrize("city,state", [("New York City", "NY"), ("Boston", "MA"), ("San Francisco", "CA")])
@@ -153,9 +154,10 @@ def test_invalid_catalog_returns_review_not_server_error(tmp_path, example_form)
     assert client.get("/check").status_code == 200
 
 
-def test_editing_preserves_explicit_unknown(client, example_form):
-    page = client.post("/demo/check", data=example_form | {"primary_residence": "unknown"}).get_data(as_text=True)
-    assert 'value="unknown" selected' in page
+def test_editing_preserves_blank_answers(client, example_form):
+    page = client.post("/demo/check", data=example_form | {"primary_residence": ""}).get_data(as_text=True)
+    select = page.split('<select id="primary_residence"', 1)[1].split("</select>", 1)[0]
+    assert "selected" not in select
     assert 'value="Example City"' in page
 
 
@@ -223,15 +225,12 @@ def test_unprofiled_real_cities_are_not_yet_supported(client, city, state):
     assert "Not yet supported" in page
 
 
-def test_relationship_and_stay_length_have_no_explicit_unknown_control(client):
-    import re
+def test_no_question_has_an_explicit_unknown_control(client):
     page = client.get("/check").get_data(as_text=True)
-    relationship = re.search(r'<select id="ownership_status".*?</select>', page, re.S).group(0)
-    assert 'value="unknown"' not in relationship and 'value="other"' in relationship
-    assert 'name="stay_length_unknown"' not in page
-    assert 'name="guest_count_unknown"' in page
-    property_type = re.search(r'<select id="property_type".*?</select>', page, re.S).group(0)
-    assert 'value="unknown"' in property_type
+    assert 'value="unknown"' not in page
+    assert "_unknown" not in page
+    assert "I don&#39;t know" not in page and "I don't know" not in page
+    assert "Choose one (or leave blank)" in page
 
 
 def test_blank_stay_length_still_means_unknown(client):

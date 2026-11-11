@@ -89,14 +89,13 @@ def test_boston_scope_and_special_cases_do_not_inherit_hard_failures():
         assert not any(item.outcome == "fail" for item in result.results)
 
 
-def test_boston_mismatched_category_and_space_are_reported():
-    limited = assess(rental_type="entire_home")
-    assert limited.status == "manual_review_needed"
-    assert any("Limited Share describes part" in item for item in limited.unresolved)
-    adjacent = assess(boston_category="owner_adjacent", rental_type="private_room",
-                      primary_residence="yes")
-    assert any("Owner-Adjacent describe an entire unit" in item for item in adjacent.unresolved)
-    assert any("Owner-Adjacent describes a separate unit" in item for item in adjacent.unresolved)
+def test_boston_category_hides_questions_that_do_not_apply():
+    _, _, answers = assess_submission(boston_form(boston_category="owner_adjacent", primary_residence="yes", guest_count="40"))
+    assert answers.facts["primary_residence"] is None and answers.facts["guest_count"] is None
+    assert answers.facts["host_present"] is True  # still used for the local-responder duty
+    from app.services.questionnaire import profile_field_names
+    profile = assess_submission(boston_form())[1]
+    assert "rental_type" not in profile_field_names(profile)  # Boston's category already describes the space
 
 
 def test_boston_self_reports_do_not_clear_property_review():

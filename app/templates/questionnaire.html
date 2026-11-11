@@ -6,22 +6,19 @@
   <label for="{{ field.name }}">{{ field.label }}</label>
   {% if field.kind == 'integer' %}
   <input id="{{ field.name }}" type="number" name="{{ field.name }}" min="{{ field.minimum }}" max="{{ field.maximum }}" step="1"
-         value="{{ values.get(field.name, '') }}" placeholder="Leave blank if unknown" aria-describedby="{{ field.name }}-hint" {% if not active %}disabled{% endif %}>
-  {% if field.allow_unknown %}<label class="unknown-choice"><input type="checkbox" name="{{ field.name }}_unknown" value="yes" data-unknown-for="{{ field.name }}"
-    {% if values.get(field.name ~ '_unknown') == 'yes' %}checked{% endif %} {% if not active %}disabled{% endif %}>I don't know</label>{% endif %}
+         value="{{ values.get(field.name, '') }}" placeholder="Leave blank if unsure" aria-describedby="{{ field.name }}-hint" {% if not active %}disabled{% endif %}>
   {% else %}
   <select id="{{ field.name }}" name="{{ field.name }}" aria-describedby="{{ field.name }}-hint" {% if not active %}disabled{% endif %}>
-    <option value="">Select an answer</option>
-    {% if field.allow_unknown %}<option value="unknown" {% if values.get(field.name) == 'unknown' %}selected{% endif %}>I don't know</option>{% endif %}
+    <option value="">Choose one (or leave blank)</option>
     {% for value, label in field.options %}<option value="{{ value }}" {% if values.get(field.name) == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select>
   {% endif %}
-  <small id="{{ field.name }}-hint">{{ field.hint or "Choose the answer that fits your plans. If you are unsure, choose I don't know or leave this blank." }}</small>
+  <small id="{{ field.name }}-hint">{{ field.hint or "Leave blank if you are not sure." }}</small>
 </div>
 {% endmacro %}
 {% block content %}
 <section class="page-heading"><p class="eyebrow">PROPERTY CHECK</p><h1>A few facts. A clearer next step.</h1>
-<p>Answer what you know. You can leave any question unknown.</p></section>
+<p>Answer what you know and leave the rest blank. Questions appear only when they apply to you.</p></section>
 <aside class="notice"><strong>A preliminary check, not legal approval.</strong><p>We check your answers against modeled rules. Property-specific reviews remain. No identifying documents are needed, and answers are not saved.</p></aside>
 {% if demo_mode %}<aside class="notice demo-notice"><strong>Fictional Example City — demonstration only.</strong><p>These invented rules do not apply to any real property or municipality.</p></aside>{% endif %}
 {% if not demo_mode %}<form id="address-lookup" action="{{ url_for('assessment.locate') }}" method="post" autocomplete="off"></form>{% endif %}
@@ -42,7 +39,7 @@
                placeholder="e.g. Boston" aria-describedby="municipality-hint">
         <small id="municipality-hint">Use the municipality that governs the property. We never substitute a nearby city's rules.</small>
         <datalist id="municipalities">{% for profile in profiles %}
-          <option value="{{ profile.name }}" data-group="{{ profile.id }}" data-state="{{ profile.state }}" data-aliases="{{ profile.aliases | join('|') }}" data-fields='{{ profile_field_names(profile) | list | tojson }}'>{{ profile.state }}{% if profile.kind == 'example' %} — fictional demo{% endif %}</option>
+          <option value="{{ profile.name }}" data-group="{{ profile.id }}" data-state="{{ profile.state }}" data-aliases="{{ profile.aliases | join('|') }}" data-fields='{{ profile_field_names(profile) | list | tojson }}' data-conditions='{{ form_conditions(profile) | tojson }}'>{{ profile.state }}{% if profile.kind == 'example' %} — fictional demo{% endif %}</option>
         {% endfor %}</datalist>
       </div>
       <div class="form-field"><label for="state">State</label>

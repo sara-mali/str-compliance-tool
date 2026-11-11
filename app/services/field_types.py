@@ -16,7 +16,6 @@ class Field:
     hint: str = ""
     group: str = "common"
     section: str = ""
-    allow_unknown: bool = True  # False hides the explicit "I don't know" control; blank still means unknown.
 
 
 YES_NO = (("yes", "Yes"), ("no", "No"))

@@ -62,7 +62,8 @@ def run(screenshots=None):
         return context, page
 
     def fill(page, form):
-        for name, value in form.items():
+        # Two passes: answering one question can reveal another that depends on it.
+        for name, value in list(form.items()) * 2:
             control = page.locator(f'[name="{name}"]')
             if not control.count() or not control.is_visible():
                 continue
@@ -97,18 +98,26 @@ def run(screenshots=None):
         assert page.locator("#boston_category").is_visible()
         assert page.locator("#permanent_occupant").is_disabled()
         assert page.locator("#unhosted_nights").is_disabled()
+        # Conditional questions: Boston guest and residence questions follow the category.
+        page.locator("#boston_category").select_option("")
+        assert page.locator("#guest_count").is_hidden() and page.locator("#primary_residence").is_hidden()
+        page.locator("#boston_category").select_option("limited_share")
+        assert page.locator("#guest_count").is_visible() and page.locator("#primary_residence").is_visible()
         page.locator("#guest_count").fill("4")
-        page.locator('[name="guest_count_unknown"]').check()
-        assert page.locator("#guest_count").is_disabled()
+        page.locator("#boston_category").select_option("owner_adjacent")
+        assert page.locator("#guest_count").is_hidden() and page.locator("#guest_count").is_disabled()
+        assert page.locator("#host_present").is_visible()
+        assert page.locator("input[type=checkbox][name$=_unknown]").count() == 0
         fields = page.locator("#questionnaire").evaluate("form => Object.fromEntries(new FormData(form))")
-        assert fields["guest_count_unknown"] == "yes" and "guest_count" not in fields
+        assert "guest_count" not in fields and "primary_residence" not in fields
         assert "address" not in fields and "permanent_occupant" not in fields
+        page.locator("#boston_category").select_option("limited_share")
         page.get_by_role("button", name="Use step-by-step questions").click()
         for _ in range(3):
             page.get_by_role("button", name="Continue", exact=True).click()
         assert page.locator("#form-progress").inner_text().startswith("Step 4 of 4")
         assert page.locator("#assess-submit").is_visible()
-        checks.append("JS navigation, all-questions escape, aliases, Back/city changes and unknown serialization")
+        checks.append("JS navigation, all-questions escape, aliases, Back/city changes and conditional questions")
         context.close()
 
         # Type-ahead: landing page pick posts only city/state and skips to The property.

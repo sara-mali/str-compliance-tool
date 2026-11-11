@@ -1,41 +1,38 @@
 """Shared questionnaire definitions; no submitted answers are stored."""
 
 from app.services.field_types import Field, YES_NO
-from app.services.city_registry import CITY_CONFIG
+from app.services.city_registry import CITY_CONFIG, display_conditions
 
 
 FIELDS = (
-    Field("property_type", "Property type", options=(
+    Field("property_type", "What type of property is it?", options=(
         ("single_family", "Single-family home"), ("apartment", "Apartment"),
         ("condominium", "Condominium"), ("two_family", "Unit in a two-family building"),
         ("three_family", "Unit in a three-family building"),
         ("adu", "Legally established accessory dwelling unit (ADU)"), ("other", "Other"))),
-    Field("primary_residence", "Is the offered unit your primary residence?", "boolean", YES_NO,
+    Field("primary_residence", "Is the unit you would rent your primary residence?", "boolean", YES_NO,
           hint="Answer about this specific unit, not another unit in the same building."),
-    Field("rental_type", "Space offered", options=(
-        ("entire_home", "Entire home or unit"), ("private_room", "Private room / shared home"))),
+    Field("rental_type", "What will guests book?", options=(
+        ("entire_home", "The entire home or unit"), ("private_room", "A private room in a shared home"))),
     Field("host_present", "Will you stay overnight in the same unit during every rental?", "boolean", YES_NO,
-          hint="Being elsewhere in the building does not count. Select No for unhosted or mixed stays."),
-    Field("annual_rental_days", "Estimated rental nights per calendar year", "integer"),
-    Field("guest_count", "Maximum guests staying at one time", "integer", minimum=1, maximum=100),
-    Field("permit_status", "Municipal STR registration status", options=(
-        ("valid", "Current registration for this host and unit"), ("none", "Not registered"),
-        ("pending", "Application pending"), ("expired", "Expired"),
-        ("suspended", "Suspended, revoked, or denied")),
-          hint="Do not enter a registration number. This tool cannot verify a registration."),
-    Field("ownership_status", "Your relationship to the unit", options=(
-        ("owner", "Owner"), ("tenant", "Tenant"), ("other", "Other")), allow_unknown=False,
-          hint="Choose Other for any relationship that is not owner or tenant."),
-    Field("accommodation_type", "What kind of stay are you assessing?", options=(
-        ("residential", "Ordinary residential rental"),
-        ("special", "Hotel, B&B, lodging house, SRO, or special contractual arrangement")),
-          hint="Special accommodations and exemptions require separate review."),
-    Field("stay_length", "Length of the proposed individual stay (nights)", "integer", minimum=1,
-          maximum=10000, allow_unknown=False,
-          hint="Assess one stay length at a time; annual rental nights are a different fact. Leave blank if unknown."),
-    Field("insurance_confirmed", "Have you confirmed the applicable STR liability coverage?", "boolean", YES_NO,
-          hint="A normal homeowners policy or platform name alone does not establish coverage."),
-
+          hint="Being elsewhere in the building does not count. Choose No if you will ever be away."),
+    Field("annual_rental_days", "About how many nights a year will you rent it?", "integer"),
+    Field("guest_count", "What is the most guests staying at one time?", "integer", minimum=1, maximum=100),
+    Field("permit_status", "Do you have the city's short-term rental license or registration?", options=(
+        ("valid", "Yes, a current one for me and this unit"), ("none", "No"),
+        ("pending", "I have applied and am waiting"), ("expired", "It has expired"),
+        ("suspended", "It was suspended, revoked, or denied")),
+          hint="No number needed. This tool cannot check licenses."),
+    Field("ownership_status", "Do you own or rent this unit?", options=(
+        ("owner", "I own it"), ("tenant", "I rent it"), ("other", "Something else (for example a manager or company)"))),
+    Field("accommodation_type", "What kind of rental is this?", options=(
+        ("residential", "A home, apartment, or room"),
+        ("special", "A hotel, B&B, lodging house, SRO, or special contract")),
+          hint="Hotels and other special lodging are reviewed separately."),
+    Field("stay_length", "What is the shortest stay you plan to offer, in nights?", "integer", minimum=1,
+          maximum=10000, hint="Short-term rules depend on stay length. Enter your shortest booking."),
+    Field("insurance_confirmed", "Have you confirmed you have the required liability insurance?", "boolean", YES_NO,
+          hint="A normal homeowners policy or a platform's name alone may not be enough."),
 )
 FIELDS += tuple(field for config in CITY_CONFIG.values() for field in config.fields)
 FIELD_MAP = {field.name: field for field in FIELDS}
@@ -84,3 +81,11 @@ def profile_field_names(profile):
         names.update(config.context_fields)
         names.update(field.name for field in config.fields)
     return names
+
+
+def form_conditions(profile):
+    """Display conditions as submitted form values, for progressive enhancement."""
+    def form_value(value):
+        return "yes" if value is True else "no" if value is False else value
+    return {name: [[field, [form_value(v) for v in allowed]] for field, allowed in conditions]
+            for name, conditions in display_conditions(profile["id"]).items()}
