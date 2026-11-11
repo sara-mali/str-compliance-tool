@@ -7,7 +7,7 @@ import pytest
 
 CSS = (Path(__file__).resolve().parents[1] / "app/static/css/style.css").read_text()
 BLOCKS = re.findall(r":root\s*\{([^}]+)\}", CSS)
-THEMES = [dict(re.findall(r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})", block)) for block in BLOCKS[:2]]
+THEMES = [dict(re.findall(r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})", block)) for block in BLOCKS[:1]]
 
 
 def luminance(color):
@@ -21,7 +21,7 @@ def ratio(first, second):
     return (light + .05) / (dark + .05)
 
 
-@pytest.mark.parametrize("theme", THEMES, ids=["light", "dark"])
+@pytest.mark.parametrize("theme", THEMES, ids=["light"])
 @pytest.mark.parametrize("foreground,background,minimum", [
     ("--text", "--surface", 4.5), ("--muted", "--surface", 4.5),
     ("--text", "--background", 4.5), ("--muted", "--background", 4.5),
@@ -33,3 +33,10 @@ def ratio(first, second):
 ])
 def test_wcag_aa_theme_contrast(theme, foreground, background, minimum):
     assert ratio(theme[foreground], theme[background]) >= minimum
+
+
+def test_app_is_light_only():
+    assert "prefers-color-scheme" not in CSS
+    assert "color-scheme: light;" in CSS
+    base = (Path(__file__).resolve().parents[1] / "app/templates/base.html").read_text()
+    assert '<meta name="color-scheme" content="light">' in base

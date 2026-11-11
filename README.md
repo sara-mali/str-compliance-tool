@@ -70,7 +70,7 @@ app/routes/              Flask blueprints and rendering only
 app/services/            questionnaire definitions, validation, loader, engine, orchestration
 app/data/municipalities/ one JSON profile per municipality plus fictional Example City
 app/templates/           Jinja landing, questionnaire, results, fictional source page
-app/static/              token-based light/dark CSS; progressive questionnaire and evidence-link JS
+app/static/              token-based light-only CSS; progressive questionnaire, address-suggestion and evidence-link JS
 tests/                   engine, loader, validation, route and municipality regressions
 docs/sources/            official research logs and uncertainty notes
 docs/source-monitoring/  tracked metadata baseline and monitoring instructions
@@ -99,6 +99,6 @@ The pytest suite mocks all external HTTP; no Census requests occur in tests. Bro
 .venv/bin/python scripts/check_ui.py --screenshots /tmp/str-compass-ui
 ```
 
-The browser script intercepts every request with Flask test-client responses. It tests all seven cities with and without JavaScript, city switching, unknown answers, temporary checkmarks, edit round trips, keyboard focus, labels, and 375/768/1280px layouts in light/dark mode, including the expanded evidence table. Theme-token contrast is covered by pytest. These checks are not a full screen-reader or multi-browser accessibility certification.
+The browser script intercepts every request with Flask test-client responses. It tests all seven cities with and without JavaScript, city switching, unknown answers, temporary checkmarks, edit round trips, keyboard focus, labels, and 375/768/1280px layouts, including with the operating system in dark mode (the app stays light), and the expanded evidence table. Theme-token contrast is covered by pytest. These checks are not a full screen-reader or multi-browser accessibility certification.
 
 See [completion notes and browser walkthroughs](docs/phase4-completion.md) for the audit, changed files, exact verdict wording, and remaining limitations.

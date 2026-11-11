@@ -3,6 +3,7 @@
 {% block content %}
 <section class="hero">
   <p class="eyebrow">Short-term rental guidance</p>
+  <ul class="hero-badges" aria-label="About this tool"><li>Free</li><li>No sign-up</li><li>Nothing saved</li></ul>
   <h1>Can you host here?<br>Start with your address.</h1>
   <p class="hero-copy">See the rules that may apply to your property and what to do next, with links to official sources.</p>
   {% include "location_form.html" %}
@@ -10,11 +11,11 @@
   <p class="form-help">A preliminary check, not legal advice or approval. Property-specific reviews remain.</p>
 </section>
 <section class="coverage" aria-labelledby="coverage-heading"><h2 id="coverage-heading">Supported cities</h2>
-<ul class="city-list">{% for name, state in cities %}<li>{{ name }} <span>{{ state }}</span></li>{% endfor %}</ul>
+<ul class="city-list">{% for name, state in cities %}<li><span class="city-initial" aria-hidden="true">{{ name[0] }}</span>{{ name }} <span>{{ state }}</span></li>{% endfor %}</ul>
 <p>Other municipalities are not yet supported. We never substitute another city's rules.</p></section>
 <section class="feature-grid" aria-label="How it works">
-  <article class="card"><p class="eyebrow">01 · Locate</p><h2>Find your city</h2><p>Use an optional address lookup or enter your municipality and state.</p></article>
-  <article class="card"><p class="eyebrow">02 · Check</p><h2>Tell us your plans</h2><p>Answer a few questions about the property and your stay. Unknown is always an option.</p></article>
-  <article class="card"><p class="eyebrow">03 · Prepare</p><h2>Know your next steps</h2><p>See eligibility checks, practical requirements, and what still needs review.</p></article>
+  <article class="card"><span class="step-number" aria-hidden="true">1</span><h2>Find your city</h2><p>Use an optional address lookup or enter your municipality and state.</p></article>
+  <article class="card"><span class="step-number" aria-hidden="true">2</span><h2>Tell us your plans</h2><p>Answer a few questions about the property and your stay. Unknown is always an option.</p></article>
+  <article class="card"><span class="step-number" aria-hidden="true">3</span><h2>Know your next steps</h2><p>See eligibility checks, practical requirements, and what still needs review.</p></article>
 </section>
 {% endblock %}

@@ -248,3 +248,10 @@ def test_source_links_open_in_a_new_tab(client):
     links = re.findall(r'<a href="https://[^"]+"[^>]*>', page)
     assert links and all('target="_blank"' in link and 'rel="noopener noreferrer"' in link for link in links)
     assert "(opens in a new tab)" in page
+
+
+def test_home_lists_supported_cities_with_proper_state_names(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "District of Columbia" in page and "District Of Columbia" not in page
+    for city in ("Austin", "Boston", "New York City", "Philadelphia", "Princeton", "San Francisco", "Washington"):
+        assert city in page

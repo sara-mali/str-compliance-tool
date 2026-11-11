@@ -18,7 +18,7 @@ def index():
     profiles, _ = available_profiles(current_app.config["PROFILE_DIRECTORY"])
     state_titles = {}
     for name, abbreviation in STATE_NAMES.items():
-        state_titles.setdefault(abbreviation, name.title())
+        state_titles.setdefault(abbreviation, " ".join(w if w == "of" else w.capitalize() for w in name.split()))
     cities = [(p["name"], state_titles.get(p["state"], p["state"])) for p in profiles if p["kind"] != "example"]
     return render_template("index.html", cities=cities)
 
