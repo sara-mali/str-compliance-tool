@@ -211,6 +211,12 @@ def run(screenshots=None):
                             fill(page, boston_form())
                             page.locator("#assess-submit").click()
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, scheme, kind)
+                        if kind == "home":
+                            clipped = page.evaluate("""() => [...document.querySelectorAll('.city-list li')].filter(li => {
+                                const box = li.getBoundingClientRect();
+                                return [...li.querySelectorAll('*')].some(c => c.getBoundingClientRect().right > box.right - 2)
+                                    || li.scrollWidth > li.clientWidth + 1; }).map(li => li.innerText)""")
+                            assert not clipped, (width, clipped)
                         if kind == "results":
                             page.get_by_text("Full rule-by-rule assessment", exact=True).click()
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth).map(el => [el.tagName, el.className, el.getBoundingClientRect().width])")
