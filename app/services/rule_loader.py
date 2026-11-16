@@ -6,15 +6,15 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from app.services.city_registry import OFFICIAL_HOSTS
 from app.services.questionnaire import FIELD_MAP, is_known_fact
+from app.services.states import STATE_NAMES
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "municipalities"
+# Source logs ship with the app: every real rule must cite an entry here (see _validate_source_entry).
 SOURCE_DIR = Path(__file__).resolve().parents[2] / "docs" / "sources"
 CATEGORIES = {"eligibility", "manual_review", "checklist"}
 OPERATORS = {"equals", "not_equals", "in", "not_in", "lt", "lte", "gte", "always"}
-from app.services.city_registry import OFFICIAL_HOSTS
-from app.services.states import STATE_NAMES
-
 
 
 class ProfileError(ValueError):
@@ -31,8 +31,10 @@ def _nonempty(value):
 
 
 def _valid_date(value):
+    """An exact ISO date that is not in the future (a verification cannot happen tomorrow)."""
     try:
-        return isinstance(value, str) and date.fromisoformat(value).isoformat() == value and date.fromisoformat(value) <= date.today()
+        parsed = date.fromisoformat(value) if isinstance(value, str) else None
+        return parsed is not None and parsed.isoformat() == value and parsed <= date.today()
     except ValueError:
         return False
 
@@ -53,6 +55,7 @@ def _validate_condition(condition):
         values = value
     else:
         values = [value]
+    # Comparison values must be legal answers for the field, so a typo cannot silently never match.
     for item in values:
         _require(is_known_fact(field.name, item), f"Invalid comparison value for {field.name}.")
     if operator in {"lt", "lte", "gte"}:
@@ -85,7 +88,8 @@ def _validate_profile(profile):
                  "Only explicitly selected fictional Example City can be an example.")
     _require(isinstance(profile["aliases"], list) and all(_nonempty(a) for a in profile["aliases"]), "Invalid aliases.")
     required = profile["required_fields"]
-    _require(isinstance(required, list) and all(isinstance(f, str) and f in FIELD_MAP for f in required), "Invalid required fields.")
+    _require(isinstance(required, list) and all(isinstance(f, str) and f in FIELD_MAP for f in required),
+             "Invalid required fields.")
     _require(len(required) == len(set(required)), "Duplicate required fields.")
     _require(isinstance(profile["rules"], list) and bool(profile["rules"]), "Profile has no rules.")
     ids = set()
@@ -121,9 +125,12 @@ def _validate_rule(rule, profile):
     if profile["kind"] == "example":
         _require(rule["source_url"] == f"/example-rules#{rule['id']}", "Example citations must match fictional rule anchors.")
     else:
-        _require(url.scheme == "https" and url.hostname in OFFICIAL_HOSTS and not url.username and not url.password and url.port in {None, 443},
+        # Real rules must cite a reviewed government host (city_registry.OFFICIAL_HOSTS) over plain HTTPS.
+        _require(url.scheme == "https" and url.hostname in OFFICIAL_HOSTS and not url.username
+                 and not url.password and url.port in {None, 443},
                  "Real rules require an approved official HTTPS source.")
-        _require(re.fullmatch(r"docs/sources/[a-z-]+\.md#[a-z]+-\d{2}", rule["source_entry"]), "Missing specific research entry.")
+        _require(re.fullmatch(r"docs/sources/[a-z-]+\.md#[a-z]+-\d{2}", rule["source_entry"]),
+                 "Missing specific research entry.")
         _validate_source_entry(rule)
     if "condition" in rule:
         _validate_condition(rule["condition"])
@@ -138,6 +145,11 @@ def _validate_rule(rule, profile):
 
 
 def _validate_source_entry(rule):
+    """The cited log entry must exist, contain the exact URL, and record the same access date.
+
+    This checks provenance consistency only; whether the rule correctly paraphrases the
+    law is a human review question.
+    """
     filename, anchor = rule["source_entry"].removeprefix("docs/sources/").split("#")
     content = (SOURCE_DIR / filename).read_text(encoding="utf-8")
     entry = next((part for part in re.split(r"^### ", content, flags=re.M)[1:]
@@ -157,6 +169,7 @@ def load_profiles(directory=DATA_DIR):
         for path in paths:
             profile = validate_profile(json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys))
             _require(path.stem == profile["id"], "Profile ID and filename must match.")
+            # Two profiles answering to the same name in the same state would be ambiguous: fail closed.
             for alias in {normalize_name(a) for a in [profile["name"], *profile["aliases"]]}:
                 identity = (normalize_state(profile["state"]), alias)
                 _require(identity not in identities, "Ambiguous municipality alias.")
@@ -168,6 +181,7 @@ def load_profiles(directory=DATA_DIR):
 
 
 def _unique_keys(pairs):
+    """json object_pairs_hook: reject duplicate keys instead of silently keeping the last one."""
     obj = {}
     for key, value in pairs:
         _require(key not in obj, f"Duplicate JSON key: {key}.")
@@ -188,9 +202,10 @@ def normalize_state(value):
 
 def find_profile(profiles, municipality, state):
     """Resolve an exact city/state pair; unverified real data is never supported."""
+    city, region = normalize_name(municipality), normalize_state(state)
     for profile in profiles:
         supported = profile["verified"] or profile["kind"] == "example"
-        names = [profile["name"], *profile["aliases"]]
-        if supported and normalize_state(state) == profile["state"] and normalize_name(municipality) in {normalize_name(n) for n in names}:
+        names = {normalize_name(n) for n in [profile["name"], *profile["aliases"]]}
+        if supported and region == profile["state"] and city in names:
             return profile
     return None

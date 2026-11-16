@@ -12,7 +12,6 @@ import json
 import os
 from pathlib import Path
 import re
-import sys
 import tempfile
 import time
 from urllib import error, parse, request
@@ -146,7 +145,7 @@ def place_row(attributes: dict, state_map: dict[str, str]) -> dict[str, str]:
                              state_map[state_fips], state_fips, place_fips,
                              suffix or "incorporated_place", "", "", "unsupported",
                              "not_started", "", "",
-                             "Census incorporated-place geography only; STR rules not researched.")))
+                             "Census incorporated-place geography only; STR rules not researched."), strict=True))
 
 
 def validate_row(row: dict[str, str]) -> None:

@@ -81,7 +81,8 @@ def test_no_profile_never_uses_example_data():
     assert result.results == ()
 
 
-@pytest.mark.parametrize("field,value", [("primary_residence", "unknown"), ("primary_residence", 0), ("guest_count", True), ("guest_count", -1)])
+@pytest.mark.parametrize("field,value", [("primary_residence", "unknown"), ("primary_residence", 0),
+                                         ("guest_count", True), ("guest_count", -1)])
 def test_engine_defensively_treats_untyped_values_as_unknown(example_profile, example_form, field, value):
     facts = normalize_answers(example_form).facts
     facts[field] = value

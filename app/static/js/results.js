@@ -1,4 +1,5 @@
-// Evidence links remain ordinary anchors without JS. Enhance links into disclosures.
+// Evidence links are ordinary anchors. With JS, opening a link to a finding inside a
+// collapsed <details> section expands that section first so the jump lands on visible text.
 (() => {
   function revealTarget() {
     let id;

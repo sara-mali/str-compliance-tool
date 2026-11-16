@@ -17,6 +17,7 @@ class Answers:
 
 
 def _text(value):
+    """Trim a submitted value; blank and the legacy literal "unknown" both mean no answer."""
     if value is None:
         return None
     value = str(value).strip()
@@ -28,6 +29,7 @@ def normalize_answers(data):
     facts, issues = {}, []
     for field in FIELDS:
         value = _text(data.get(field.name))
+        # Legacy "I don't know" checkbox: still honored for old links, no longer rendered.
         if field.kind == "integer" and data.get(f"{field.name}_unknown") == "yes":
             value = None
         parsed = None
@@ -55,13 +57,12 @@ def normalize_answers(data):
 
 
 def _check_consistency(facts, issues):
-    # Preserve confirmed answers so an independent hard failure is not hidden.
-    pairs = (("counted_guests", "guest_count"), ("unhosted_nights", "annual_rental_days"))
-    for smaller, larger in pairs:
-        if facts[smaller] is not None and facts[larger] is not None and facts[smaller] > facts[larger]:
-            issues.append(f"{smaller.replace('_', ' ').capitalize()} exceeds {larger.replace('_', ' ')}; review the answers.")
+    """Report contradictions between shared answers as review items.
+
+    Answers are kept as given (not "corrected"), so an independent hard failure still
+    shows. City-specific contradictions live in city_registry answer checks; most others
+    are prevented by conditional questions instead.
+    """
     if facts["host_present"] is True and facts["rental_type"] == "entire_home":
         issues.append("Entire-home exclusive use conflicts with staying in the same unit as guests.")
-    if facts["host_present"] is True and facts["unhosted_nights"] is not None and facts["unhosted_nights"] > 0:
-        issues.append("Being present during every stay conflicts with reporting unhosted nights.")
 

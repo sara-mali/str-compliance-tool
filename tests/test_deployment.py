@@ -29,7 +29,8 @@ def test_wsgi_entry_point_exposes_flask_app():
     env = os.environ.copy()
     env["SECRET_KEY"] = "test-only-secret"
     result = subprocess.run(
-        [sys.executable, "-c", "import wsgi; print(wsgi.app.debug, wsgi.app.secret_key, wsgi.app.test_client().get('/health').status_code)"],
+        [sys.executable, "-c",
+         "import wsgi; print(wsgi.app.debug, wsgi.app.secret_key, wsgi.app.test_client().get('/health').status_code)"],
         env=env, capture_output=True, text=True, check=False,
     )
     assert result.returncode == 0, result.stderr

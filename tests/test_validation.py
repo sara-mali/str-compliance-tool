@@ -40,3 +40,11 @@ def test_contradiction_is_reported_without_hiding_hard_answers():
     answers = normalize_answers({"rental_type": "entire_home", "host_present": "yes"})
     assert answers.issues
     assert answers.facts["rental_type"] == "entire_home"
+
+
+def test_nyc_entire_home_with_present_host_is_reported_not_corrected():
+    from app.services.assessment import assess_submission
+    form = {"municipality": "New York City", "state": "NY", "rental_type": "entire_home", "host_present": "yes"}
+    result, _, answers = assess_submission(form)
+    assert "Entire-home exclusive use conflicts with staying in the same unit as guests." in result.unresolved
+    assert answers.facts["rental_type"] == "entire_home" and answers.facts["host_present"] is True

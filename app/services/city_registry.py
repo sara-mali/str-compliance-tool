@@ -22,8 +22,10 @@ class CityConfig:
 
 def san_francisco_answer_issues(facts):
     """Flag San Francisco residence answers that contradict each other."""
-    if facts["primary_residence"] is False and facts["full_year_resident"] is True and facts["resident_nights"] is not None and facts["resident_nights"] >= 275:
-        return ("San Francisco primary-residence and resident-night answers differ; review the unit and occupancy evidence. A separate hard failure still applies when confirmed.",)
+    nights = facts["resident_nights"]
+    if facts["primary_residence"] is False and facts["full_year_resident"] is True and nights is not None and nights >= 275:
+        return ("San Francisco primary-residence and resident-night answers differ; review the unit and occupancy evidence. A "
+                "separate hard failure still applies when confirmed.",)
     return ()
 
 
@@ -76,7 +78,8 @@ CITY_CONFIG = {
                   group="boston", section="property", hint="Leave blank if you are not sure."),
             Field("boston_residency", "Have you lived (or will you live) in your Boston home at least nine months of a 12-month period?",
                   "boolean", YES_NO, group="boston",
-                  hint="Nine of the past 12 months, or an intention to live there nine of the next 12. For Owner-Adjacent, this is your own home in the building."),
+                  hint="Nine of the past 12 months, or an intention to live there nine of the next 12. For Owner-Adjacent, this is "
+                       "your own home in the building."),
         ),
         official_hosts=('content.boston.gov', 'www.boston.gov', 'malegislature.gov', 'codelibrary.amlegal.com'),
         show_if=(("primary_residence", (("boston_category", ("limited_share", "home_share")),)),
@@ -93,12 +96,14 @@ CITY_CONFIG = {
                   hint="Up to two units of a two-family or multiple dwelling may qualify."),
             Field("princeton_residence_tests", "Does your principal residence meet all three Princeton tests?", "boolean", YES_NO,
                   group="princeton", section="status",
-                  hint="You spend most non-working time there, it is the center of your domestic life, and it is the legal address on your driver's license, voter registration, or state ID."),
+                  hint="You spend most non-working time there, it is the center of your domestic life, and it is the legal address "
+                       "on your driver's license, voter registration, or state ID."),
             Field("princeton_lease_authorized", "Is your lease at least six months, and has the owner authorized short-term subletting?",
                   "boolean", YES_NO, group="princeton", section="status", hint="Do not share your lease."),
             Field("princeton_transition_permit", "Do you hold a Princeton transition permit (§ 16-88(c)) for this unit?", "boolean", YES_NO,
                   group="princeton", section="status",
-                  hint="Only for units rented short-term before the ordinance took effect whose operator applied within 30 days. It lasts 36 months."),
+                  hint="Only for units rented short-term before the ordinance took effect whose operator applied within 30 days. "
+                       "It lasts 36 months."),
         ),
         official_hosts=('www.princetonnj.gov', 'princetonnj.gov', 'www.nj.gov'),
         show_if=(("princeton_residence_tests", (("princeton_arrangement", ("principal_residence", "second_unit", "adu")),)),
@@ -118,7 +123,8 @@ CITY_CONFIG = {
                   "boolean", YES_NO, group="philadelphia", section="status", hint="Do not share your lease."),
             Field("phl_unrelated_within_three", "Will no more than three unrelated people, including you and the guests, stay at one time?",
                   "boolean", YES_NO, group="philadelphia", section="rental",
-                  hint="People related by blood, marriage, life partnership, adoption, or foster-child status do not count as unrelated to each other. Do not list names or relationships."),
+                  hint="People related by blood, marriage, life partnership, adoption, or foster-child status do not count as "
+                       "unrelated to each other. Do not list names or relationships."),
         ),
         official_hosts=('www.phila.gov', 'www.pa.gov'),
         show_if=(("phl_owner_homestead", OWNER + (("phl_use_category", ("limited_lodging",)),)),
@@ -135,7 +141,8 @@ CITY_CONFIG = {
                   group="washington", section="property"),
             Field("dc_host_on_premises", "Will you be on the property during every stay?", "boolean", YES_NO,
                   group="washington", section="rental",
-                  hint="Living elsewhere on the same property, such as upstairs while renting the basement, counts. Choose No if guests ever have the property while you are away."),
+                  hint="Living elsewhere on the same property, such as upstairs while renting the basement, counts. Choose No if "
+                       "guests ever have the property while you are away."),
             Field("dc_vacation_nights", "How many nights a year will guests stay while you are away?", "integer",
                   group="washington", section="rental"),
             Field("dc_vacation_exemption", "Has DLCP approved a work or medical exemption from the 90-night limit?", "boolean", YES_NO,
@@ -159,10 +166,12 @@ CITY_CONFIG = {
                   hint="A corporation, or an LLC with a company as a member, does not qualify."),
             Field("austin_strs_on_site", "How many short-term rentals will you run on this property, including this one?", "integer",
                   minimum=1, maximum=100, group="austin", section="rental"),
-            Field("austin_other_site_within_1000ft", "Do you run, or plan, a short-term rental on another small property within 1,000 feet?",
+            Field("austin_other_site_within_1000ft", "Do you run, or plan, a short-term rental on another small property within "
+                                                     "1,000 feet?",
                   "boolean", YES_NO, group="austin", section="rental",
                   hint="Count other properties with three or fewer units, including ones held through a trust or LLC you are part of."),
-            Field("austin_existing_license", "Did this unit have an Austin STR license on September 30, 2025 that has been renewed on time since?",
+            Field("austin_existing_license", "Did this unit have an Austin STR license on September 30, 2025 that has been renewed "
+                                             "on time since?",
                   "boolean", YES_NO, group="austin", section="status",
                   hint="Those licenses keep the older rules as long as each renewal is filed at least 30 days before expiring."),
         ),

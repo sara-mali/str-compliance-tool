@@ -97,9 +97,19 @@ The order of JSON rules does not change the status. No status is legal approval.
 
 ## Real-city coverage
 
-The NYC, San Francisco, and Boston profiles retain unconditional property-review conditions based on the research logs. These **standing reviews do not change the verdict**, but remain unresolved property matters to confirm before hosting. Current real profiles also have checklist duties with no completion input, so their best reachable status is `eligible_pending_requirements`. Tests exercise `likely_eligible` for each city using explicitly reduced test-only profile copies; shipped legal rules are unchanged. Checkmarks on the page do not complete engine checklist duties or grant permission.
+All seven real profiles (NYC, San Francisco, Boston, Princeton, Philadelphia, Washington DC, Austin) keep unconditional ("standing") property reviews drawn from their research logs. These **do not change the verdict**, but they list property matters to confirm before hosting. Every real profile also has checklist duties with no completion input, so its best reachable status is `eligible_pending_requirements`. Tests reach `likely_eligible` for each city only through reduced, test-only profile copies; shipped rules are unchanged. Checkmarks on the results page do not complete duties or grant permission.
 
-SF has a separate unhosted-night count and full-/partial-year residence distinction. Boston's offered-unit residence condition is category-dependent; Owner-Adjacent does not automatically fail it. NYC uses a separate guest count excluding children under four. No unsupported annual limit, bedroom formula, fee schedule, or universal inspection period is invented.
+City-specific modeling notes:
+
+- **San Francisco:** a separate unhosted-night count (asked only when the host is sometimes away) and a full-year vs. partial-year residence distinction.
+- **Boston:** the offered-unit residence rule depends on the category; Owner-Adjacent does not fail it.
+- **NYC:** a separate count of guests excluding children under four.
+- **Princeton:** pathways for a principal residence, a second unit or an ADU, plus long-term lessees and transition permits.
+- **Philadelphia:** owner (homestead) and tenant (domicile) residency paths, and the unrelated-persons limit.
+- **Washington, DC:** "present" means on the premises, so DC asks its own presence question; a 90-night cap applies when the host is away.
+- **Austin:** limits per site and per operator, with no residency rule.
+
+Where a source states a formula the rule language cannot compute (DC's "8 guests or 2 per bedroom", Austin's "10% / 25% of your units"), the profile uses a manual review instead of approximating. No annual limit, bedroom formula, fee schedule or inspection period is invented.
 
 ## Validation and maintenance
 

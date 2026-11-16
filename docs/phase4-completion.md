@@ -1,5 +1,7 @@
 # Phase 4 completion and Phase 5 cleanup
 
+> **Historical snapshot (October 2026).** Current behavior, cities and test counts are in the [README](../README.md) and [architecture notes](architecture.md).
+
 Work is on `phase4-wip`. Audit checkpoint: `3763480` (includes the pre-existing research documents). No rule objects or verification dates changed in any of the four profiles compared with `main`; earlier phases added only jurisdiction aliases and cited display summaries to real profiles.
 
 ## Audit before continuation

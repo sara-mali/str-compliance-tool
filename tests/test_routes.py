@@ -139,7 +139,8 @@ def test_blank_submission_needs_review(client):
 
 
 def test_user_input_is_escaped_and_unknown_fields_are_not_echoed(client):
-    page = client.post("/results", data={"municipality": "<script>alert(1)</script>", "state": "NJ", "ssn": "private-value"}).get_data(as_text=True)
+    form = {"municipality": "<script>alert(1)</script>", "state": "NJ", "ssn": "private-value"}
+    page = client.post("/results", data=form).get_data(as_text=True)
     assert "<script>alert(1)</script>" not in page
     assert "&lt;script&gt;" in page
     assert "private-value" not in page

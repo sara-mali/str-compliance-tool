@@ -1,3 +1,5 @@
+"""Landing page, health check and the fictional example-rules page."""
+
 from flask import Blueprint, current_app, render_template
 
 from app.services.assessment import available_profiles

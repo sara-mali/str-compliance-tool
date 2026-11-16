@@ -17,12 +17,15 @@
   let showAll = false;
   const allQuestions = document.getElementById("show-all-questions");
 
+  // "Step 2 of 4 · 3 of 7 questions answered" for the visible questions only.
   function updateProgress() {
     const active = questions.filter(question => !question.hidden);
     const answered = active.filter(question => Boolean(question.querySelector("select, input[type=number]")?.value)).length;
     progress.textContent = `${showAll ? "All 4 sections" : `Step ${step + 1} of ${steps.length}`} · ${answered} of ${active.length} questions answered. Blank answers are fine.`;
   }
 
+  // Show the shared questions plus the selected city's questions whose conditions are met.
+  // Hidden inputs are disabled so they are never submitted.
   function updateQuestions() {
     const region = stateNames[normalize(state.value)] || normalize(state.value);
     const match = [...document.querySelectorAll("#municipalities option")].find(option => {
@@ -51,6 +54,7 @@
     updateProgress();
   }
 
+  // One section at a time (unless "Skip to all questions"); focus moves to the new heading.
   function showStep(focus = false) {
     steps.forEach((section, index) => { section.hidden = !showAll && index !== step; });
     indicators.forEach((indicator, index) => {

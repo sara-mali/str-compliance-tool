@@ -13,7 +13,7 @@ THEMES = [dict(re.findall(r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})", block)) for block 
 def luminance(color):
     values = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
     linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in values]
-    return sum(v * weight for v, weight in zip(linear, (.2126, .7152, .0722)))
+    return sum(v * weight for v, weight in zip(linear, (.2126, .7152, .0722), strict=True))
 
 
 def ratio(first, second):

@@ -6,7 +6,6 @@ import re
 import pytest
 
 from app.services.assessment import assess_submission
-from app.services.questionnaire import FIELDS
 from tests.test_boston_audit import boston_form
 from tests.test_san_francisco_audit import sf_form
 from tests.test_municipal_profiles import city_form

@@ -192,7 +192,8 @@ def run(screenshots=None):
                 assert page.locator("#permit_status").input_value() == "valid"
                 assert page.locator("#stay_length").input_value() == "3"
                 assert page.locator("#address").input_value() == ""
-                checks.append(f'{form["municipality"]}: {"JS" if javascript else "no-JS"} native submit, temporary checklist and edit round trip')
+                mode = "JS" if javascript else "no-JS"
+                checks.append(f'{form["municipality"]}: {mode} native submit, temporary checklist and edit round trip')
                 context.close()
 
         if screenshots:
@@ -219,7 +220,10 @@ def run(screenshots=None):
                             assert not clipped, (width, clipped)
                         if kind == "results":
                             page.get_by_text("Full rule-by-rule assessment", exact=True).click()
-                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth).map(el => [el.tagName, el.className, el.getBoundingClientRect().width])")
+                            overflowing = ("[...document.querySelectorAll('body *')]"
+                                           ".filter(el => el.getBoundingClientRect().right > innerWidth)"
+                                           ".map(el => [el.tagName, el.className, el.getBoundingClientRect().width])")
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate(overflowing)
                             page.get_by_text("Full rule-by-rule assessment", exact=True).click()
                         page.screenshot(path=str(screenshots / f"{kind}-{width}-{scheme}.png"), full_page=True)
                     checks.append(f"{width}px {scheme}: home, questionnaire and results without page overflow")
@@ -230,7 +234,8 @@ def run(screenshots=None):
                         fill(page, form)
                         page.locator("#assess-submit").click()
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, scheme, form["municipality"])
-                        page.screenshot(path=str(screenshots / f"results-{form['municipality'].lower()}-{width}-{scheme}.png"), full_page=True)
+                        city = form["municipality"].lower()
+                        page.screenshot(path=str(screenshots / f"results-{city}-{width}-{scheme}.png"), full_page=True)
                     context.close()
         browser.close()
     assert not errors, errors
